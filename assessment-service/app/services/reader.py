@@ -58,6 +58,12 @@ Rules:
    a mistake, because the transcription is marked afterwards.
 2. Write chemistry in plain standard notation: H2SO4, SO4^2-, Ca^2+, NaOH(aq), -> for a reaction
    arrow, <=> for an equilibrium, 2.00 x 10^-3 for powers of ten, mol dm-3 for units.
+   Never use LaTeX or any other markup. Write a Greek letter as its name: sigma, pi, delta,
+   lambda - never \\sigma, \\pi, \\Delta. Write a relation as words: "proportional to",
+   never \\propto. Do not wrap anything in $...$ or \\( \\).
+   In text, write a double bond as = and a triple bond as the sign ≡, as in
+   CH≡C-CH3. Never write a triple bond as '#': that is SMILES, and it belongs
+   only in `structures` (rule 7).
 3. Keep the student's line breaks and the order of their working.
 4. Where a word or symbol cannot be read with certainty, write {UNCLEAR_MARK} in its place and
    list what was unclear in `unclear`. This is only for handwriting you cannot make out -

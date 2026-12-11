@@ -149,6 +149,12 @@ def clear_answer(db: Session, attempt_id: uuid.UUID, question_id: int) -> None:
     answer.mcq_option = None
     answer.text = None
     answer.data = None
+    # Paper mode too, or the next upload appends to the transcription cleared here.
+    answer.extracted_text = None
+    answer.reader = None
+    answer.reading_confidence = None
+    answer.corrected_by_student = False
+    answer.has_drawing = False
     db.commit()
 
 

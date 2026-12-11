@@ -17,6 +17,7 @@ from google.genai import types
 from pydantic import BaseModel
 
 from app.ai.tuning import (
+    BEDROCK_MAX_OUTPUT_TOKENS,
     MAX_OUTPUT_TOKENS,
     OPENAI_COMPATIBLE_MAX_OUTPUT_TOKENS,
     RETRY_ATTEMPTS,
@@ -24,6 +25,7 @@ from app.ai.tuning import (
     VISION_TIMEOUT_SECONDS,
     json_instruction,
 )
+from app.errors import ConfigurationError
 
 logger = logging.getLogger(__name__)
 
@@ -105,6 +107,70 @@ class OpenAICompatibleVision:
         return shape.model_validate_json(response.choices[0].message.content or "")
 
 
+def json_object(reply: str) -> str:
+    """The JSON object inside a reply, ignoring any fence or preamble around it."""
+    start = reply.find("{")
+    end = reply.rfind("}")
+    if start == -1 or end <= start:
+        raise ValueError("The vision model did not reply with a JSON object")
+    return reply[start : end + 1]
+
+
+class BedrockVision:
+    """Claude on Amazon Bedrock. Authenticated by ~/.aws, so there is no API key.
+
+    The reply shape goes in the prompt, as for the OpenAI-compatible providers.
+    No temperature is sent: current Claude models reject it, so a transcription
+    from this provider is not reproducible the way a Gemini one is.
+    """
+
+    def __init__(self, model: str, region: str | None, profile: str | None) -> None:
+        # Imported here so the other providers still work without the extra.
+        try:
+            from anthropic import AnthropicBedrock
+        except ImportError as error:
+            raise ConfigurationError(
+                'Bedrock needs the anthropic SDK: pip install "anthropic[bedrock]"'
+            ) from error
+
+        self.name = model
+        self._model = model
+        # InvokeModel endpoint: it takes cross-region inference profile ids
+        # ("global.anthropic.*") as well as plain "anthropic.*" ones.
+        try:
+            self._client = AnthropicBedrock(
+                aws_region=region,
+                aws_profile=profile,
+                max_retries=RETRY_ATTEMPTS,
+                timeout=VISION_TIMEOUT_SECONDS,
+            )
+        except ValueError as error:  # no region given, and none to infer
+            raise ConfigurationError(f"Bedrock needs BEDROCK_REGION set: {error}") from error
+
+    def ask[T: BaseModel](self, *, system: str, user: str, images: Sequence[Image], shape: type[T]) -> T:
+        content: list[dict] = [
+            {
+                "type": "image",
+                "source": {
+                    "type": "base64",
+                    "media_type": image.content_type,
+                    "data": base64.b64encode(image.data).decode(),
+                },
+            }
+            for image in images
+        ]
+        content.append({"type": "text", "text": user})
+
+        response = self._client.messages.create(
+            model=self._model,
+            max_tokens=BEDROCK_MAX_OUTPUT_TOKENS,
+            system=f"{system}\n{json_instruction(shape)}",
+            messages=[{"role": "user", "content": content}],
+        )
+        reply = "".join(block.text for block in response.content if block.type == "text")
+        return shape.model_validate_json(json_object(reply))
+
+
 class FallbackVisionModel:
     """Tries each vision model in turn, moving to the next only if one raises.
 
@@ -142,3 +208,8 @@ def gemini_vision(api_key: str, model: str) -> GeminiVision:
 @lru_cache
 def openai_compatible_vision(api_key: str | None, base_url: str, model: str) -> OpenAICompatibleVision:
     return OpenAICompatibleVision(api_key, base_url, model)
+
+
+@lru_cache
+def bedrock_vision(model: str, region: str | None, profile: str | None) -> BedrockVision:
+    return BedrockVision(model, region, profile)

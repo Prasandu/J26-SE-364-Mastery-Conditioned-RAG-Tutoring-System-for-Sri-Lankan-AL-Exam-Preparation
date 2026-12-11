@@ -5,6 +5,7 @@ import { GlassOrb } from "@/components/GlassOrb";
 import { Hero, SectionTitle } from "@/components/Hero";
 import { useAuth } from "@/hooks/useAuth";
 
+import { StudentHome } from "./home/StudentHome";
 import { HowItWorks } from "./papers/HowItWorks";
 
 /** The welcome screen at "/" - not the papers list, which lives at /papers. */
@@ -15,6 +16,11 @@ export function HomePage() {
   // own workspace, however they got to "/" (not just right after logging in).
   if (user?.role === "admin") {
     return <Navigate to="/admin" replace />;
+  }
+
+  // A signed-in student gets their own day, not the welcome pitch.
+  if (user?.role === "student") {
+    return <StudentHome user={user} />;
   }
 
   return (
@@ -117,7 +123,15 @@ function MarkedExample() {
   );
 }
 
-function Point({ ok, label, by }: { readonly ok: boolean; readonly label: string; readonly by: string }) {
+function Point({
+  ok,
+  label,
+  by,
+}: {
+  readonly ok: boolean;
+  readonly label: string;
+  readonly by: string;
+}) {
   return (
     <li className="flex items-center gap-2">
       <span

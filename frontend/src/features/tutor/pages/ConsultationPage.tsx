@@ -1,3 +1,4 @@
+import { Button } from "@/components/Button";
 import { useEffect, useState } from "react";
 import { FormattedText } from "../components/tutor/FormattedText";
 import { useAuth } from "../contexts/AuthContext";
@@ -23,14 +24,13 @@ export function ConsultationPage() {
 
   useEffect(() => {
     loadConsultation(studentId);
-     
   }, [studentId]);
 
   return (
     <div className="h-full overflow-y-auto bg-slate-50 p-6">
       <div className="mx-auto max-w-2xl">
         <div className="mb-4">
-          <h1 className="text-lg font-semibold text-blue-950">How are you doing?</h1>
+          <h1 className="text-lg font-semibold text-brand-900">How are you doing?</h1>
           <p className="text-sm text-slate-500">A quick check-in based on your recent practice.</p>
         </div>
 
@@ -38,27 +38,29 @@ export function ConsultationPage() {
         {error && (
           <div className="rounded border border-red-200 bg-red-50 p-4">
             <p className="text-sm text-red-700">Could not load consultation: {error}</p>
-            <button
+            <Button
+              variant="danger"
+              size="sm"
+              className="mt-2"
               onClick={() => loadConsultation(studentId)}
-              className="mt-2 rounded bg-red-600 px-3 py-1.5 text-sm text-white"
             >
               Retry
-            </button>
+            </Button>
           </div>
         )}
 
         {consultation && (
           <>
             {!consultation.has_data && (
-              <div className="rounded border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900">
+              <div className="rounded border border-brand-200 bg-brand-50 p-4 text-sm text-brand-900">
                 {consultation.revision_plan}
               </div>
             )}
 
             {consultation.has_data && (
               <>
-                <div className="rounded-lg border border-blue-200 bg-blue-50 p-5">
-                  <p className="whitespace-pre-wrap text-sm leading-relaxed text-blue-950">
+                <div className="rounded-lg border border-brand-200 bg-brand-50 p-5">
+                  <p className="whitespace-pre-wrap text-sm leading-relaxed text-brand-900">
                     <FormattedText text={consultation.revision_plan} />
                   </p>
                 </div>
@@ -86,7 +88,9 @@ export function ConsultationPage() {
             )}
 
             <div className="mt-4 rounded-lg border bg-white p-4">
-              <h2 className="mb-2 text-sm font-semibold text-slate-700">A few general wellbeing tips</h2>
+              <h2 className="mb-2 text-sm font-semibold text-slate-700">
+                A few general wellbeing tips
+              </h2>
               <p className="mb-2 text-xs text-slate-400">
                 General advice, not personalized — this app doesn't detect your actual emotional
                 state.

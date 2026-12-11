@@ -32,7 +32,10 @@ export function TopicWizard({ topics, chosen, onToggle }: Props) {
           const levels = childrenOf(unit);
           const picked = levels.filter((level) => chosen.has(level.code)).length;
           return (
-            <li key={unit.id} className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-slate-50">
+            <li
+              key={unit.id}
+              className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-slate-50"
+            >
               <input
                 type="checkbox"
                 id={`unit-${unit.id}`}

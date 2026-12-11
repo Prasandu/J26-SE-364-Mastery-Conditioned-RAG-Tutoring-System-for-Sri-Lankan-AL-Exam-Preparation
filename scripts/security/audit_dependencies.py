@@ -20,6 +20,10 @@ from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+LAB = ROOT / "services" / "lab"
+TUTOR = ROOT / "services" / "tutor"
+ASSESSMENT = ROOT / "services" / "assessment"
+PLANNING = ROOT / "services" / "planning"
 TORCH = {
     "UV_EXTRA_INDEX_URL": "https://download.pytorch.org/whl/cpu",
     "UV_INDEX_STRATEGY": "unsafe-best-match",
@@ -27,13 +31,13 @@ TORCH = {
 PYTHON_SERVICES = {
     # name: (requirements, python, extra env, drop lines starting with)
     "assessment-service": (
-        ROOT / "assessment-service" / "requirements.txt",
+        ASSESSMENT / "requirements.txt",
         "3.13",
         {},
         ("sentence-transformers",),
     ),
-    "planning-service": (ROOT / "planning-service" / "requirements-dev.txt", "3.12", TORCH, ()),
-    "support-service": (ROOT / "chemistry-tutor" / "support-service" / "requirements.txt", "3.12", TORCH, ()),
+    "planning-service": (PLANNING / "requirements-dev.txt", "3.12", TORCH, ()),
+    "support-service": (TUTOR / "requirements.txt", "3.12", TORCH, ()),
 }
 
 
@@ -133,13 +137,13 @@ def main() -> int:
     allowed, expired = accepted()
     problems: list[str] = [f"accepted advisory past its review date: {e}" for e in expired]
     sources = {
-        "lab workspace (pnpm)": npm_findings(["pnpm", "audit", "--json"], ROOT),
+        "lab workspace (pnpm)": npm_findings(["pnpm", "audit", "--json"], LAB),
         "frontend (npm)": npm_findings(["npm", "audit", "--json"], ROOT / "frontend"),
     }
     for name, (requirements, python, env, drop) in PYTHON_SERVICES.items():
         sources[name] = python_findings(name, requirements, python, env, drop)
     lab = run(
-        ["uv", "export", "--frozen", "--no-hashes", "--no-emit-project", "-q"], cwd=ROOT / "apps" / "api"
+        ["uv", "export", "--frozen", "--no-hashes", "--no-emit-project", "-q"], cwd=LAB / "apps" / "api"
     )
     with tempfile.TemporaryDirectory() as tmp:
         pins = Path(tmp) / "lab.txt"

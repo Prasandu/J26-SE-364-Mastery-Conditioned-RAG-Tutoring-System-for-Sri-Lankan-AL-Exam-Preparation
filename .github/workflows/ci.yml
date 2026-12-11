@@ -48,20 +48,26 @@ jobs:
       LAB_ADMIN_EXTRACTION_ASSIST: disabled
       # SEC-004 session persistence tests create (and drop) their own database here.
       LAB_TEST_PG_URL: postgresql://test:test@127.0.0.1:5432/lab_admin
+    defaults:
+      run:
+        working-directory: services/lab
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: services/lab/package.json
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
+          cache-dependency-path: services/lab/pnpm-lock.yaml
       - uses: astral-sh/setup-uv@v6
       - run: pnpm install --frozen-lockfile
       - run: pnpm -r typecheck
       - run: pnpm -r test
       - run: pnpm build
       - name: API tests (providers disabled)
-        working-directory: apps/api
+        working-directory: services/lab/apps/api
         run: uv run pytest -q
       - name: Lab SQL migrations against a throwaway database
         run: uv run --project apps/api python scripts/db/migration_smoke.py
@@ -103,7 +109,7 @@ jobs:
       ASSESSMENT_TEST_PG_URL: postgresql+psycopg://test:test@127.0.0.1:5432/assessment_test
     defaults:
       run:
-        working-directory: assessment-service
+        working-directory: services/assessment
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -134,7 +140,7 @@ jobs:
       UV_INDEX_STRATEGY: unsafe-best-match
     defaults:
       run:
-        working-directory: planning-service
+        working-directory: services/planning
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -165,7 +171,7 @@ jobs:
       UV_INDEX_STRATEGY: unsafe-best-match
     defaults:
       run:
-        working-directory: chemistry-tutor/support-service
+        working-directory: services/tutor
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -207,6 +213,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: services/lab/package.json
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -226,13 +234,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: services/lab/package.json
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
+          cache-dependency-path: services/lab/pnpm-lock.yaml
       - uses: astral-sh/setup-uv@v6
       - run: pnpm install --frozen-lockfile
+        working-directory: services/lab
       - name: Build the lab verifier that the lab API runs
         run: pnpm --filter @vlab/simulation-core build
+        working-directory: services/lab
       - name: Sign-in, marks, feed, mastery, tutor and lab across the real services
         run: uv run --no-project --python 3.12 --with "pyjwt[crypto]" --with httpx python scripts/e2e/platform_journey.py

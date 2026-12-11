@@ -2,45 +2,24 @@ import { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 
 import { useAuth } from "@/hooks/useAuth";
-import { hasRole } from "@/lib/role";
+import { navEntries } from "@/lib/nav";
 
 import { BackendStatus } from "./BackendStatus";
 import { Logo } from "./Logo";
-
-interface NavItem {
-  to: string;
-  label: string;
-  end?: boolean;
-}
+import { DesktopNav, MobileNav } from "./NavLinks";
 
 export function NavBar() {
   const [open, setOpen] = useState(false);
   const { user } = useAuth();
-
-  // Role-appropriate navigation across all four components:
-  // - Everyone: Home, Virtual Lab (component 1), Papers (component 2), About
-  // - Students: + Practice, My results (component 2), Study plan (component 3),
-  //   AI tutor (component 4)
-  // - Teachers: + Teacher review; Admins: + Admin dashboard
-  //   (Admin dashboard is its own shell with its own sidebar - see AdminLayout -
-  //   so Generate and the other admin tools live inside it, not as top-nav pills.)
-  const isStudentView = !user || user.role === "student";
-  const links: NavItem[] = [
-    { to: "/", label: "Home", end: true },
-    { to: "/lab", label: "Virtual Lab", end: false },
-    { to: "/papers", label: "Papers", end: false },
-    ...(isStudentView ? [{ to: "/practice", label: "Practice", end: false }] : []),
-    ...(isStudentView ? [{ to: "/my-results", label: "My results", end: false }] : []),
-    ...(isStudentView ? [{ to: "/planning", label: "Study plan", end: false }] : []),
-    ...(isStudentView ? [{ to: "/tutor", label: "AI tutor", end: false }] : []),
-    ...(!user || hasRole(user.role, "teacher") ? [{ to: "/review", label: "Teacher review", end: false }] : []),
-    ...(user && hasRole(user.role, "admin") ? [{ to: "/admin", label: "Admin dashboard", end: false }] : []),
-    { to: "/about", label: "About", end: false },
-  ];
+  const entries = navEntries(user);
 
   return (
     <div className="sticky top-0 z-30 px-3 pt-3 sm:px-6 sm:pt-4">
-      <header className="mx-auto max-w-7xl rounded-full border border-slate-200/80 bg-white/90 px-3 py-1.5 shadow-md shadow-brand-900/5 backdrop-blur-xl sm:px-4 sm:py-2">
+      <header
+        className={`mx-auto max-w-7xl border border-slate-200/80 bg-white/90 px-3 py-1.5 shadow-md shadow-brand-900/5 backdrop-blur-xl sm:px-4 sm:py-2 ${
+          open ? "rounded-3xl md:rounded-full" : "rounded-full"
+        }`}
+      >
         <nav aria-label="Main" className="flex items-center gap-2 sm:gap-4">
           <NavLink
             to="/"
@@ -53,32 +32,11 @@ export function NavBar() {
               <span className="text-sm font-semibold tracking-tight text-slate-900 sm:text-base">
                 A/L Chemistry
               </span>
-              <span className="hidden text-xs font-medium text-slate-400 xl:inline">
-                Study Hub
-              </span>
+              <span className="hidden text-xs font-medium text-slate-400 xl:inline">Study Hub</span>
             </div>
           </NavLink>
 
-          {/* Navigation links pills */}
-          <ul className="hidden min-w-0 flex-1 items-center justify-center gap-1 md:flex">
-            {links.map((link) => (
-              <li key={link.to} className="shrink-0">
-                <NavLink
-                  to={link.to}
-                  end={link.end}
-                  className={({ isActive }) =>
-                    `inline-flex items-center rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-all duration-150 lg:px-3.5 lg:text-sm ${
-                      isActive
-                        ? "bg-brand-600 text-white shadow-md shadow-brand-600/25"
-                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                    }`
-                  }
-                >
-                  {link.label}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
+          <DesktopNav entries={entries} />
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             <BackendStatus />
@@ -104,26 +62,7 @@ export function NavBar() {
 
         {open && (
           <div className="mt-2 border-t border-slate-200/70 px-2 pt-3 pb-2 md:hidden">
-            <ul className="flex flex-col gap-1">
-              {links.map((link) => (
-                <li key={link.to}>
-                  <NavLink
-                    to={link.to}
-                    end={link.end}
-                    onClick={() => setOpen(false)}
-                    className={({ isActive }) =>
-                      `flex items-center rounded-xl px-4 py-2.5 text-sm font-medium transition ${
-                        isActive
-                          ? "bg-brand-600 text-white"
-                          : "text-slate-700 hover:bg-slate-100"
-                      }`
-                    }
-                  >
-                    {link.label}
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
+            <MobileNav entries={entries} onNavigate={() => setOpen(false)} />
             <div className="mt-3 border-t border-slate-200/70 pt-3">
               <MobileAccountArea onNavigate={() => setOpen(false)} />
             </div>

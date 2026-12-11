@@ -296,7 +296,7 @@ export function AttemptPage() {
             </Link>
           </div>
           <div className="mt-6 border-t border-slate-100 pt-4">
-            <ResultList attempt={attempt} />
+            <ResultList attempt={attempt} items={items} />
           </div>
         </Card>
       ) : (

@@ -1,7 +1,668 @@
 {
   "schemaVersion": "1.0.0",
-  "description": "DAT-009 canonical topic registry. Canonical ids are the planner taxonomy in shared/contracts/topics.json. Each alias maps one source component's code to exactly one canonical id and is usable only once a Chemistry reviewer has approved it. Unknown, unreviewed or conflicting codes are quarantined - never fuzzy-matched. Assessment codes (e.g. U03_5) come from its syllabus import (assessment-service/app/import_syllabus.py), which is not in git, so no alias is listed yet.",
+  "description": "DAT-009 canonical topic registry. Canonical ids are the planner taxonomy in shared/contracts/topics.json. Each alias maps one source component's code to exactly one canonical id and is usable only once a Chemistry reviewer has approved it (status approved, with reviewedBy and reviewedAt). Unknown, unreviewed or conflicting codes are quarantined - never fuzzy-matched. The assessment aliases below are a draft awaiting that review: every syllabus unit (U01..U14) and every competency level under it (e.g. U03_5) points at the planner unit with the same syllabus unit number. sourceName and topicName are there for the reviewer to compare; nothing reads them.",
   "canonicalSource": "shared/contracts/topics.json",
-  "sources": ["assessment", "support", "lab"],
-  "aliases": []
+  "sources": [
+    "assessment",
+    "support",
+    "lab"
+  ],
+  "aliases": [
+    {
+      "source": "assessment",
+      "code": "U01",
+      "sourceName": "Atomic Structure",
+      "topicId": "chem-u1",
+      "topicName": "Atomic Structure",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U01_1",
+      "sourceName": "Reviews the models of atomic structure",
+      "topicId": "chem-u1",
+      "topicName": "Atomic Structure",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U01_2",
+      "sourceName": "Investigates the different types of electromagnetic radiation",
+      "topicId": "chem-u1",
+      "topicName": "Atomic Structure",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U01_3",
+      "sourceName": "States the evidence for electronic energy levels of atoms",
+      "topicId": "chem-u1",
+      "topicName": "Atomic Structure",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U01_4",
+      "sourceName": "States the ground state electronic configuration of isolated (gaseous) atoms and ions",
+      "topicId": "chem-u1",
+      "topicName": "Atomic Structure",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U01_5",
+      "sourceName": "Analyses the electronic configuration of elements to verify their placement in the periodic table and relates atomic properties to electronic configuration",
+      "topicId": "chem-u1",
+      "topicName": "Atomic Structure",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U02",
+      "sourceName": "Bonding and Structure",
+      "topicId": "chem-u2",
+      "topicName": "Structure and Bonding",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U02_1",
+      "sourceName": "Analyses the primary interactions of polyatomic systems by means of determining the structure and properties of matter",
+      "topicId": "chem-u2",
+      "topicName": "Structure and Bonding",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U02_2",
+      "sourceName": "Analyses the shapes of covalent and polar covalent molecules and simple ionic groups",
+      "topicId": "chem-u2",
+      "topicName": "Structure and Bonding",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U02_3",
+      "sourceName": "Analyses the secondary interactions existing in various systems as a means of determining the structure and propertiesof matter",
+      "topicId": "chem-u2",
+      "topicName": "Structure and Bonding",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U03",
+      "sourceName": "Chemical calculations",
+      "topicId": "chem-u3",
+      "topicName": "Chemical Calculations",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U03_1",
+      "sourceName": "Determines chemical formulae using physical quantities related to atoms and molecules and works out relevant calculations using relevant data",
+      "topicId": "chem-u3",
+      "topicName": "Chemical Calculations",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U03_2",
+      "sourceName": "Uses different kind of methods to balance the equations",
+      "topicId": "chem-u3",
+      "topicName": "Chemical Calculations",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U03_3",
+      "sourceName": "Carries out calculations associated with stoichiometry and reaction equations",
+      "topicId": "chem-u3",
+      "topicName": "Chemical Calculations",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U04",
+      "sourceName": "State of matter; Gaseous State",
+      "topicId": "chem-u4",
+      "topicName": "Gaseous State of Matter",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U04_1",
+      "sourceName": "Uses organization of particles in three principal states of matter to explain their typical characteristics",
+      "topicId": "chem-u4",
+      "topicName": "Gaseous State of Matter",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U04_2",
+      "sourceName": "Uses the model of ideal gas as a means of describing the behavioral patterns of real gases",
+      "topicId": "chem-u4",
+      "topicName": "Gaseous State of Matter",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U04_3",
+      "sourceName": "Uses molecular kinetic theory of gases as a means of explaining the behavior of real gases",
+      "topicId": "chem-u4",
+      "topicName": "Gaseous State of Matter",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U04_4",
+      "sourceName": "Uses Dalton law of partial pressures to explain the behavior of a gaseous mixture",
+      "topicId": "chem-u4",
+      "topicName": "Gaseous State of Matter",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U04_5",
+      "sourceName": "Analyses amendments to the ideal gas equation for applying it to real gases",
+      "topicId": "chem-u4",
+      "topicName": "Gaseous State of Matter",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U05",
+      "sourceName": "Energetics",
+      "topicId": "chem-u5",
+      "topicName": "Energetics",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U05_1",
+      "sourceName": "Explores concepts related to enthalpy",
+      "topicId": "chem-u5",
+      "topicName": "Energetics",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U05_2",
+      "sourceName": "Defines the enthalpy changes and calculates enthalpy changes associated with a given conversion",
+      "topicId": "chem-u5",
+      "topicName": "Energetics",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U05_3",
+      "sourceName": "Calculates the lattice enthalpy or enthalpy of formation of an ionic compound using",
+      "topicId": "chem-u5",
+      "topicName": "Energetics",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U05_4",
+      "sourceName": "Predicts the spontaneity of chemical reactions",
+      "topicId": "chem-u5",
+      "topicName": "Energetics",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U06",
+      "sourceName": "Chemistry of s, p and d block elements",
+      "topicId": "chem-u6",
+      "topicName": "Chemistry of s, p, and d Block Elements",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U06_1",
+      "sourceName": "Investigates the properties of elements in the s block",
+      "topicId": "chem-u6",
+      "topicName": "Chemistry of s, p, and d Block Elements",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U06_2",
+      "sourceName": "Investigates the properties of elements and compounds of p block",
+      "topicId": "chem-u6",
+      "topicName": "Chemistry of s, p, and d Block Elements",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U06_3",
+      "sourceName": "Investigates the properties of compounds and their trends associated with s and p block elements",
+      "topicId": "chem-u6",
+      "topicName": "Chemistry of s, p, and d Block Elements",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U06_4",
+      "sourceName": "Investigates properties of elements of d block and their variation across the period",
+      "topicId": "chem-u6",
+      "topicName": "Chemistry of s, p, and d Block Elements",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U06_5",
+      "sourceName": "Investigates properties of compounds of the d block",
+      "topicId": "chem-u6",
+      "topicName": "Chemistry of s, p, and d Block Elements",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U06_6",
+      "sourceName": "Investigates properties of complex compounds of the d block",
+      "topicId": "chem-u6",
+      "topicName": "Chemistry of s, p, and d Block Elements",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U07",
+      "sourceName": "Basic concepts of organic chemistry",
+      "topicId": "chem-u7",
+      "topicName": "Basic Concepts of Organic Chemistry",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U07_1",
+      "sourceName": "Investigates the importance of organic chemistry as a special field of chemistry",
+      "topicId": "chem-u7",
+      "topicName": "Basic Concepts of Organic Chemistry",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U07_2",
+      "sourceName": "Investigates the variety of organic compounds in terms of the functional groups",
+      "topicId": "chem-u7",
+      "topicName": "Basic Concepts of Organic Chemistry",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U07_3",
+      "sourceName": "Names simple aliphatic organic compounds",
+      "topicId": "chem-u7",
+      "topicName": "Basic Concepts of Organic Chemistry",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U07_4",
+      "sourceName": "Investigates the different possible arrangements of atoms in molecules having the same molecular formula",
+      "topicId": "chem-u7",
+      "topicName": "Basic Concepts of Organic Chemistry",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U08",
+      "sourceName": "Hydrocarbons and halohydrocarbons",
+      "topicId": "chem-u8",
+      "topicName": "Hydrocarbons and Halohydrocarbons",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U08_1",
+      "sourceName": "Investigates the structure,physical properties and nature of bonds of aliphatic hydrocarbons. (only acyclic aliphatic compounds are considered)",
+      "topicId": "chem-u8",
+      "topicName": "Hydrocarbons and Halohydrocarbons",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U08_2",
+      "sourceName": "Investigates and compares the chemical reactions of alkanes, alkenes and alkynes in terms of their structures\\",
+      "topicId": "chem-u8",
+      "topicName": "Hydrocarbons and Halohydrocarbons",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U08_3",
+      "sourceName": "Investigates the nature of bonding in benzene",
+      "topicId": "chem-u8",
+      "topicName": "Hydrocarbons and Halohydrocarbons",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U08_4",
+      "sourceName": "Analyses the stability of benzene in terms of its characteristic reactions",
+      "topicId": "chem-u8",
+      "topicName": "Hydrocarbons and Halohydrocarbons",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U08_5",
+      "sourceName": "Recognizes the directing abilityof substituent groups of monosubstituted benzene",
+      "topicId": "chem-u8",
+      "topicName": "Hydrocarbons and Halohydrocarbons",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U08_6",
+      "sourceName": "Investigates the structure and polar nature of C-X bond and reactions of alkyl halides",
+      "topicId": "chem-u8",
+      "topicName": "Hydrocarbons and Halohydrocarbons",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U08_7",
+      "sourceName": "Analyses the nucleophilic substitution reactions of alkylhalides in terms of the timing of bond making and bond breaking steps",
+      "topicId": "chem-u8",
+      "topicName": "Hydrocarbons and Halohydrocarbons",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U09",
+      "sourceName": "Oxygen containing organic compounds",
+      "topicId": "chem-u9",
+      "topicName": "Oxygen Containing Organic Compounds",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U09_1",
+      "sourceName": "Investigates the structure, polar nature of carbon￾oxygen bond and oxygen-hydrogen bond and reactions of alcohols",
+      "topicId": "chem-u9",
+      "topicName": "Oxygen Containing Organic Compounds",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U09_2",
+      "sourceName": "Analyses the reactions of phenol in terms of its carbon-oxygen bond and oxygen-hydrogen bond",
+      "topicId": "chem-u9",
+      "topicName": "Oxygen Containing Organic Compounds",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U09_3",
+      "sourceName": "Investigates the effect of the -OH group on the reactivity of the benzene ring in phenol",
+      "topicId": "chem-u9",
+      "topicName": "Oxygen Containing Organic Compounds",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U09_4",
+      "sourceName": "Investigates the polar nature and unsaturated nature of > C=O bond in aldehydes and ketones as exemplified by their reactions",
+      "topicId": "chem-u9",
+      "topicName": "Oxygen Containing Organic Compounds",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U09_5",
+      "sourceName": "Compares the structure and properties of carboxylic acids with the other oxygen containing organic compounds",
+      "topicId": "chem-u9",
+      "topicName": "Oxygen Containing Organic Compounds",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U10",
+      "sourceName": "Nitrogen containing organic compounds",
+      "topicId": "chem-u10",
+      "topicName": "Nitrogen Containing Organic Compounds",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U10_1",
+      "sourceName": "Analyses amines and aniline in terms of their characteristic reactions and properties",
+      "topicId": "chem-u10",
+      "topicName": "Nitrogen Containing Organic Compounds",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U10_2",
+      "sourceName": "Compares and contrasts the basicity of amines with other organic compounds",
+      "topicId": "chem-u10",
+      "topicName": "Nitrogen Containing Organic Compounds",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U10_3",
+      "sourceName": "Investigates the reactions of diazonium salts",
+      "topicId": "chem-u10",
+      "topicName": "Nitrogen Containing Organic Compounds",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U11",
+      "sourceName": "Chemical kinetics",
+      "topicId": "chem-u11",
+      "topicName": "Chemical Kinetics",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U11_1",
+      "sourceName": "Introduces reaction rate and determines the factors affecting the rate of chemical reactions",
+      "topicId": "chem-u11",
+      "topicName": "Chemical Kinetics",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U11_2",
+      "sourceName": "Uses molecular kinetic theory to explain the effect of factors affecting the rate of chemical reactions",
+      "topicId": "chem-u11",
+      "topicName": "Chemical Kinetics",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U11_3",
+      "sourceName": "Controls the rate of a reaction by appropriately manipulating the concentration of reactants",
+      "topicId": "chem-u11",
+      "topicName": "Chemical Kinetics",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U11_4",
+      "sourceName": "Investigates the effect of physical nature and catalysts on reaction rate",
+      "topicId": "chem-u11",
+      "topicName": "Chemical Kinetics",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U11_5",
+      "sourceName": "Uses reaction mechanisms to describe the rate of chemical reactions",
+      "topicId": "chem-u11",
+      "topicName": "Chemical Kinetics",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U12",
+      "sourceName": "Equilibrium",
+      "topicId": "chem-u12",
+      "topicName": "Chemical Equilibrium",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U12_1",
+      "sourceName": "Quantitatively determines the macroscopic properties of systems with the help of the concept of equilibrium",
+      "topicId": "chem-u12",
+      "topicName": "Chemical Equilibrium",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U12_2",
+      "sourceName": "Quantifies properties of ionic equilibrium systems related to weak acids, weak bases, acidic salts and basic salts",
+      "topicId": "chem-u12",
+      "topicName": "Chemical Equilibrium",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U12_3",
+      "sourceName": "Prepares buffer solutions according to the requirements",
+      "topicId": "chem-u12",
+      "topicName": "Chemical Equilibrium",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U12_4",
+      "sourceName": "Quantifies properties of equilibrium systems related to sparingly soluble ionic compounds (Heterogeneous ionic equilibria)",
+      "topicId": "chem-u12",
+      "topicName": "Chemical Equilibrium",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U12_5",
+      "sourceName": "Investigates how liquid - vapour equilibrium varies in single component systems. (Phase equilibria)",
+      "topicId": "chem-u12",
+      "topicName": "Chemical Equilibrium",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U12_6",
+      "sourceName": "Investigates the variation of liquid - vapour equilibrium in binary liquid systems",
+      "topicId": "chem-u12",
+      "topicName": "Chemical Equilibrium",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U12_7",
+      "sourceName": "Investigates the distribution of substances between two immiscible liquid systems",
+      "topicId": "chem-u12",
+      "topicName": "Chemical Equilibrium",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U13",
+      "sourceName": "Electrochemistry",
+      "topicId": "chem-u13",
+      "topicName": "Electrochemistry",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U13_1",
+      "sourceName": "Uses conductivity to understand the nature of solutes and their concentration in an aqueous solution",
+      "topicId": "chem-u13",
+      "topicName": "Electrochemistry",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U13_2",
+      "sourceName": "Investigates electrodes in equilibrium and electrode reactions related to them",
+      "topicId": "chem-u13",
+      "topicName": "Electrochemistry",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U13_3",
+      "sourceName": "Determines the properties of electrochemical cells",
+      "topicId": "chem-u13",
+      "topicName": "Electrochemistry",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U13_4",
+      "sourceName": "Identifies the requirements to be fulfilled in the process of electrolysis and carries out related calculations using",
+      "topicId": "chem-u13",
+      "topicName": "Electrochemistry",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U14",
+      "sourceName": "Industrial chemistry and Environmental pollution",
+      "topicId": "chem-u14",
+      "topicName": "Industrial Chemistry and Environmental Pollution",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U14_1",
+      "sourceName": "Investigates the production and uses of elements and compounds of s block",
+      "topicId": "chem-u14",
+      "topicName": "Industrial Chemistry and Environmental Pollution",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U14_2",
+      "sourceName": "Investigates the production and uses of the compounds and elements of p block elements",
+      "topicId": "chem-u14",
+      "topicName": "Industrial Chemistry and Environmental Pollution",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U14_3",
+      "sourceName": "Investigates production and uses of d-block elements and their compounds",
+      "topicId": "chem-u14",
+      "topicName": "Industrial Chemistry and Environmental Pollution",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U14_4",
+      "sourceName": "Investigates the chemistry of polymeric substances",
+      "topicId": "chem-u14",
+      "topicName": "Industrial Chemistry and Environmental Pollution",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U14_5",
+      "sourceName": "Investigates some chemical industries based on plant materials",
+      "topicId": "chem-u14",
+      "topicName": "Industrial Chemistry and Environmental Pollution",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U14_6",
+      "sourceName": "Chemistry of the air pollution by industrial emissions",
+      "topicId": "chem-u14",
+      "topicName": "Industrial Chemistry and Environmental Pollution",
+      "status": "pending_review"
+    },
+    {
+      "source": "assessment",
+      "code": "U14_7",
+      "sourceName": "Chemistry of water pollution by industrial discharges",
+      "topicId": "chem-u14",
+      "topicName": "Industrial Chemistry and Environmental Pollution",
+      "status": "pending_review"
+    }
+  ]
 }

@@ -1,3 +1,4 @@
+import { Button } from "@/components/Button";
 import { Fragment, useMemo, useState } from "react";
 
 import type { ValidatedTeaching, VerifiedStep, WhiteboardBlock } from "../../types/teaching";
@@ -10,7 +11,8 @@ const LABELS = {
   en: {
     rejected:
       "This working could not be checked, so it is not shown. Ask your teacher, or ask the tutor for a plain explanation.",
-    partial: "Every number below was checked. Some display details could not be checked and were left out.",
+    partial:
+      "Every number below was checked. Some display details could not be checked and were left out.",
     section: "Whiteboard",
     given: "Given",
     steps: "Steps",
@@ -71,11 +73,17 @@ function Block({ block, labels }: { block: WhiteboardBlock; labels: (typeof LABE
     return (
       <div className="overflow-x-auto">
         <table className="min-w-full border-collapse text-sm">
-          {block.caption ? <caption className="mb-1 text-left text-xs text-slate-500">{block.caption}</caption> : null}
+          {block.caption ? (
+            <caption className="mb-1 text-left text-xs text-slate-500">{block.caption}</caption>
+          ) : null}
           <thead>
             <tr>
               {block.headers.map((header, index) => (
-                <th className="border border-slate-200 bg-slate-50 px-2 py-1 text-left" key={index} scope="col">
+                <th
+                  className="border border-slate-200 bg-slate-50 px-2 py-1 text-left"
+                  key={index}
+                  scope="col"
+                >
                   {header}
                 </th>
               ))}
@@ -100,7 +108,8 @@ function Block({ block, labels }: { block: WhiteboardBlock; labels: (typeof LABE
     return (
       <figure className="rounded-lg bg-slate-50 p-2">
         <p className="text-base" data-testid="chem-equation">
-          <Side terms={block.reactants} /> {block.arrow === "<=>" ? "⇌" : "→"} <Side terms={block.products} />
+          <Side terms={block.reactants} /> {block.arrow === "<=>" ? "⇌" : "→"}{" "}
+          <Side terms={block.products} />
         </p>
         <figcaption className="text-xs text-slate-500">{labels.balanced}</figcaption>
       </figure>
@@ -118,7 +127,13 @@ function Block({ block, labels }: { block: WhiteboardBlock; labels: (typeof LABE
  *   (no HTML injection path), and unknown block or action types are ignored;
  * - everything works with a screen reader and without animation or audio.
  */
-export function Whiteboard({ result, language }: { result: ValidatedTeaching; language?: Language }) {
+export function Whiteboard({
+  result,
+  language,
+}: {
+  result: ValidatedTeaching;
+  language?: Language;
+}) {
   const response = result.status === "rejected" ? null : result.response;
   const labels = LABELS[language ?? response?.language ?? "en"];
   const stepsById = useMemo(
@@ -167,7 +182,7 @@ export function Whiteboard({ result, language }: { result: ValidatedTeaching; la
       ))}
       {given.length > 0 ? (
         <div>
-          <h3 className="text-sm font-semibold text-ink">{labels.given}</h3>
+          <h3 className="text-sm font-semibold text-slate-900">{labels.given}</h3>
           <ul className="mt-1 space-y-1 text-sm">
             {given.map((step) => (
               <li key={step.id}>
@@ -185,7 +200,7 @@ export function Whiteboard({ result, language }: { result: ValidatedTeaching; la
               aria-current={highlighted.has(step.id) ? "step" : undefined}
               className={
                 highlighted.has(step.id)
-                  ? "rounded-lg border-2 border-brand p-2"
+                  ? "rounded-lg border-2 border-brand-600 p-2"
                   : "rounded-lg border border-slate-100 p-2"
               }
               key={step.id}
@@ -200,20 +215,17 @@ export function Whiteboard({ result, language }: { result: ValidatedTeaching; la
       ) : null}
       {shown < sequence.length ? (
         <div className="flex gap-2">
-          <button
-            className="rounded-lg bg-brand px-3 py-1.5 text-sm font-semibold text-white"
-            onClick={() => setShown((count) => count + 1)}
-            type="button"
-          >
+          <Button size="sm" onClick={() => setShown((count) => count + 1)} type="button">
             {labels.next}
-          </button>
-          <button
-            className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={() => setShown(sequence.length)}
             type="button"
           >
             {labels.showAll}
-          </button>
+          </Button>
         </div>
       ) : null}
       <p className="text-sm text-slate-700">{response.spoken_text}</p>

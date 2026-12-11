@@ -79,6 +79,26 @@ secrets.json
 # Do not add blanket ignores for project folders (docs/, tests/, migrations/, infra/,
 # shared/): every component tracks files there, and a blanket rule silently keeps
 # new tests and migrations out of commits.
+# Exception, scoped to one owner: the assessment owner keeps these local for now.
+# Files already tracked in these folders stay tracked.
+assessment-service/tests/
+assessment-service/docs/
+frontend/tests/
+# The assessment owner's own documents in the shared docs/ folder.
+docs/J26-SE-364_PP1_FIXED.backup.pptx
+docs/J26-SE-364_PP1_FIXED.pptx
+docs/TEAM-STRUCTURE.md
+docs/VIVA-PREP.md
+docs/admin-guide.md
+docs/consent-form-student.md
+docs/consent-form-teacher.md
+docs/content-gap-report.md
+docs/export-columns.md
+docs/feature-check-guide.md
+docs/pilot-run-sheet.md
+docs/rag-resources.md
+docs/teacher-guide.md
+docs/validation-limits.md
 
 # Research proposal document
 IT23278530.pdf

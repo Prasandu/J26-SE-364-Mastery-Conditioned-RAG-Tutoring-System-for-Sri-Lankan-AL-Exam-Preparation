@@ -1,5 +1,8 @@
 # Generated JSON Schemas are compared byte-for-byte with renderSchema() output
-# (packages/contracts/test/schema-export.test.ts), which writes LF. Without this,
+# (services/lab/packages/contracts/test/schema-export.test.ts), which writes LF. Without this,
 # Git for Windows' default core.autocrlf=true turns them into CRLF on checkout
 # and the contract tests fail although the content is identical.
-packages/contracts/schema/*.json text eol=lf
+services/lab/packages/contracts/schema/*.json text eol=lf
+# Same reason: these generated files are also compared byte-for-byte by lab tests.
+services/lab/packages/contracts/fixtures/**/*.json text eol=lf
+services/lab/content/experiments/capabilities.v1.json text eol=lf

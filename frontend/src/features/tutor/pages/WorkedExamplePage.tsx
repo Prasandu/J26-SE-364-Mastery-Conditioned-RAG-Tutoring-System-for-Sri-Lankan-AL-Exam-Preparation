@@ -1,3 +1,4 @@
+import { Button } from "@/components/Button";
 import { useState, type FormEvent } from "react";
 
 import { Whiteboard } from "../components/whiteboard/Whiteboard";
@@ -38,10 +39,12 @@ export function WorkedExamplePage() {
   const field = "mt-1 w-full rounded-lg border border-slate-300 px-3 py-2";
   return (
     <div className="space-y-4">
-      <h2 className="text-lg font-semibold text-ink">Worked example: concentration of a solution</h2>
+      <h2 className="text-lg font-semibold text-slate-900">
+        Worked example: concentration of a solution
+      </h2>
       <p className="text-sm text-slate-600">
-        Enter your own values. Every step is calculated and checked by the server, not written by
-        an AI.
+        Enter your own values. Every step is calculated and checked by the server, not written by an
+        AI.
       </p>
       <form className="grid gap-3 sm:grid-cols-2" onSubmit={submit}>
         <label className="text-sm">
@@ -50,7 +53,12 @@ export function WorkedExamplePage() {
         </label>
         <label className="text-sm">
           Mass (g)
-          <input className={field} inputMode="decimal" onChange={(e) => setMass(e.target.value)} value={mass} />
+          <input
+            className={field}
+            inputMode="decimal"
+            onChange={(e) => setMass(e.target.value)}
+            value={mass}
+          />
         </label>
         <label className="text-sm">
           Molar mass (g mol⁻¹)
@@ -63,15 +71,16 @@ export function WorkedExamplePage() {
         </label>
         <label className="text-sm">
           Volume of solution (cm³)
-          <input className={field} inputMode="decimal" onChange={(e) => setVolume(e.target.value)} value={volume} />
+          <input
+            className={field}
+            inputMode="decimal"
+            onChange={(e) => setVolume(e.target.value)}
+            value={volume}
+          />
         </label>
-        <button
-          className="rounded-lg bg-brand px-4 py-2 font-semibold text-white disabled:opacity-60 sm:col-span-2"
-          disabled={loading}
-          type="submit"
-        >
+        <Button className="sm:col-span-2" disabled={loading} type="submit">
           {loading ? "Working it out..." : "Show worked steps"}
-        </button>
+        </Button>
       </form>
       {error ? (
         <p className="text-sm text-red-700" role="alert">

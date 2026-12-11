@@ -1,5 +1,3 @@
-
-
 /* Avatar (TutorPage voice-chat mode). The mouth itself is driven directly
    by a continuous mouthOpenness value in React (real audio amplitude for
    Sinhala, word-boundary pulses for English — see useSpeechSynthesis.ts),

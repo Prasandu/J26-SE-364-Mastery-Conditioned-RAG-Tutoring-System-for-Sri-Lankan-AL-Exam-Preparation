@@ -1,3 +1,5 @@
+import { Button } from "@/components/Button";
+import { TUTOR_QUESTION_LIMIT } from "@/lib/links";
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Avatar } from "../components/tutor/Avatar";
@@ -21,7 +23,9 @@ export function TutorPage() {
   const learnerLevel = isLearnerLevel(levelParam) ? levelParam : undefined;
   const [whiteboard, setWhiteboard] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [input, setInput] = useState("");
+  // Opened from a marked paper (C2): the question arrives typed in. The student
+  // still reads it and presses Send themselves.
+  const [input, setInput] = useState(() => params.get("ask")?.slice(0, TUTOR_QUESTION_LIMIT) ?? "");
   const [language, setLanguage] = useState<Language>("en");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -101,7 +105,7 @@ export function TutorPage() {
           <button
             onClick={() => setLanguage("en")}
             className={`rounded px-3 py-1 text-sm ${
-              language === "en" ? "bg-blue-800 text-white" : "bg-slate-200 text-slate-700"
+              language === "en" ? "bg-brand-800 text-white" : "bg-slate-200 text-slate-700"
             }`}
           >
             English
@@ -109,15 +113,17 @@ export function TutorPage() {
           <button
             onClick={() => setLanguage("si")}
             className={`rounded px-3 py-1 text-sm ${
-              language === "si" ? "bg-blue-800 text-white" : "bg-slate-200 text-slate-700"
+              language === "si" ? "bg-brand-800 text-white" : "bg-slate-200 text-slate-700"
             }`}
           >
             සිංහල
           </button>
           <button
-            onClick={() => (voiceConversation.active ? voiceConversation.stop() : voiceConversation.start())}
+            onClick={() =>
+              voiceConversation.active ? voiceConversation.stop() : voiceConversation.start()
+            }
             className={`rounded px-3 py-1 text-sm ${
-              voiceConversation.active ? "bg-red-600 text-white" : "bg-green-600 text-white"
+              voiceConversation.active ? "bg-red-600 text-white" : "bg-emerald-600 text-white"
             }`}
           >
             {voiceConversation.active ? "⏹ End Voice Chat" : "🎙️ Start Voice Chat"}
@@ -130,14 +136,13 @@ export function TutorPage() {
           <Avatar phase={voiceConversation.phase} mouthOpenness={synth.mouthOpenness} />
           <div className="flex justify-center gap-2">
             {voiceConversation.phase === "paused" ? (
-              <button
-                onClick={voiceConversation.resume}
-                className="rounded bg-green-600 px-3 py-1 text-xs text-white"
-              >
+              <Button variant="success" size="sm" onClick={voiceConversation.resume}>
                 ▶ Resume
-              </button>
+              </Button>
             ) : (
-              <button
+              <Button
+                variant="warning"
+                size="sm"
                 onClick={voiceConversation.pause}
                 disabled={voiceConversation.phase === "thinking"}
                 title={
@@ -145,10 +150,9 @@ export function TutorPage() {
                     ? "Discard what's being recorded and pause"
                     : "Pause"
                 }
-                className="rounded bg-amber-500 px-3 py-1 text-xs text-white disabled:opacity-50"
               >
                 ⏸ Pause
-              </button>
+              </Button>
             )}
           </div>
           {voiceConversation.error && (
@@ -158,7 +162,7 @@ export function TutorPage() {
       )}
 
       {planTopic ? (
-        <p className="border-b bg-blue-50 px-4 py-2 text-sm text-blue-900" role="note">
+        <p className="border-b bg-brand-50 px-4 py-2 text-sm text-brand-900" role="note">
           {language === "si" ? "ඔබේ අධ්‍යයන සැලැස්මෙන්: " : "From your study plan: "}
           <span className="font-semibold">{planTopic}</span>
           {learnerLevel
@@ -185,7 +189,7 @@ export function TutorPage() {
       <footer className="border-t bg-white p-3">
         <div className="flex gap-2">
           <textarea
-            className="flex-1 resize-none rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+            className="flex-1 resize-none rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400"
             rows={2}
             placeholder={
               language === "en" ? "Ask a Chemistry question..." : "රසායන විද්‍යා ප්‍රශ්නයක් අසන්න..."
@@ -200,13 +204,12 @@ export function TutorPage() {
             disabled={loading || voiceConversation.active}
             onTranscribed={(text) => setInput((prev) => (prev ? `${prev} ${text}` : text))}
           />
-          <button
+          <Button
             onClick={handleSend}
             disabled={loading || !input.trim() || voiceConversation.active}
-            className="rounded bg-blue-800 px-4 py-2 text-sm text-white disabled:opacity-50"
           >
             Send
-          </button>
+          </Button>
         </div>
       </footer>
     </div>

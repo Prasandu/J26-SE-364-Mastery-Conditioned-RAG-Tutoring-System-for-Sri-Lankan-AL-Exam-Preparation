@@ -6,7 +6,7 @@ _Status 2026-11-27. **Operator decision, corrected 2026-11-27: no AI-only decisi
 
 ## Decision as implemented
 
-- Code: `assessment-service/app/services/legacy_ai_policy.py`. CLI: `python -m app.reconcile_legacy_ai_marks` (dry run by default; `--apply`; `--priority-threshold`, default 0.5; `--revert RUN_ID`).
+- Code: `services/assessment/app/services/legacy_ai_policy.py`. CLI: `python -m app.reconcile_legacy_ai_marks` (dry run by default; `--apply`; `--priority-threshold`, default 0.5; `--revert RUN_ID`).
 - **Every** AI-decided point (`method = llm`, awarded or not awarded) goes to teacher review: `needs_review`, 0 marks counted. The AI verdict, confidence and evidence stay on the point as the teacher's suggestion.
 - **Confidence sets only `review_priority`**: `high` at or below the threshold or when none was recorded, `normal` above it (migration 0026). It never keeps or awards a mark.
 - **Original results are preserved.** Each sent point's previous status, marks, attempt status and confidence are written to `legacy_ai_reclassifications` (migrations 0024/0026, RLS). Nothing is deleted.
@@ -14,7 +14,7 @@ _Status 2026-11-27. **Operator decision, corrected 2026-11-27: no AI-only decisi
 - **Before any run**, an attempt that still counts an AI-only decision is already reported as `score_is_provisional` with `includes_ai_judged_marks`. Students are told the marks are not official (`frontend/src/features/attempt/AttemptNotices.tsx`).
 - AI-only decisions never reach mastery or the planner feed (`TRUSTED_METHODS`). This is tested for a 0.9-confidence point.
 - A run is one transaction and running it again touches nothing new. A revert keeps any decision a teacher made since.
-- Tests: `assessment-service/tests/test_legacy_ai_policy.py` (SQLite and Postgres) and `frontend/tests/AttemptNotices.test.tsx`.
+- Tests: `services/assessment/tests/test_legacy_ai_policy.py` (SQLite and Postgres) and `frontend/tests/AttemptNotices.test.tsx`.
 
 **To run on the real database, only after explicit approval:**
 
@@ -33,7 +33,7 @@ Since GRD-011:
 
 - An AI verdict is only a suggestion (`needs_review`, 0 marks). The verdict, its confidence and its evidence are kept for the teacher.
 - Mastery and planner feeds count only rule, checker and teacher decisions:
-  - `TRUSTED_METHODS` in `assessment-service/app/services/mastery.py`;
+  - `TRUSTED_METHODS` in `services/assessment/app/services/mastery.py`;
   - the `GET /integration/events` producer;
   - the planner consumer, which records any other evidence class as `legacy_unverified`.
 
@@ -42,7 +42,7 @@ Historical attempt scores are therefore unchanged and may still include AI-award
 ## Step 1 - measure (read-only, safe to run now)
 
 ```
-cd assessment-service
+cd services/assessment
 python -m app.report_legacy_ai_marks --summary   # totals
 python -m app.report_legacy_ai_marks > legacy.csv  # one row per affected attempt
 ```

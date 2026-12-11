@@ -4,7 +4,7 @@ _Status 2026-11-27: **prepared, not executed**. The shared project (`oepkg…`) 
 
 ## 0. Preconditions (operator)
 
-1. **Rotate every credential** listed in `BASELINE_AUDIT.md` §4.3. Do this first for the support-service database password that was committed in `chemistry-tutor/support-service/.env.example`. Put new values only in the secret store or the git-ignored `.env` files.
+1. **Rotate every credential** listed in `BASELINE_AUDIT.md` §4.3. Do this first for the support-service database password that was committed in `services/tutor/.env.example`. Put new values only in the secret store or the git-ignored `.env` files.
 2. **Restore the Supabase project** and confirm you can reach it from the machine that will run migrations.
 3. **Confirm the plan's backup and point-in-time recovery**, and take a manual backup. Restoring it to a scratch project and opening it once is the only proof it works.
 4. **Agree a maintenance window.** The migrations are additive (new tables and columns, RLS on), but the class-roster migration changes who sees what: teachers see no scripts until classes exist.
@@ -35,13 +35,13 @@ Read each file. Check that nothing drops or rewrites existing data. The pending 
 | planning | 0010 | finalized-mark ledger, rejections, cursor (schema `planning`) |
 | support | to `c4d8e2f1a7b3` | schema `support`, `flagged_questions` |
 
-The lab SQL in `supabase/migrations/` goes through the Supabase CLI history. Apply only files not yet recorded.
+The lab SQL in `services/lab/supabase/migrations/` goes through the Supabase CLI history. Apply only files not yet recorded.
 
 ## 3. Apply (operator approval required; backup taken in step 0)
 
 Apply in this order, one service at a time. Re-run the step 1 verifier after each.
 
-1. Lab: `supabase db push` (or `pnpm db:migrate`), per `docs/SETUP.md`.
+1. Lab: `supabase db push` (or `pnpm db:migrate`), per `services/lab/docs/SETUP.md`.
 2. Assessment: `alembic upgrade head`.
 3. Planning: `alembic upgrade head`.
 4. Support: `alembic upgrade head`.

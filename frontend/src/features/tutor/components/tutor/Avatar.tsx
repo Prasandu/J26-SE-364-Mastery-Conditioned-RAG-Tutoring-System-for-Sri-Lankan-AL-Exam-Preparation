@@ -26,7 +26,7 @@ export function Avatar({ phase, mouthOpenness = 0 }: AvatarProps) {
     <div className="flex flex-col items-center gap-1 py-3">
       <div className="relative flex h-24 w-24 items-center justify-center">
         {phase === "listening" && (
-          <span className="avatar-ring-listening absolute inset-0 rounded-full bg-blue-400" />
+          <span className="avatar-ring-listening absolute inset-0 rounded-full bg-brand-400" />
         )}
         <svg viewBox="0 0 100 100" className="relative h-24 w-24">
           {/* Head */}
@@ -38,8 +38,20 @@ export function Avatar({ phase, mouthOpenness = 0 }: AvatarProps) {
           {/* Eyebrows — only while thinking, for a subtle "considering" look */}
           {phase === "thinking" && (
             <>
-              <path d="M 27 32 Q 35 27 43 31" stroke="#1E3A8A" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-              <path d="M 57 31 Q 65 27 73 32" stroke="#1E3A8A" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+              <path
+                d="M 27 32 Q 35 27 43 31"
+                stroke="#1E3A8A"
+                strokeWidth="2.5"
+                fill="none"
+                strokeLinecap="round"
+              />
+              <path
+                d="M 57 31 Q 65 27 73 32"
+                stroke="#1E3A8A"
+                strokeWidth="2.5"
+                fill="none"
+                strokeLinecap="round"
+              />
             </>
           )}
 
@@ -55,7 +67,13 @@ export function Avatar({ phase, mouthOpenness = 0 }: AvatarProps) {
           {phase === "thinking" ? (
             <g>
               <circle cx="40" cy="68" r="3" fill="#1E3A8A">
-                <animate attributeName="opacity" values="0.2;1;0.2" dur="1s" begin="0s" repeatCount="indefinite" />
+                <animate
+                  attributeName="opacity"
+                  values="0.2;1;0.2"
+                  dur="1s"
+                  begin="0s"
+                  repeatCount="indefinite"
+                />
               </circle>
               <circle cx="50" cy="68" r="3" fill="#1E3A8A">
                 <animate

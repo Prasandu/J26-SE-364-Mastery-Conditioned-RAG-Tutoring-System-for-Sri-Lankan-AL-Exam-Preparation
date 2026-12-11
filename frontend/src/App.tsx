@@ -44,7 +44,7 @@ function planningDashboard() {
 
 /**
  * The integrated web app for all four components of J26-SE-364:
- *   /lab       - Virtual Chemistry Lab (component 1, apps/web)
+ *   /lab       - Virtual Chemistry Lab (component 1, services/lab/apps/web)
  *   /papers... - Intelligent Assessment & Automated Evaluation (component 2)
  *   /planning  - Adaptive Study Planning (component 3)
  *   /tutor     - Cognitive Support & Tutoring (component 4)

@@ -6,6 +6,9 @@ psycopg[binary]>=3.2
 alembic>=1.13
 google-genai>=1.0
 openai>=1.60
+# Optional vision fallback: Claude on Amazon Bedrock (app/ai/vision.py). The
+# [bedrock] extra brings boto3, which reads the AWS profile from ~/.aws.
+anthropic[bedrock]<2
 pint>=0.24
 python-multipart>=0.0.9
 pypdfium2>=4

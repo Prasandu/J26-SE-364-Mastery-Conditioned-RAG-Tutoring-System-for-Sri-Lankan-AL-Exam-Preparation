@@ -7,7 +7,7 @@ import LoadingState from "@/components/LoadingState";
 import { HomePage } from "./pages/HomePage";
 import "./tutor.css";
 
-// Component 4 - Cognitive Support & Tutoring (chemistry-tutor/support-service).
+// Component 4 - Cognitive Support & Tutoring (services/tutor).
 // The Dashboard page stays reachable at /tutor/dashboard but, as in the original
 // tutor app, is not shown in the tabs.
 const tabs = [
@@ -34,7 +34,7 @@ export function TutorLayout() {
     <section aria-label="AI tutor" className="flex flex-col gap-3">
       <nav
         aria-label="AI tutor"
-        className="flex flex-wrap items-center gap-1 rounded-2xl bg-blue-950 px-3 py-2 print:hidden"
+        className="flex flex-wrap items-center gap-1 rounded-2xl bg-brand-900 px-3 py-2 print:hidden"
       >
         <span className="mr-2 text-sm font-semibold text-white">AI Tutor</span>
         {tabs.map((tab) => (
@@ -43,7 +43,7 @@ export function TutorLayout() {
             to={tab.to}
             end={tab.end}
             className={({ isActive }) =>
-              `rounded px-3 py-1 text-sm ${isActive ? "bg-blue-800 text-white" : "text-blue-200 hover:text-white"}`
+              `rounded px-3 py-1 text-sm ${isActive ? "bg-brand-800 text-white" : "text-brand-200 hover:text-white"}`
             }
           >
             {tab.label}

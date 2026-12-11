@@ -1,6 +1,6 @@
 // Plain helpers. No React in here, so they are easy to test.
 
-import type { PaperSummary } from "@/api/types";
+import type { Attempt, PaperSummary } from "@/api/types";
 
 export function marks(value: number | null): string {
   if (value === null) {
@@ -13,6 +13,12 @@ export function marks(value: number | null): string {
 export function paperSubtitle(paper: PaperSummary): string {
   const kind = paper.kind === "past" ? "Past paper" : "Model paper";
   return paper.year ? `${kind} - ${paper.year}` : kind;
+}
+
+/** An attempt carries a paper id, not a title, so the paper list supplies the name. */
+export function paperTitle(attempt: Attempt, papers: PaperSummary[]): string {
+  const paper = papers.find((other) => other.id === attempt.paper_id);
+  return paper ? paper.title : `Paper ${attempt.paper_id}`;
 }
 
 /** "1" + "(b)" + "(i)" -> "1(b)(i)", the way the marking scheme writes it. */

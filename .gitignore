@@ -14,7 +14,7 @@ pids
 *.pid
 *.seed
 *.pid.lock
-planning-service/data/
+services/planning/data/
 __pycache__/
 *.py[cod]
 
@@ -81,24 +81,12 @@ secrets.json
 # new tests and migrations out of commits.
 # Exception, scoped to one owner: the assessment owner keeps these local for now.
 # Files already tracked in these folders stay tracked.
-assessment-service/tests/
-assessment-service/docs/
+services/assessment/tests/
+services/assessment/docs/
 frontend/tests/
 # The assessment owner's own documents in the shared docs/ folder.
-docs/J26-SE-364_PP1_FIXED.backup.pptx
-docs/J26-SE-364_PP1_FIXED.pptx
+docs/viva/
 docs/TEAM-STRUCTURE.md
-docs/VIVA-PREP.md
-docs/admin-guide.md
-docs/consent-form-student.md
-docs/consent-form-teacher.md
-docs/content-gap-report.md
-docs/export-columns.md
-docs/feature-check-guide.md
-docs/pilot-run-sheet.md
-docs/rag-resources.md
-docs/teacher-guide.md
-docs/validation-limits.md
 
 # Research proposal document
 IT23278530.pdf
@@ -107,7 +95,7 @@ state/
 .claude/
 IT23215306.pdf
 
-# Python  ->  assessment-service/
+# Python  ->  services/
 __pycache__/
 *.py[cod]
 .venv/
@@ -143,12 +131,12 @@ npm-debug.log*
 data/raw/
 data/private/
 uploads/
-assessment-service/resources/
-assessment-service/papers/
-assessment-service/Past Papers/
-assessment-service/Marking Schemes
+services/assessment/resources/
+services/assessment/papers/
+services/assessment/Past Papers/
+services/assessment/Marking Schemes
 samples/
-assessment-service/samples/
+services/assessment/samples/
 drafts/
 *.safetensors
 *.bin
@@ -172,7 +160,6 @@ IT23278530.txt
 sheets/
 results/
 state/
-Viva Prep - System Overview.docx
 *.swp
 
 # --- Virtual Chemistry Lab (M1) ---

@@ -1,5 +1,6 @@
+import { Button } from "@/components/Button";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import catalogue from "../../../../shared/contracts/topics.json";
 import { ApiError } from "../../api/client";
 import {
@@ -18,15 +19,7 @@ import PageHeader from "./PageHeader";
 import TopicTree, { type TopicNode } from "./TopicTree";
 import { validatePlanForm } from "./planValidation";
 
-const weekdays = [
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-  "Sunday",
-];
+const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 interface TimeSlot {
   start: string;
@@ -61,8 +54,7 @@ function isTopicNode(value: unknown): value is TopicNode {
   return (
     typeof node.id === "string" &&
     typeof node.name === "string" &&
-    (node.topics === undefined ||
-      (Array.isArray(node.topics) && node.topics.every(isTopicNode)))
+    (node.topics === undefined || (Array.isArray(node.topics) && node.topics.every(isTopicNode)))
   );
 }
 
@@ -74,7 +66,10 @@ function getTopicUnits(value: unknown): TopicNode[] {
 
 const topicUnits = getTopicUnits(catalogue);
 
-function collectTopicNames(nodes: TopicNode[], names = new Map<string, string>()): Map<string, string> {
+function collectTopicNames(
+  nodes: TopicNode[],
+  names = new Map<string, string>(),
+): Map<string, string> {
   for (const node of nodes) {
     names.set(node.id, node.name);
     collectTopicNames(node.topics ?? [], names);
@@ -122,14 +117,17 @@ function availabilityFromWindows(windows: unknown): AvailabilityEntry[] | null {
   for (const item of windows) {
     if (!item || typeof item !== "object") continue;
     const { weekday, start_time: start, end_time: end } = item as Record<string, unknown>;
-    if (typeof weekday !== "number" || typeof start !== "string" || typeof end !== "string") continue;
+    if (typeof weekday !== "number" || typeof start !== "string" || typeof end !== "string")
+      continue;
     const slots = byDay.get(weekday) ?? [];
     slots.push({ start: start.slice(0, 5), end: end.slice(0, 5) });
     byDay.set(weekday, slots);
   }
   if (byDay.size === 0) return null;
   return weekdays.map((_, day) => {
-    const slots = (byDay.get(day) ?? []).sort((left, right) => left.start.localeCompare(right.start));
+    const slots = (byDay.get(day) ?? []).sort((left, right) =>
+      left.start.localeCompare(right.start),
+    );
     return slots.length
       ? { enabled: true, slots }
       : { enabled: false, slots: [{ start: "16:00", end: "18:00" }] };
@@ -181,7 +179,9 @@ export default function PlanningSetupPage() {
       .then(() => getPlanReadiness())
       .then((readiness) => {
         if (active && readiness && !readiness.adaptive_available) {
-          setAdaptiveBlockedReason(readiness.adaptive_unavailable_reason ?? "Adaptive plans need your results first.");
+          setAdaptiveBlockedReason(
+            readiness.adaptive_unavailable_reason ?? "Adaptive plans need your results first.",
+          );
         }
       })
       .catch(() => undefined);
@@ -229,8 +229,10 @@ export default function PlanningSetupPage() {
       }
       setCoverage(saved);
     }
-    if (typeof constraints.max_session_minutes === "number") setMaxSession(constraints.max_session_minutes);
-    if (typeof constraints.max_daily_minutes === "number") setMaxDaily(constraints.max_daily_minutes);
+    if (typeof constraints.max_session_minutes === "number")
+      setMaxSession(constraints.max_session_minutes);
+    if (typeof constraints.max_daily_minutes === "number")
+      setMaxDaily(constraints.max_daily_minutes);
     const saved = availabilityFromWindows(constraints.availability_windows);
     if (saved) setAvailability(saved);
   }
@@ -244,7 +246,9 @@ export default function PlanningSetupPage() {
   function updateSlot(weekday: number, slotIndex: number, change: Partial<TimeSlot>) {
     updateDay(weekday, (entry) => ({
       ...entry,
-      slots: entry.slots.map((slot, index) => (index === slotIndex ? { ...slot, ...change } : slot)),
+      slots: entry.slots.map((slot, index) =>
+        index === slotIndex ? { ...slot, ...change } : slot,
+      ),
     }));
   }
 
@@ -271,8 +275,13 @@ export default function PlanningSetupPage() {
     const coverageErrors =
       mode === "manual"
         ? selectedTopics
-            .filter((id) => (coverage[id]?.percent ?? "") !== "" && !isWholePercent(coverage[id].percent))
-            .map((id) => `Coverage for ${topicNameById.get(id) ?? id} must be a whole number from 0 to 100.`)
+            .filter(
+              (id) => (coverage[id]?.percent ?? "") !== "" && !isWholePercent(coverage[id].percent),
+            )
+            .map(
+              (id) =>
+                `Coverage for ${topicNameById.get(id) ?? id} must be a whole number from 0 to 100.`,
+            )
         : [];
     const errors = [
       ...validatePlanForm({
@@ -362,9 +371,9 @@ export default function PlanningSetupPage() {
         title="Build a plan around your exam"
       >
         {existingPlan ? (
-          <p className="mt-4 rounded-2xl bg-brand-soft p-3 text-sm text-brand" role="status">
-            These are your current plan's settings. Change what you need and save
-            to update your plan.
+          <p className="mt-4 rounded-2xl bg-brand-50 p-3 text-sm text-brand-600" role="status">
+            These are your current plan's settings. Change what you need and save to update your
+            plan.
           </p>
         ) : null}
       </PageHeader>
@@ -382,9 +391,7 @@ export default function PlanningSetupPage() {
       >
         <div className="grid gap-5 sm:grid-cols-2">
           <fieldset>
-            <legend className="text-sm font-medium text-slate-700">
-              Planning mode
-            </legend>
+            <legend className="text-sm font-medium text-slate-700">Planning mode</legend>
             <div className="mt-2 grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1">
               {(
                 [
@@ -396,8 +403,8 @@ export default function PlanningSetupPage() {
                   aria-pressed={mode === value}
                   className={`rounded-lg px-3 py-2 text-sm font-semibold ${
                     mode === value
-                      ? "bg-white text-brand shadow-sm"
-                      : "text-slate-600 hover:text-ink"
+                      ? "bg-white text-brand-600 shadow-sm"
+                      : "text-slate-600 hover:text-slate-900"
                   } disabled:cursor-not-allowed disabled:opacity-50`}
                   disabled={value === "predicted" && adaptiveBlockedReason !== null}
                   key={value}
@@ -411,7 +418,10 @@ export default function PlanningSetupPage() {
             {adaptiveBlockedReason ? (
               <p className="mt-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-950" role="status">
                 <span className="font-semibold">Adaptive isn't available yet.</span>{" "}
-                {adaptiveBlockedReason}
+                {adaptiveBlockedReason}{" "}
+                <Link className="font-medium underline" to="/papers">
+                  Do a paper to get your first results
+                </Link>
               </p>
             ) : null}
           </fieldset>
@@ -444,7 +454,7 @@ export default function PlanningSetupPage() {
 
         {mode === "manual" ? (
           <fieldset className="border-t border-slate-100 pt-5">
-            <legend className="font-semibold text-ink">Choose topics</legend>
+            <legend className="font-semibold text-slate-900">Choose topics</legend>
             <p className="mb-3 mt-1 text-sm text-slate-600">
               Expand a unit and select individual topics or an entire section.
             </p>
@@ -464,7 +474,7 @@ export default function PlanningSetupPage() {
             </p>
             {selectedTopics.length > 0 ? (
               <div className="mt-5 space-y-3">
-                <h3 className="font-semibold text-ink">Syllabus coverage (self-reported)</h3>
+                <h3 className="font-semibold text-slate-900">Syllabus coverage (self-reported)</h3>
                 <p className="text-sm text-slate-600">
                   How much of each topic have you already been taught or studied? Leave it blank if
                   you are not sure. This is your own estimate, not a mark, and it is never shown as
@@ -496,7 +506,9 @@ export default function PlanningSetupPage() {
                         <select
                           aria-label={`What you need for ${name}`}
                           className="rounded-lg border border-slate-300 px-2 py-1"
-                          onChange={(event) => update({ need: event.target.value as CoverageNeed | "" })}
+                          onChange={(event) =>
+                            update({ need: event.target.value as CoverageNeed | "" })
+                          }
                           value={entry.need}
                         >
                           <option value="">No preference</option>
@@ -515,34 +527,36 @@ export default function PlanningSetupPage() {
           </fieldset>
         ) : (
           <p className="rounded-xl bg-sky-50 p-4 text-sm text-sky-900">
-            Adaptive planning picks your topics from your assessment results and
-            keeps adapting as you answer more questions.
+            Adaptive planning picks your topics from your assessment results and keeps adapting as
+            you answer more questions.
           </p>
         )}
 
         <fieldset className="border-t border-slate-100 pt-5">
-          <legend className="font-semibold text-ink">
-            Weekly availability
-          </legend>
+          <legend className="font-semibold text-slate-900">Weekly availability</legend>
           <p className="mt-1 text-sm text-slate-600">
-            Add the days and times you are usually free to study. Use
-            "+ Add time" for a second slot on the same day, such as morning and
-            evening.
+            Add the days and times you are usually free to study. Use "+ Add time" for a second slot
+            on the same day, such as morning and evening.
           </p>
           <div className="mt-4 divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200">
             {weekdays.map((day, index) => {
               const entry = availability[index];
               return (
-                <div className="grid gap-3 px-4 py-3 sm:grid-cols-[8rem_1fr] sm:items-start" key={day}>
+                <div
+                  className="grid gap-3 px-4 py-3 sm:grid-cols-[8rem_1fr] sm:items-start"
+                  key={day}
+                >
                   <label className="flex items-center gap-3 pt-2 text-sm font-medium text-slate-800">
                     <input
                       checked={entry.enabled}
-                      className="size-4 accent-brand"
+                      className="size-4 accent-brand-600"
                       onChange={(event) =>
                         updateDay(index, (current) => ({
                           ...current,
                           enabled: event.target.checked,
-                          slots: current.slots.length ? current.slots : [{ start: "16:00", end: "18:00" }],
+                          slots: current.slots.length
+                            ? current.slots
+                            : [{ start: "16:00", end: "18:00" }],
                         }))
                       }
                       type="checkbox"
@@ -558,7 +572,9 @@ export default function PlanningSetupPage() {
                             aria-label={`${day} start time${suffix}`}
                             className="w-32 rounded-lg border border-slate-300 px-2 py-2 text-sm disabled:bg-slate-100 disabled:text-slate-400"
                             disabled={!entry.enabled}
-                            onChange={(event) => updateSlot(index, slotIndex, { start: event.target.value })}
+                            onChange={(event) =>
+                              updateSlot(index, slotIndex, { start: event.target.value })
+                            }
                             type="time"
                             value={slot.start}
                           />
@@ -567,14 +583,16 @@ export default function PlanningSetupPage() {
                             aria-label={`${day} end time${suffix}`}
                             className="w-32 rounded-lg border border-slate-300 px-2 py-2 text-sm disabled:bg-slate-100 disabled:text-slate-400"
                             disabled={!entry.enabled}
-                            onChange={(event) => updateSlot(index, slotIndex, { end: event.target.value })}
+                            onChange={(event) =>
+                              updateSlot(index, slotIndex, { end: event.target.value })
+                            }
                             type="time"
                             value={slot.end}
                           />
                           {entry.enabled && entry.slots.length > 1 ? (
                             <button
                               aria-label={`Remove ${day} time${suffix || " 1"}`}
-                              className="rounded-lg px-2 py-1 text-sm text-slate-500 hover:bg-slate-100 hover:text-ink"
+                              className="rounded-lg px-2 py-1 text-sm text-slate-500 hover:bg-slate-100 hover:text-slate-900"
                               onClick={() => removeSlot(index, slotIndex)}
                               type="button"
                             >
@@ -587,7 +605,7 @@ export default function PlanningSetupPage() {
                     {entry.enabled && entry.slots.length < MAX_SLOTS_PER_DAY ? (
                       <button
                         aria-label={`Add another ${day} time`}
-                        className="w-fit rounded-lg px-2 py-1 text-sm font-medium text-brand hover:bg-slate-100"
+                        className="w-fit rounded-lg px-2 py-1 text-sm font-medium text-brand-600 hover:bg-slate-100"
                         onClick={() => addSlot(index)}
                         type="button"
                       >
@@ -650,13 +668,9 @@ export default function PlanningSetupPage() {
           </div>
         ) : null}
 
-        <button
-          className="w-full rounded-full bg-brand px-5 py-3 font-semibold text-white hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
-          disabled={saving}
-          type="submit"
-        >
+        <Button className="w-full sm:w-auto" disabled={saving} type="submit">
           {saving ? "Saving plan..." : "Save my plan"}
-        </button>
+        </Button>
       </form>
 
       {pendingReplacement ? (
@@ -669,8 +683,8 @@ export default function PlanningSetupPage() {
           title="Replace your current plan?"
         >
           <p>
-            Saving will update your latest study plan with these settings. Your
-            marks and finished sessions stay.
+            Saving will update your latest study plan with these settings. Your marks and finished
+            sessions stay.
           </p>
           <p>Upcoming sessions are refreshed the next time you generate your plan.</p>
         </ConfirmDialog>

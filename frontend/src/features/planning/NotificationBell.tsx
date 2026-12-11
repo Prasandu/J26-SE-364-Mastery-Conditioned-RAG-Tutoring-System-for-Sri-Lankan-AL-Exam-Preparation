@@ -1,3 +1,4 @@
+import { Button } from "@/components/Button";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -139,20 +140,17 @@ function SettingsPanel({ onDone }: { onDone: () => void }) {
         </label>
       </div>
       <div className="flex items-center gap-2">
-        <button
-          className="rounded-full bg-brand px-3 py-1.5 font-semibold text-white hover:bg-brand-dark"
-          type="submit"
-        >
+        <Button size="sm" type="submit">
           Save
-        </button>
-        <button
-          className="rounded-lg border border-slate-300 px-3 py-1.5 hover:bg-slate-50"
-          onClick={onDone}
-          type="button"
-        >
+        </Button>
+        <Button variant="secondary" size="sm" onClick={onDone} type="button">
           Back
-        </button>
-        {status ? <span className="text-slate-600" role="status">{status}</span> : null}
+        </Button>
+        {status ? (
+          <span className="text-slate-600" role="status">
+            {status}
+          </span>
+        ) : null}
       </div>
     </form>
   );
@@ -243,7 +241,7 @@ export default function NotificationBell() {
       <button
         aria-expanded={open}
         aria-label={`Notifications, ${unread} unread`}
-        className="relative rounded-lg p-2 text-slate-600 hover:bg-slate-100 hover:text-ink"
+        className="relative rounded-lg p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
         onClick={() => {
           setOpen((current) => !current);
           setView("list");
@@ -260,14 +258,16 @@ export default function NotificationBell() {
       {open ? (
         <div
           aria-label="Notifications"
-          className="absolute right-0 z-40 mt-2 w-[min(22rem,calc(100vw-2rem))] rounded-3xl border border-slate-100 bg-white shadow-card text-ink shadow-xl"
+          className="absolute right-0 z-40 mt-2 w-[min(22rem,calc(100vw-2rem))] rounded-3xl border border-slate-100 bg-white shadow-card text-slate-900 shadow-xl"
           role="region"
         >
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
-            <p className="font-semibold">{view === "list" ? "Notifications" : "Notification settings"}</p>
+            <p className="font-semibold">
+              {view === "list" ? "Notifications" : "Notification settings"}
+            </p>
             {view === "list" ? (
               <button
-                className="text-sm font-medium text-brand hover:underline"
+                className="text-sm font-medium text-brand-600 hover:underline"
                 onClick={() => setView("settings")}
                 type="button"
               >
@@ -280,10 +280,14 @@ export default function NotificationBell() {
           ) : (
             <div className="p-2">
               {data?.quiet_hours_active ? (
-                <p className="px-2 py-1 text-xs text-slate-500">Quiet hours: new alerts are paused.</p>
+                <p className="px-2 py-1 text-xs text-slate-500">
+                  Quiet hours: new alerts are paused.
+                </p>
               ) : null}
               {actionMessage ? (
-                <p className="px-2 py-1 text-sm text-emerald-800" role="status">{actionMessage}</p>
+                <p className="px-2 py-1 text-sm text-emerald-800" role="status">
+                  {actionMessage}
+                </p>
               ) : null}
               {data?.notifications.length ? (
                 <ul className="grid gap-2">
@@ -298,26 +302,25 @@ export default function NotificationBell() {
                     >
                       <div className="flex items-start justify-between gap-2">
                         <p className="font-semibold">{item.title}</p>
-                        <span className="shrink-0 text-xs text-slate-500">{timeAgo(item.created_at)}</span>
+                        <span className="shrink-0 text-xs text-slate-500">
+                          {timeAgo(item.created_at)}
+                        </span>
                       </div>
                       <p className="mt-1 text-slate-700">{item.message}</p>
                       <div className="mt-2 flex flex-wrap gap-2">
                         {item.action ? (
-                          <button
-                            className="rounded-md bg-brand px-2.5 py-1 text-xs font-semibold text-white hover:bg-brand-dark"
-                            onClick={() => void runAction(item)}
-                            type="button"
-                          >
+                          <Button size="sm" onClick={() => void runAction(item)} type="button">
                             {item.action.label}
-                          </button>
+                          </Button>
                         ) : null}
-                        <button
-                          className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs hover:bg-slate-50"
+                        <Button
+                          variant="secondary"
+                          size="sm"
                           onClick={() => void dismiss(item)}
                           type="button"
                         >
                           Mark as read
-                        </button>
+                        </Button>
                       </div>
                     </li>
                   ))}
@@ -331,13 +334,15 @@ export default function NotificationBell() {
                 </p>
               ) : null}
               {browserNotificationsSupported() && !browserOptIn ? (
-                <button
-                  className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium hover:bg-slate-50"
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="mt-2 w-full"
                   onClick={() => void enableBrowserAlerts()}
                   type="button"
                 >
                   Turn on browser alerts
-                </button>
+                </Button>
               ) : null}
             </div>
           )}

@@ -37,6 +37,8 @@ MAX_OUTPUT_TOKENS = 32768
 # larger context window (seen on Groq's qwen3.8-27b, capped at 16384) - comfortably
 # more than a single handwritten answer or a critique ever needs.
 OPENAI_COMPATIBLE_MAX_OUTPUT_TOKENS = 16384
+# Claude on Bedrock. These calls are not streamed, so a larger cap risks a timeout.
+BEDROCK_MAX_OUTPUT_TOKENS = 16384
 
 
 def json_instruction(shape: type[BaseModel]) -> str:

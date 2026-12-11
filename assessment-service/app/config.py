@@ -11,6 +11,8 @@ class ProviderName(StrEnum):
     """Which AI service to call. The base URLs live in app/ai/judge.py."""
 
     GEMINI = "gemini"
+    # Vision only. Uses the AWS credentials in ~/.aws, so it has no API key.
+    BEDROCK = "bedrock"
     GROQ = "groq"
     OPENROUTER = "openrouter"
     CEREBRAS = "cerebras"
@@ -69,6 +71,11 @@ class Settings(BaseSettings):
     # Google Gemini (ai_provider=gemini)
     gemini_api_key: str | None = None
     gemini_model: str = "gemini-3.8-flash"  # a fixed version, so research results are repeatable
+
+    # Which AWS identity to use when a vision slot is bedrock. The model id comes
+    # from that slot (e.g. VISION_FALLBACK_2_MODEL); there is no default.
+    bedrock_profile: str | None = None  # empty = the default AWS profile
+    bedrock_region: str | None = None  # empty = AWS_REGION, else the profile's region
 
     # Every other provider (Groq, OpenRouter, Cerebras, GitHub Models, Ollama, custom)
     ai_api_key: str | None = None

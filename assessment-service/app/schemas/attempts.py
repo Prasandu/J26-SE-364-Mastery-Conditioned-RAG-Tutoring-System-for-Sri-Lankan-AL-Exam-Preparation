@@ -73,6 +73,15 @@ class AnswerOut(BaseModel):
     def count_images(cls, value: object) -> object:
         return len(value) if isinstance(value, list) else value
 
+    @field_validator("graph", mode="before")
+    @classmethod
+    def graph_part_only(cls, value: object) -> object:
+        """`data` also carries structures read off the page, which GraphIn forbids."""
+        if not isinstance(value, dict):
+            return value
+        graph = {key: item for key, item in value.items() if key in GraphIn.model_fields}
+        return graph or None
+
 
 class PointResultOut(BaseModel):
     code: str

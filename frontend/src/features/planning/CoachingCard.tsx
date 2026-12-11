@@ -1,14 +1,10 @@
 import type { CoachingMessage } from "../../api/planning";
 
-export default function CoachingCard({
-  message,
-}: {
-  message: CoachingMessage;
-}) {
+export default function CoachingCard({ message }: { message: CoachingMessage }) {
   return (
     <section
       aria-label="Study coaching"
-      className="mt-6 rounded-3xl border border-brand-soft bg-brand-soft/60 p-6 text-ink shadow-card"
+      className="mt-6 rounded-3xl border border-brand-50 bg-brand-50/60 p-6 text-slate-900 shadow-card"
     >
       <p className="text-sm font-medium">{message.greeting}</p>
       <h3 className="mt-1 text-lg font-semibold">{message.headline}</h3>
@@ -19,8 +15,7 @@ export default function CoachingCard({
           <ul className="mt-1 list-inside list-disc space-y-1 text-sm">
             {message.focus_topics.map((topic) => (
               <li key={topic.topic}>
-                <span className="font-medium">{topic.topic}:</span>{" "}
-                {topic.reason}
+                <span className="font-medium">{topic.topic}:</span> {topic.reason}
               </li>
             ))}
           </ul>

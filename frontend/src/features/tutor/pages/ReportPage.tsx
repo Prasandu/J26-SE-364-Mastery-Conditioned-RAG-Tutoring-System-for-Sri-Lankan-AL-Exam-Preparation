@@ -1,3 +1,4 @@
+import { Button } from "@/components/Button";
 import { useEffect, useRef, useState } from "react";
 import html2canvas from "html2canvas-pro";
 import { jsPDF } from "jspdf";
@@ -7,7 +8,7 @@ import { getWivaranaReport } from "../services/studentsApi";
 import type { WivaranaReport } from "../types/report";
 
 const STATUS_STYLE: Record<string, string> = {
-  independent: "text-green-700 bg-green-50 border-green-200",
+  independent: "text-emerald-700 bg-emerald-50 border-emerald-200",
   assisted: "text-amber-700 bg-amber-50 border-amber-200",
   struggling: "text-red-700 bg-red-50 border-red-200",
 };
@@ -59,7 +60,9 @@ export function ReportPage() {
       pdf.save(`wivarana-report-${studentId}.pdf`);
     } catch (err) {
       console.error("PDF generation failed:", err);
-      setError(err instanceof Error ? `Could not generate PDF: ${err.message}` : "Could not generate PDF");
+      setError(
+        err instanceof Error ? `Could not generate PDF: ${err.message}` : "Could not generate PDF",
+      );
     } finally {
       setDownloading(false);
     }
@@ -76,7 +79,6 @@ export function ReportPage() {
 
   useEffect(() => {
     loadReport(studentId);
-     
   }, [studentId]);
 
   return (
@@ -89,7 +91,7 @@ export function ReportPage() {
               type="button"
               onClick={downloadPdf}
               disabled={downloading}
-              className="text-sm text-blue-800 underline disabled:opacity-50"
+              className="text-sm text-brand-800 underline disabled:opacity-50"
             >
               {downloading ? "Preparing PDF..." : "Download PDF"}
             </button>
@@ -100,12 +102,14 @@ export function ReportPage() {
         {error && (
           <div className="rounded border border-red-200 bg-red-50 p-4">
             <p className="text-sm text-red-700">Could not load report: {error}</p>
-            <button
+            <Button
+              variant="danger"
+              size="sm"
+              className="mt-2"
               onClick={() => loadReport(studentId)}
-              className="mt-2 rounded bg-red-600 px-3 py-1.5 text-sm text-white"
             >
               Retry
-            </button>
+            </Button>
           </div>
         )}
 
@@ -161,9 +165,7 @@ export function ReportPage() {
                         {c.wrong_answers.join(", ")}
                       </p>
 
-                      <p className="mt-2 text-xs font-semibold uppercase text-slate-500">
-                        Theory
-                      </p>
+                      <p className="mt-2 text-xs font-semibold uppercase text-slate-500">Theory</p>
                       <p className="text-sm text-slate-700">
                         <FormattedText text={c.theory_explanation} />
                       </p>
@@ -178,7 +180,7 @@ export function ReportPage() {
                       <p className="mt-2 text-xs font-semibold uppercase text-slate-500">
                         Correct answer
                       </p>
-                      <p className="text-sm font-medium text-green-700">
+                      <p className="text-sm font-medium text-emerald-700">
                         <FormattedText text={c.final_answer} />
                       </p>
                     </div>

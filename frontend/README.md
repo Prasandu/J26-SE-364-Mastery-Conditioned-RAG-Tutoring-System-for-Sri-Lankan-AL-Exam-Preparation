@@ -5,7 +5,7 @@ section per component:
 
 | Path | Component | Code | Backend (`.env`) |
 |---|---|---|---|
-| `/lab` | 1. Virtual Chemistry Lab | `src/features/lab/` (opens `apps/web`) | `VITE_LAB_URL` |
+| `/lab` | 1. Virtual Chemistry Lab | `src/features/lab/` (opens `services/lab/apps/web`) | `VITE_LAB_URL` |
 | `/papers`, `/practice`, `/my-results`, `/review`, `/admin` | 2. Assessment | `src/features/{papers,attempt,practice,history,review,admin,generate}` | `VITE_API_URL` |
 | `/planning` | 3. Study planning | `src/features/planning/` | `VITE_PLANNING_API_URL` |
 | `/tutor` | 4. AI tutor | `src/features/tutor/` | `VITE_SUPPORT_API_URL` |

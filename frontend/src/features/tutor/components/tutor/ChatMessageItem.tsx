@@ -16,7 +16,7 @@ export function ChatMessageItem({
     <div className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
       <div
         className={`max-w-[80%] rounded-lg px-4 py-2 ${
-          isUser ? "bg-blue-800 text-white" : "bg-slate-100 text-slate-900"
+          isUser ? "bg-brand-800 text-white" : "bg-slate-100 text-slate-900"
         }`}
       >
         <p className="whitespace-pre-wrap">

@@ -1,3 +1,4 @@
+import { Button } from "@/components/Button";
 import { useAuth } from "../contexts/AuthContext";
 
 export function ProfilePage() {
@@ -10,11 +11,11 @@ export function ProfilePage() {
   return (
     <div className="h-full overflow-y-auto bg-slate-50 p-6">
       <div className="mx-auto max-w-md">
-        <h1 className="mb-4 text-lg font-semibold text-blue-950">Profile</h1>
+        <h1 className="mb-4 text-lg font-semibold text-brand-900">Profile</h1>
 
         <div className="rounded-lg border bg-white p-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-950 text-lg font-semibold text-white">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-900 text-lg font-semibold text-white">
               {user.email?.[0]?.toUpperCase() ?? "?"}
             </div>
             <div>
@@ -34,12 +35,9 @@ export function ProfilePage() {
             </div>
           </dl>
 
-          <button
-            onClick={signOut}
-            className="mt-5 w-full rounded bg-blue-800 px-3 py-2 text-sm text-white hover:bg-blue-900"
-          >
+          <Button size="sm" className="mt-5 w-full" onClick={signOut}>
             Sign out
-          </button>
+          </Button>
         </div>
       </div>
     </div>

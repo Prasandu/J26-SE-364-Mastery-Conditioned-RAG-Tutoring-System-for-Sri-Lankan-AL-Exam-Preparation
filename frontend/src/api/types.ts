@@ -1,4 +1,4 @@
-// These match the Pydantic schemas in assessment-service/app/schemas/content.py.
+// These match the Pydantic schemas in services/assessment/app/schemas/content.py.
 // If the backend changes, change this file first.
 
 export type PaperKind = "past" | "model";

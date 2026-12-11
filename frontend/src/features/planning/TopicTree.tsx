@@ -13,19 +13,13 @@ interface TopicTreeProps {
   onChange: (ids: string[]) => void;
 }
 
-export default function TopicTree({
-  topics,
-  selectedIds,
-  onChange,
-}: TopicTreeProps) {
+export default function TopicTree({ topics, selectedIds, onChange }: TopicTreeProps) {
   const selected = useMemo(() => new Set(selectedIds), [selectedIds]);
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
 
   function selectableDescendants(node: TopicNode): string[] {
     const children = node.topics ?? [];
-    return children.length === 0
-      ? [node.id]
-      : children.flatMap(selectableDescendants);
+    return children.length === 0 ? [node.id] : children.flatMap(selectableDescendants);
   }
 
   function toggle(node: TopicNode) {
@@ -78,15 +72,13 @@ export default function TopicTree({
               aria-checked={partiallyChecked ? "mixed" : checked}
               aria-label={`Select ${node.name}`}
               checked={checked}
-              className="size-4 shrink-0 accent-brand"
+              className="size-4 shrink-0 accent-brand-600"
               onChange={() => toggle(node)}
               type="checkbox"
             />
             <span>
               {node.name}
-              {node.code ? (
-                <span className="ml-2 text-xs text-slate-500">{node.code}</span>
-              ) : null}
+              {node.code ? <span className="ml-2 text-xs text-slate-500">{node.code}</span> : null}
             </span>
           </label>
           {partiallyChecked ? (

@@ -4,7 +4,7 @@
     {
       "ecosystem": "npm",
       "package": "undici",
-      "where": "lab workspace, only through jsdom (apps/web tests)",
+      "where": "lab workspace, only through jsdom (services/lab/apps/web tests)",
       "ids": [
         "GHSA-2m5v-pch6-74hx",
         "GHSA-4qv8-2p9j-2685",
@@ -22,7 +22,7 @@
     {
       "ecosystem": "PyPI",
       "package": "transformers, sentence-transformers",
-      "where": "chemistry-tutor/support-service (local embedding model for retrieval)",
+      "where": "services/tutor (local embedding model for retrieval)",
       "ids": [
         "PYSEC-2025-217",
         "PYSEC-2026-2288",

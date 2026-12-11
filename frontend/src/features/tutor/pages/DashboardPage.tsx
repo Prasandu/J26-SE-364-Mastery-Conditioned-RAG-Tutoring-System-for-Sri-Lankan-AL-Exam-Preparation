@@ -1,3 +1,4 @@
+import { Button } from "@/components/Button";
 import { useEffect, useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import { getDashboard, getInterventionHistory } from "../services/studentsApi";
@@ -14,7 +15,7 @@ function StatTile({
 }) {
   const accentClass = {
     neutral: "text-slate-900",
-    green: "text-green-700",
+    green: "text-emerald-700",
     amber: "text-amber-700",
   }[accent];
 
@@ -49,7 +50,6 @@ export function DashboardPage() {
 
   useEffect(() => {
     loadDashboard(studentId);
-     
   }, [studentId]);
 
   const independentPercent = dashboard ? Math.round(dashboard.independent_rate * 100) : 0;
@@ -65,12 +65,14 @@ export function DashboardPage() {
         {error && (
           <div className="rounded border border-red-200 bg-red-50 p-4">
             <p className="text-sm text-red-700">Could not load dashboard: {error}</p>
-            <button
+            <Button
+              variant="danger"
+              size="sm"
+              className="mt-2"
               onClick={() => loadDashboard(studentId)}
-              className="mt-2 rounded bg-red-600 px-3 py-1.5 text-sm text-white"
             >
               Retry
-            </button>
+            </Button>
           </div>
         )}
 
@@ -86,11 +88,11 @@ export function DashboardPage() {
             <div className="mt-4 rounded-lg border bg-white p-4">
               <div className="flex items-center justify-between text-sm">
                 <span className="font-medium text-slate-700">Independent mastery rate</span>
-                <span className="font-semibold text-green-700">{independentPercent}%</span>
+                <span className="font-semibold text-emerald-700">{independentPercent}%</span>
               </div>
               <div className="mt-2 h-3 w-full rounded-full bg-slate-200">
                 <div
-                  className="h-3 rounded-full bg-green-600"
+                  className="h-3 rounded-full bg-emerald-600"
                   style={{ width: `${independentPercent}%` }}
                 />
               </div>
@@ -125,7 +127,7 @@ export function DashboardPage() {
                       <td className="px-4 py-2 font-medium">{q.question_code}</td>
                       <td className="px-4 py-2">{q.attempts}</td>
                       <td className="px-4 py-2">{q.correct_attempts}</td>
-                      <td className="px-4 py-2 text-green-700">{q.independent_successes}</td>
+                      <td className="px-4 py-2 text-emerald-700">{q.independent_successes}</td>
                       <td className="px-4 py-2 text-amber-700">{q.assisted_successes}</td>
                       <td className="px-4 py-2">{q.hints_used_total}</td>
                     </tr>
@@ -141,7 +143,10 @@ export function DashboardPage() {
               )}
               <ul className="space-y-2">
                 {history.map((h, i) => (
-                  <li key={i} className="border-t pt-2 text-sm text-slate-700 first:border-t-0 first:pt-0">
+                  <li
+                    key={i}
+                    className="border-t pt-2 text-sm text-slate-700 first:border-t-0 first:pt-0"
+                  >
                     <p>{h.message}</p>
                     <p className="text-xs text-slate-400">
                       {new Date(h.created_at).toLocaleString()}

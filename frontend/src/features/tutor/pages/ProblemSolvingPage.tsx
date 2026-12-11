@@ -1,3 +1,4 @@
+import { Button } from "@/components/Button";
 import { useEffect, useState } from "react";
 import { HintPanel } from "../components/hints/HintPanel";
 import { InterventionPanel } from "../components/learning_state/InterventionPanel";
@@ -100,7 +101,9 @@ export function ProblemSolvingPage() {
         setFlaggedError("No reference answer available — try a hint instead.");
       }
     } catch (err) {
-      setFlaggedError(err instanceof Error ? err.message : "Something went wrong submitting your answer");
+      setFlaggedError(
+        err instanceof Error ? err.message : "Something went wrong submitting your answer",
+      );
     } finally {
       setFlaggedActionLoading(false);
     }
@@ -230,7 +233,7 @@ export function ProblemSolvingPage() {
                 onClick={() => selectQuestion(q)}
                 className={`mb-1 block w-full rounded px-2 py-2 text-left text-sm ${
                   selected?.question_code === q.question_code
-                    ? "bg-blue-100 text-blue-800"
+                    ? "bg-brand-100 text-brand-800"
                     : "hover:bg-slate-100"
                 }`}
               >
@@ -238,13 +241,14 @@ export function ProblemSolvingPage() {
               </button>
             ))}
 
-            <button
+            <Button
+              size="sm"
+              className="mt-4 w-full"
               onClick={handleCheckProgress}
               disabled={checkingProgress}
-              className="mt-4 w-full rounded bg-blue-800 px-3 py-2 text-sm text-white disabled:opacity-50"
             >
               {checkingProgress ? "Checking..." : "How am I doing?"}
-            </button>
+            </Button>
 
             {interventions !== null && (
               <div className="mt-3">
@@ -259,16 +263,16 @@ export function ProblemSolvingPage() {
             <h2 className="mb-2 text-sm font-semibold text-slate-500">Questions you got wrong</h2>
             {flaggedLoading && <p className="text-xs text-slate-400">Loading...</p>}
             {flaggedQuestions.length === 0 && !flaggedLoading && (
-              <p className="text-xs text-slate-400">
-                Nothing to review right now — nice work!
-              </p>
+              <p className="text-xs text-slate-400">Nothing to review right now — nice work!</p>
             )}
             {flaggedQuestions.map((f) => (
               <button
                 key={f.id}
                 onClick={() => selectFlagged(f)}
                 className={`mb-1 block w-full rounded px-2 py-2 text-left text-sm ${
-                  selectedFlagged?.id === f.id ? "bg-blue-100 text-blue-800" : "hover:bg-slate-100"
+                  selectedFlagged?.id === f.id
+                    ? "bg-brand-100 text-brand-800"
+                    : "hover:bg-slate-100"
                 }`}
               >
                 <span className="block font-medium">{f.topic}</span>
@@ -280,16 +284,15 @@ export function ProblemSolvingPage() {
       </aside>
 
       <main className="flex-1 overflow-y-auto p-6">
-        {mode === "questions" && questionsLoading && <p className="text-slate-400">Loading questions...</p>}
+        {mode === "questions" && questionsLoading && (
+          <p className="text-slate-400">Loading questions...</p>
+        )}
         {mode === "questions" && questionsError && (
           <div className="rounded border border-red-200 bg-red-50 p-4">
             <p className="text-sm text-red-700">Could not load questions: {questionsError}</p>
-            <button
-              onClick={loadQuestions}
-              className="mt-2 rounded bg-red-600 px-3 py-1.5 text-sm text-white"
-            >
+            <Button variant="danger" size="sm" className="mt-2" onClick={loadQuestions}>
               Retry
-            </button>
+            </Button>
           </div>
         )}
         {mode === "questions" && !questionsLoading && !questionsError && !selected && (
@@ -299,12 +302,9 @@ export function ProblemSolvingPage() {
         {mode === "mistakes" && flaggedError && (
           <div className="rounded border border-red-200 bg-red-50 p-4">
             <p className="text-sm text-red-700">Could not load: {flaggedError}</p>
-            <button
-              onClick={loadReviewQueue}
-              className="mt-2 rounded bg-red-600 px-3 py-1.5 text-sm text-white"
-            >
+            <Button variant="danger" size="sm" className="mt-2" onClick={loadReviewQueue}>
               Retry
-            </button>
+            </Button>
           </div>
         )}
         {mode === "mistakes" && !flaggedLoading && flaggedQuestions.length === 0 && (
@@ -313,7 +313,6 @@ export function ProblemSolvingPage() {
 
         {mode === "mistakes" && selectedFlagged && (
           <div className="mx-auto max-w-2xl">
-            
             <h1 className="text-lg font-semibold">
               {selectedFlagged.topic}
               {selectedFlagged.sub_topic && (
@@ -334,40 +333,44 @@ export function ProblemSolvingPage() {
                 value={flaggedAnswer}
                 onChange={(e) => setFlaggedAnswer(e.target.value)}
               />
-              <button
+              <Button
+                variant="success"
                 onClick={handleFlaggedSubmit}
                 disabled={flaggedActionLoading || !flaggedAnswer.trim()}
-                className="rounded bg-green-600 px-4 py-2 text-sm text-white disabled:opacity-50"
               >
                 Submit
-              </button>
+              </Button>
             </div>
 
             {flaggedFeedback === "correct" && (
-              <p className="mt-2 text-sm font-medium text-green-700">Correct! Nice work.</p>
+              <p className="mt-2 text-sm font-medium text-emerald-700">Correct! Nice work.</p>
             )}
             {flaggedFeedback === "incorrect" && (
               <p className="mt-2 text-sm font-medium text-red-600">
                 Not quite — try again, or ask for a hint.
               </p>
             )}
-            {flaggedError && <p className="mt-2 text-sm font-medium text-red-600">Error: {flaggedError}</p>}
+            {flaggedError && (
+              <p className="mt-2 text-sm font-medium text-red-600">Error: {flaggedError}</p>
+            )}
 
             <div className="mt-4 flex gap-2">
-              <button
+              <Button
+                variant="warning"
+                size="sm"
                 onClick={() => handleFlaggedGetHint(false)}
                 disabled={flaggedActionLoading || flaggedHasFinalSolution}
-                className="rounded bg-amber-500 px-3 py-1.5 text-sm text-white disabled:opacity-50"
               >
                 Get Hint
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={() => handleFlaggedGetHint(true)}
                 disabled={flaggedActionLoading || flaggedHasFinalSolution}
-                className="rounded bg-slate-600 px-3 py-1.5 text-sm text-white disabled:opacity-50"
               >
                 Show Full Solution
-              </button>
+              </Button>
             </div>
 
             <HintPanel hints={flaggedHints} />
@@ -387,17 +390,13 @@ export function ProblemSolvingPage() {
                 value={answer}
                 onChange={(e) => setAnswer(e.target.value)}
               />
-              <button
-                onClick={handleSubmit}
-                disabled={loading || !answer.trim()}
-                className="rounded bg-green-600 px-4 py-2 text-sm text-white disabled:opacity-50"
-              >
+              <Button variant="success" onClick={handleSubmit} disabled={loading || !answer.trim()}>
                 Submit
-              </button>
+              </Button>
             </div>
 
             {feedback === "correct" && (
-              <p className="mt-2 text-sm font-medium text-green-700">
+              <p className="mt-2 text-sm font-medium text-emerald-700">
                 Correct! {hints.length === 0 ? "Solved independently." : "Solved with assistance."}
               </p>
             )}
@@ -409,20 +408,22 @@ export function ProblemSolvingPage() {
             {error && <p className="mt-2 text-sm font-medium text-red-600">Error: {error}</p>}
 
             <div className="mt-4 flex gap-2">
-              <button
+              <Button
+                variant="warning"
+                size="sm"
                 onClick={() => handleGetHint(false)}
                 disabled={loading || hasFinalSolution}
-                className="rounded bg-amber-500 px-3 py-1.5 text-sm text-white disabled:opacity-50"
               >
                 Get Hint
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={() => handleGetHint(true)}
                 disabled={loading || hasFinalSolution}
-                className="rounded bg-slate-600 px-3 py-1.5 text-sm text-white disabled:opacity-50"
               >
                 Show Full Solution
-              </button>
+              </Button>
             </div>
 
             <HintPanel hints={hints} />

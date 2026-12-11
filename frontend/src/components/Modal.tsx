@@ -42,7 +42,7 @@ export default function Modal({
       role="dialog"
     >
       <section
-        className={`max-h-[90vh] w-full ${sizes[size]} overflow-y-auto rounded-3xl border border-slate-100 bg-white p-6 text-ink shadow-card sm:p-7`}
+        className={`max-h-[90vh] w-full ${sizes[size]} overflow-y-auto rounded-3xl border border-slate-100 bg-white p-6 text-slate-900 shadow-card sm:p-7`}
       >
         {children}
       </section>

@@ -1,8 +1,8 @@
 import { Card } from "@/components/Card";
 
 // Component 1 - Intelligent Virtual Chemistry Laboratory. Its 3D workbench is its
-// own app (apps/web: pnpm workspace, React Three Fiber and the deterministic
-// simulation core in packages/simulation-core), so this page opens it rather than
+// own app (services/lab/apps/web: pnpm workspace, React Three Fiber and the deterministic
+// simulation core in services/lab/packages/simulation-core), so this page opens it rather than
 // re-hosting it here.
 const LAB_URL = import.meta.env.VITE_LAB_URL ?? "http://localhost:5174";
 

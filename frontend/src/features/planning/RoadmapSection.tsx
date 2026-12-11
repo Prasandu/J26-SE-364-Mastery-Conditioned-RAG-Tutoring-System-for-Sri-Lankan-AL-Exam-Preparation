@@ -1,3 +1,4 @@
+import { Button } from "@/components/Button";
 import type {
   RoadmapResponse,
   RoadmapWeek,
@@ -17,9 +18,7 @@ export function formatHours(hours: number): string {
   return `${rounded % 1 === 0 ? rounded.toFixed(0) : rounded.toFixed(1)}h`;
 }
 
-export function checkpointReasonText(
-  trigger: RollingUpdateResponse["trigger"],
-): string {
+export function checkpointReasonText(trigger: RollingUpdateResponse["trigger"]): string {
   if (trigger === "window_end") return "Your committed study window ended.";
   if (trigger === "new_evidence") return "New assessment results arrived.";
   if (trigger === "target_choice") return "You chose how to continue.";
@@ -32,46 +31,33 @@ function WeekCard({ week }: { week: RoadmapWeek }) {
   return (
     <li
       className={`rounded-xl border p-4 ${
-        committed
-          ? "border-brand/30 bg-white"
-          : "border-dashed border-slate-300 bg-slate-50"
+        committed ? "border-brand-600/30 bg-white" : "border-dashed border-slate-300 bg-slate-50"
       }`}
       data-label={week.label}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-semibold text-ink">
-          Week of {shortDate(week.week_start)}
-        </p>
+        <p className="font-semibold text-slate-900">Week of {shortDate(week.week_start)}</p>
         <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium">
           <span
             className={`rounded-full px-2 py-0.5 ${
-              committed
-                ? "bg-sky-100 text-sky-900"
-                : "bg-slate-200 text-slate-700"
+              committed ? "bg-sky-100 text-sky-900" : "bg-slate-200 text-slate-700"
             }`}
           >
             {committed ? "Committed" : "Forecast"}
           </span>
           {finalWeek ? (
-            <span className="rounded-full bg-violet-100 px-2 py-0.5 text-violet-900">
+            <span className="rounded-full bg-brand-100 px-2 py-0.5 text-brand-900">
               Final revision
             </span>
           ) : null}
-          <span className="text-slate-600">
-            {formatHours(week.total_hours)} total
-          </span>
+          <span className="text-slate-600">{formatHours(week.total_hours)} total</span>
         </div>
       </div>
       {week.topics.length ? (
         <ul className="mt-2 grid gap-1 text-sm text-slate-700">
           {week.topics.map((topic) => (
-            <li
-              className="flex flex-wrap justify-between gap-x-3"
-              key={topic.topic_id}
-            >
-              <span className="min-w-0 break-words font-medium">
-                {topic.topic_name}
-              </span>
+            <li className="flex flex-wrap justify-between gap-x-3" key={topic.topic_id}>
+              <span className="min-w-0 break-words font-medium">{topic.topic_name}</span>
               <span className="text-slate-500">
                 {formatHours(topic.hours)} · {topic.focus}
               </span>
@@ -79,41 +65,30 @@ function WeekCard({ week }: { week: RoadmapWeek }) {
           ))}
         </ul>
       ) : (
-        <p className="mt-2 text-sm text-slate-500">
-          No study time available this week.
-        </p>
+        <p className="mt-2 text-sm text-slate-500">No study time available this week.</p>
       )}
     </li>
   );
 }
 
-export function CheckpointNotice({
-  update,
-}: {
-  update: RollingUpdateResponse;
-}) {
+export function CheckpointNotice({ update }: { update: RollingUpdateResponse }) {
   return (
     <section
       aria-live="polite"
       aria-label="Plan checkpoint"
-      className="mt-5 rounded-xl border border-indigo-200 bg-indigo-50 p-4 text-indigo-950"
+      className="mt-5 rounded-xl border border-brand-200 bg-brand-50 p-4 text-brand-900"
       role="status"
     >
       <p className="font-semibold">
-        {update.trigger === "target_choice"
-          ? "Plan updated"
-          : "Checkpoint: your plan was rebuilt"}
+        {update.trigger === "target_choice" ? "Plan updated" : "Checkpoint: your plan was rebuilt"}
       </p>
       <p className="mt-1 text-sm">{checkpointReasonText(update.trigger)}</p>
       {update.adherence !== null && update.trigger !== "target_choice" ? (
         <p className="mt-1 text-sm">
-          Last week you completed {Math.round(update.adherence * 100)}% of your
-          planned study time.
+          Last week you completed {Math.round(update.adherence * 100)}% of your planned study time.
         </p>
       ) : null}
-      {update.range_change ? (
-        <p className="mt-1 text-sm">{update.range_change.message}</p>
-      ) : null}
+      {update.range_change ? <p className="mt-1 text-sm">{update.range_change.message}</p> : null}
       {update.explanation && update.trigger === "target_choice" ? (
         <p className="mt-1 text-sm">{update.explanation}</p>
       ) : null}
@@ -130,14 +105,12 @@ export default function RoadmapSection({
   choosing: boolean;
   onChooseTarget: (choice: TargetChoiceOption) => void;
 }) {
-  const committedWeeks = roadmap.weeks.filter(
-    (week) => week.label === "committed",
-  ).length;
+  const committedWeeks = roadmap.weeks.filter((week) => week.label === "committed").length;
 
   return (
     <section aria-label="Roadmap to your exam" className="mt-8">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-        <h3 className="text-lg font-semibold text-ink">Roadmap to your exam</h3>
+        <h3 className="text-lg font-semibold text-slate-900">Roadmap to your exam</h3>
         <p className="text-sm text-slate-600">
           {roadmap.days_to_exam} days left · {roadmap.weeks.length}{" "}
           {roadmap.weeks.length === 1 ? "week" : "weeks"}
@@ -147,18 +120,15 @@ export default function RoadmapSection({
         {roadmap.window_end
           ? `Your next ${roadmap.window_days} days are detailed in your study sessions. `
           : `Generate your next ${roadmap.window_days} days to get detailed sessions. `}
-        Later weeks are a forecast of hours per topic and are rebuilt at each
-        checkpoint
-        {roadmap.next_checkpoint
-          ? ` (next checkpoint: ${shortDate(roadmap.next_checkpoint)})`
-          : ""}
+        Later weeks are a forecast of hours per topic and are rebuilt at each checkpoint
+        {roadmap.next_checkpoint ? ` (next checkpoint: ${shortDate(roadmap.next_checkpoint)})` : ""}
         .
       </p>
 
       {roadmap.final_week ? (
-        <p className="mt-3 rounded-xl border border-violet-200 bg-violet-50 p-4 text-sm text-violet-950">
-          Final week: revision, past papers and weak-topic fixes only, with no
-          new theory. Your plan stays fixed until the exam.
+        <p className="mt-3 rounded-xl border border-brand-200 bg-brand-50 p-4 text-sm text-brand-900">
+          Final week: revision, past papers and weak-topic fixes only, with no new theory. Your plan
+          stays fixed until the exam.
         </p>
       ) : null}
 
@@ -170,14 +140,15 @@ export default function RoadmapSection({
             <div className="mt-3">
               <p className="text-sm font-semibold">How would you like to continue?</p>
               <div className="mt-2 flex flex-col gap-2 sm:flex-row">
-                <button
-                  className="rounded-full bg-brand px-3 py-2 text-left text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-60"
+                <Button
+                  size="sm"
+                  className="text-left"
                   disabled={choosing}
                   onClick={() => onChooseTarget("keep_target")}
                   type="button"
                 >
                   {roadmap.target_choice.keep_target.label}
-                </button>
+                </Button>
                 <button
                   className="rounded-lg border border-amber-300 bg-white px-3 py-2 text-left text-sm font-semibold text-amber-950 hover:bg-amber-100 disabled:opacity-60"
                   disabled={choosing}

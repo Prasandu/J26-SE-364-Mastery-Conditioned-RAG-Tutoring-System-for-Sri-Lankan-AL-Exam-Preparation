@@ -54,7 +54,10 @@ function buildCatalogueIndex() {
 const catalogueIndex = buildCatalogueIndex();
 
 function readableId(id: string): string {
-  const words = id.replace(/^chem-u\d+-?/i, "").split(/[-_]/).filter(Boolean);
+  const words = id
+    .replace(/^chem-u\d+-?/i, "")
+    .split(/[-_]/)
+    .filter(Boolean);
   return words.length ? words.map((word) => word[0].toUpperCase() + word.slice(1)).join(" ") : id;
 }
 
@@ -80,8 +83,7 @@ function groupByUnit(topics: DashboardTopicTrend[]): UnitGroup[] {
   const groups = new Map<string, { unit: UnitInfo; topics: DashboardTopicTrend[] }>();
   for (const topic of topics) {
     if (topic.parent_topic_id === null) continue;
-    const unit =
-      catalogueIndex.unitOf.get(topic.topic_id) ??
+    const unit = catalogueIndex.unitOf.get(topic.topic_id) ??
       catalogueIndex.unitOf.get(topic.parent_topic_id) ?? {
         id: topic.parent_topic_id,
         label: readableId(topic.parent_topic_id),
@@ -114,12 +116,15 @@ function Bar({ value }: { value: number }) {
 export default function UnitMastery({ topics }: { topics: DashboardTopicTrend[] }) {
   const groups = useMemo(() => groupByUnit(topics), [topics]);
   const [showAll, setShowAll] = useState(false);
-  const [open, setOpen] = useState<Set<string>>(() => new Set(groups[0] ? [groups[0].unit.id] : []));
+  const [open, setOpen] = useState<Set<string>>(
+    () => new Set(groups[0] ? [groups[0].unit.id] : []),
+  );
 
   if (groups.length === 0) {
     return (
       <p className="rounded-lg bg-slate-50 p-4 text-sm text-slate-600">
-        Not enough sub-topic data yet. Mastery will appear here after topic assessments are recorded.
+        Not enough sub-topic data yet. Mastery will appear here after topic assessments are
+        recorded.
       </p>
     );
   }
@@ -135,7 +140,11 @@ export default function UnitMastery({ topics }: { topics: DashboardTopicTrend[] 
 
   return (
     <div>
-      <div aria-label="Which units to show" className="mb-4 flex w-fit gap-1 rounded-full bg-slate-100 p-1" role="group">
+      <div
+        aria-label="Which units to show"
+        className="mb-4 flex w-fit gap-1 rounded-full bg-slate-100 p-1"
+        role="group"
+      >
         {(
           [
             [false, "Needs attention"],
@@ -145,7 +154,7 @@ export default function UnitMastery({ topics }: { topics: DashboardTopicTrend[] 
           <button
             aria-pressed={showAll === value}
             className={`rounded-full px-3 py-1.5 text-sm font-medium ${
-              showAll === value ? "bg-white text-brand shadow-sm" : "text-slate-600"
+              showAll === value ? "bg-white text-brand-600 shadow-sm" : "text-slate-600"
             }`}
             key={label}
             onClick={() => setShowAll(value)}
@@ -174,15 +183,22 @@ export default function UnitMastery({ topics }: { topics: DashboardTopicTrend[] 
                   onClick={() => toggle(group.unit.id)}
                   type="button"
                 >
-                  <span aria-hidden="true" className={`text-slate-400 transition-transform ${expanded ? "rotate-90" : ""}`}>
+                  <span
+                    aria-hidden="true"
+                    className={`text-slate-400 transition-transform ${expanded ? "rotate-90" : ""}`}
+                  >
                     ▸
                   </span>
-                  <span className="min-w-0 truncate text-sm font-semibold text-ink">{group.unit.label}</span>
+                  <span className="min-w-0 truncate text-sm font-semibold text-slate-900">
+                    {group.unit.label}
+                  </span>
                   <span className="hidden sm:block">
                     <Bar value={group.average} />
                   </span>
                   <span className="flex items-center gap-2 text-sm">
-                    <span className="font-semibold tabular-nums text-ink">{percent(group.average)}</span>
+                    <span className="font-semibold tabular-nums text-slate-900">
+                      {percent(group.average)}
+                    </span>
                     {group.needsAttention > 0 ? (
                       <span className="whitespace-nowrap rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800">
                         {group.needsAttention} to work on
@@ -194,7 +210,9 @@ export default function UnitMastery({ topics }: { topics: DashboardTopicTrend[] 
                   <ul className="space-y-2 bg-slate-50/60 px-4 pb-4 pl-11 pt-1" id={panelId}>
                     {group.topics.map((topic) => {
                       const name =
-                        topic.topic_name ?? catalogueIndex.names.get(topic.topic_id) ?? readableId(topic.topic_id);
+                        topic.topic_name ??
+                        catalogueIndex.names.get(topic.topic_id) ??
+                        readableId(topic.topic_id);
                       return (
                         <li
                           aria-label={`${name}: ${percent(topic.mastery)} mastery`}
@@ -205,8 +223,12 @@ export default function UnitMastery({ topics }: { topics: DashboardTopicTrend[] 
                             {name}
                           </span>
                           <Bar value={topic.mastery} />
-                          <span className="text-right font-medium tabular-nums text-ink">{percent(topic.mastery)}</span>
-                          <span className="hidden text-xs text-slate-500 sm:block">{level(topic.mastery)}</span>
+                          <span className="text-right font-medium tabular-nums text-slate-900">
+                            {percent(topic.mastery)}
+                          </span>
+                          <span className="hidden text-xs text-slate-500 sm:block">
+                            {level(topic.mastery)}
+                          </span>
                         </li>
                       );
                     })}

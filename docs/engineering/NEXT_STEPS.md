@@ -73,7 +73,7 @@ scheduled pull, contract tests on both sides. Depends on B and C.
 
 | Change | Where |
 |---|---|
-| AI judge results never set `awarded`/`not_awarded`: they become non-binding feedback and the point goes to `needs_review` | `assessment-service/app/services/marking.py:97` (text), `:346` (drawing) |
+| AI judge results never set `awarded`/`not_awarded`: they become non-binding feedback and the point goes to `needs_review` | `services/assessment/app/services/marking.py:97` (text), `:346` (drawing) |
 | `submit_attempt` stops queueing official judging; `POST /admin/attempts/{id}/judge` becomes "draft feedback" only | `app/api/attempts.py`, `app/api/admin.py`, `app/services/attempts.py:294-342` |
 | mastery and `/integration` count only `rule`/`checker`/teacher decisions | `app/services/mastery.py:44` |
 | practice papers (model-written schemes) excluded from official evidence | `app/services/integration.py`, `mastery.py` |
@@ -86,7 +86,7 @@ re-enabled deliberately for research comparison, never in production.
 
 Lab `supabase_jwt` principal (JWKS, as assessment's `app/services/supabase_auth.py`) and
 persisted owner-scoped sessions; CI jobs per app plus `scripts/db/shared_db_smoke.py` and
-`scripts/db/migration_smoke.py`, fake providers only.
+`services/lab/scripts/db/migration_smoke.py`, fake providers only.
 
 ## Next safe implementation step
 
@@ -104,6 +104,6 @@ Next, in order:
 1. ~~LAB-018 browser side~~ (S22). Remaining: in staging, turn on `LAB_REPOSITORY=postgres` plus `supabase_jwt` once Supabase is restored.
 2. ~~TUT-014 Mode A/C~~ (S23). Remaining: measure, against the real model, how often its boards pass validation.
 3. ~~Phase 5 journey~~ (S25) and ~~Phase 6 security gates~~ (S26). Remaining Phase 6 items: `PRODUCTION_READINESS.md` §6.
-4. ~~LAB-011~~ (S24). Remaining: C4/C3 to read `content/experiments/capabilities.v1.json` when they describe a practical.
+4. ~~LAB-011~~ (S24). Remaining: C4/C3 to read `services/lab/content/experiments/capabilities.v1.json` when they describe a practical.
 4. **PL-010.** Scheduler benchmark fixtures, before any OR-Tools work.
 5. **Staging.** After the operator restores Supabase, run `SUPABASE_GO_LIVE.md` steps 1-8.

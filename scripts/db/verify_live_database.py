@@ -27,11 +27,14 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+TUTOR = ROOT / "services" / "tutor"
+ASSESSMENT = ROOT / "services" / "assessment"
+PLANNING = ROOT / "services" / "planning"
 MIGRATIONS = {
-    "assessment": (ROOT / "assessment-service" / "migrations" / "versions", "public"),
-    "planning": (ROOT / "planning-service" / "migrations" / "versions", "planning"),
+    "assessment": (ASSESSMENT / "migrations" / "versions", "public"),
+    "planning": (PLANNING / "migrations" / "versions", "planning"),
     "support": (
-        ROOT / "chemistry-tutor" / "support-service" / "migrations" / "versions",
+        TUTOR / "migrations" / "versions",
         "support",
     ),
 }

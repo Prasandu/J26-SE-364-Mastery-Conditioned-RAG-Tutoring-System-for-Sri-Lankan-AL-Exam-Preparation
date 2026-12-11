@@ -2,9 +2,7 @@ interface LoadingStateProps {
   label?: string;
 }
 
-export default function LoadingState({
-  label = "Loading...",
-}: LoadingStateProps) {
+export default function LoadingState({ label = "Loading..." }: LoadingStateProps) {
   return (
     <div
       aria-live="polite"
@@ -13,7 +11,7 @@ export default function LoadingState({
     >
       <span
         aria-hidden="true"
-        className="mr-3 inline-block size-4 animate-spin rounded-full border-2 border-brand border-r-transparent align-[-3px]"
+        className="mr-3 inline-block size-4 animate-spin rounded-full border-2 border-brand-600 border-r-transparent align-[-3px]"
       />
       {label}
     </div>

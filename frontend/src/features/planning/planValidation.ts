@@ -21,10 +21,7 @@ export function validatePlanForm(
   if (!["A", "B", "C", "S", "F"].includes(values.targetGrade)) {
     errors.push("Choose a valid target grade.");
   }
-  if (
-    values.mode === "manual" &&
-    new Set(values.topics).size !== values.topics.length
-  ) {
+  if (values.mode === "manual" && new Set(values.topics).size !== values.topics.length) {
     errors.push("Remove duplicate topics.");
   }
   if (values.mode === "manual" && values.topics.length === 0) {

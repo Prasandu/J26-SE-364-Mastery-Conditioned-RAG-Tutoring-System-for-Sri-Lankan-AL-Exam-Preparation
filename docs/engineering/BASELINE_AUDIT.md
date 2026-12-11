@@ -23,11 +23,11 @@ index stages the whole user profile (including `.android/adbkey`); it has no rem
 |---|---|---|---|
 | Integrated web app | `cd frontend; npx tsc -b; npx eslint .; npx vitest run; npx vite build` | 0 | `[TESTED]` tsc clean · eslint 0 errors / 11 warnings · **86/86** · build OK (main chunk ~2 MB warning) |
 | C1 type-check | `pnpm -r typecheck` | 0 | `[TESTED]` clean |
-| C1 contracts | `cd packages/contracts; npx vitest run` | 0 | `[TESTED]` **95/95** (was 92/95 - see §2.1) |
+| C1 contracts | `cd services/lab/packages/contracts; npx vitest run` | 0 | `[TESTED]` **95/95** (was 92/95 - see §2.1) |
 | C1 simulation core | `pnpm -r --no-bail --filter '!@vlab/api' --filter '!@vlab/contracts' test` | 0 for this package | `[TESTED]` **231/231** |
-| C1 web | `cd apps/web; npx vitest run` | 0 | `[TESTED]` **385/385**; `src/test/admin.test.tsx` 38/38 after the §2.2 fix |
-| C1 API (Python) | `pnpm --filter @vlab/simulation-core build; cd apps/api; GROQ_API_KEY= OPENAI_API_KEY= LAB_LLM_PROVIDER=disabled LAB_EMBEDDING_PROVIDER=disabled LAB_ADMIN_EXTRACTION_ASSIST=disabled HF_HUB_OFFLINE=1 uv run --no-sync pytest -q` | 0 | `[TESTED]` **385/385** in 172.9 s; no install (`--no-sync`), providers disabled, keys blanked |
-| C1 DB migrations | `uv run --project apps/api python scripts/db/migration_smoke.py` | 0 | `[TESTED]` all checks PASS incl. RLS owner isolation, append-only events, knowledge repository; disposable container removed |
+| C1 web | `cd services/lab/apps/web; npx vitest run` | 0 | `[TESTED]` **385/385**; `src/test/admin.test.tsx` 38/38 after the §2.2 fix |
+| C1 API (Python) | `pnpm --filter @vlab/simulation-core build; cd services/lab/apps/api; GROQ_API_KEY= OPENAI_API_KEY= LAB_LLM_PROVIDER=disabled LAB_EMBEDDING_PROVIDER=disabled LAB_ADMIN_EXTRACTION_ASSIST=disabled HF_HUB_OFFLINE=1 uv run --no-sync pytest -q` | 0 | `[TESTED]` **385/385** in 172.9 s; no install (`--no-sync`), providers disabled, keys blanked |
+| C1 DB migrations | `uv run --project services/lab/apps/api python services/lab/scripts/db/migration_smoke.py` | 0 | `[TESTED]` all checks PASS incl. RLS owner isolation, append-only events, knowledge repository; disposable container removed |
 | **All 4 services, one DB** | `python scripts/db/shared_db_smoke.py` | 0 | `[TESTED]` **24/24 PASS** - see §3 |
 | C2 assessment, auth tests | `uv run --no-project --python 3.13 --with fastapi --with "sqlalchemy>=2" --with pydantic-settings --with "pyjwt[crypto]" --with bcrypt --with email-validator --with pgvector --with pytest --with httpx --with pint --with sympy --with numpy python -m pytest -q tests/test_attempt_ownership.py tests/test_supabase_auth.py` | 0 | `[TESTED]` **18/18** |
 | C2 assessment, full available suite | `uv run --no-project --python 3.13 --with-requirements <requirements.txt minus sentence-transformers, + pytest, httpx> python -m pytest -rA tests` | 1, then 0 | `[TESTED]` 2026-11-26 22:45: first run **42 passed / 3 failed** - the 3 were new route tests in `test_paper_access.py` (test fixture detached its `User` rows; `DetachedInstanceError` in the fixture, not product code). Fixed the fixture (`expire_on_commit=False`); rerun **45/45** (auth 11, ownership 7, offline guard 1, health 1, paper access 15, no-generative-marks 10). Same papers tests on the HEAD code: **7 failed** (IDOR reproduced), fixed code: all pass |
@@ -38,7 +38,7 @@ index stages the whole user profile (including `.android/adbkey`); it has no rem
 | Live Supabase | - | - | `[BLOCKED]` shared project `oepkg…` and old assessment project `hrqgld…`: domains do not resolve (public DNS); pooler answers `tenant/user … not found` (re-checked 21:50). Old lab project `xdltli…` resolves again (not connected to) |
 
 No test above contacted a real database, Supabase project or AI provider: Python tests use
-SQLite or a disposable local container; `assessment-service/tests/conftest.py` stops Settings
+SQLite or a disposable local container; `services/assessment/tests/conftest.py` stops Settings
 from reading `.env` (guarded by `tests/test_offline_settings.py`).
 
 **After M0 (2026-11-27, S10 in `EXECUTION_STATE.md`):** C2 **54 passed / 7 skipped** (SQLite) and
@@ -56,7 +56,7 @@ failed `schema-export.test.ts`. Not stale and not incompatible: the `HEAD` blobs
 byte-identical to `renderSchema()` output; only the working-tree copies had CRLF (809/877/831
 CR bytes), written at 2026-11-24 02:59 UTC by a checkout under Git for Windows' system-wide
 `core.autocrlf=true` (`C:/Program Files/Git/etc/gitconfig`). The other 50 schemas (written by
-`schemas:write`, LF) passed. **Fix:** `.gitattributes` `packages/contracts/schema/*.json text
+`schemas:write`, LF) passed. **Fix:** `.gitattributes` `services/lab/packages/contracts/schema/*.json text
 eol=lf`, then each file rewritten from its `HEAD` blob (hash verified equal); `git status`
 shows no content change. The lab stash's versions of these files differ for real (its
 `teaching.ts` changes) and were left untouched.
@@ -66,7 +66,7 @@ shows no content change. The lab stash's versions of these files differ for real
 `admin.test.tsx` "distinguishes storage failures…" failed once under full parallel load and
 passed alone. Its `findByText(storage_unavailable_title)` used the 1 s default while sibling
 tests use `{ timeout: 5000 }`; the lab stash already contained exactly that one-line fix.
-Applied identically (`git diff HEAD stash@{0} -- apps/web/src/test/admin.test.tsx | git apply`),
+Applied identically (`git diff HEAD stash@{0} -- services/lab/apps/web/src/test/admin.test.tsx | git apply`),
 so applying the stash later will not conflict on it. Assertion unchanged.
 
 ### 2.3 Integrated frontend (INT-001/002/003) and attempt ownership (SEC-005) `[TESTED]`
@@ -87,7 +87,7 @@ exist. New migration `0023_rls_missing_tables.py` enables RLS on both and on
 
 Commit `2f7f981` (assessment owner, 2026-10-06) added `tests/` to the root `.gitignore`. Every
 reachable commit, the stash, `refs/agents/*` and the `all-features.zip` snapshot (1,279
-entries, listed without extracting) contain only `assessment-service/tests/test_health.py`
+entries, listed without extracting) contain only `services/assessment/tests/test_health.py`
 and no assessment `conftest.py`. Not recoverable here - ask the assessment owner. Restored the
 missing `client` fixture in a new `tests/conftest.py`.
 
@@ -97,7 +97,7 @@ missing `client` fixture in a new `tests/conftest.py`.
 `127.0.0.1` (random port, random password), the lab's Supabase mock + `extensions` on the
 search path (as on Supabase). 24/24 PASS at M0; 43/43 after the RLS role matrix (S1); **48/48** after the planner's 0010 checks (S10):
 
-- lab `supabase/migrations` applied; lab tables intact in `public`
+- lab `services/lab/supabase/migrations` applied; lab tables intact in `public`
 - assessment, planning, support `alembic upgrade head` succeed, and a second run is a no-op
 - assessment `downgrade 0022` then `upgrade head` succeed; head = `0023`
 - one head each in `public.alembic_version`, `planning.alembic_version`, `support.alembic_version`
@@ -122,7 +122,7 @@ project.
 | C2 assessment | 91 | `/auth/register`, `/auth/login` (intended); `GET /papers/practice/topics`, `/papers/practice/rates`, `POST /papers/practice/plan` (deterministic, "no model is called"); `GET /papers/{id}`, `/papers/{id}/file` | **`/papers/{id}` and `/file` skip the owner check** the list applies (`app/services/papers.py:98-115`: list filters `created_by`, `get_paper` does not) - any student's practice paper is readable anonymously by id; past-paper PDFs are served to anyone (licensing). Admin 58 + review 7 routes role-gated; review is not scoped to a teacher's own students |
 | C4 support | 20 | `/health`, `GET /questions`, `GET /questions/{code}`, **`POST /tutor/ask`, `POST /tutor/ask-raw`, `POST /voice/transcribe`, `POST /voice/synthesize`** | tutor/voice have no auth (IP rate limit only) → anonymous use of paid providers; `/tutor/ask-raw` is an ungrounded LLM endpoint; `POST /practice/flagged-questions` trusts `body.student_id` from any user token. The 7 `/students/{student_id}/…` routes and flagged-question explain/check/hint use `require_self` |
 | C3 planning | - | demo routes | demo routes take `student_id` from the URL but require API key + `DEMO_MODE` + allowlist (`app/api/demo.py:30-45`); `.env` has `DEMO_MODE=true` (dev) |
-| C1 lab API | - | - | `principal_provider` defaults to `development` (`apps/api/app/settings.py:86`); `supabase_jwt` is a fail-closed placeholder |
+| C1 lab API | - | - | `principal_provider` defaults to `development` (`services/lab/apps/api/app/settings.py:86`); `supabase_jwt` is a fail-closed placeholder |
 
 ### 4.2 Official marks decided by AI `[VERIFIED IN CURRENT CODE]`
 
@@ -139,8 +139,8 @@ marking scheme (`POST /papers/practice`).
 | `GROQ_API_KEY`, `OPENAI_API_KEY` (lab) | Groq, OpenAI | real-looking values in `.env.example` of local checkpoint commit `ad198e3` (2026-10-11), reachable only from local `refs/agents/*`; no branch contains it; `origin` has 0 agent refs | rotate; deleting `refs/agents/*` needs approval |
 | shared Supabase DB password; `INGEST_API_KEY` (planning) | Supabase `oepkg…`, planning | pasted into a Claude chat 2026-11-24 | rotate |
 | old assessment Supabase DB password, `JWT_SECRET`, `INTEGRATION_KEY_COMPONENT1/3/4`, `AI_API_KEY` (+2 old Groq keys), `GEMINI_API_KEY` (+5 old), `VISION_FALLBACK_2_API_KEY` (OpenRouter) | Supabase `hrqgld…`, assessment, Groq, Gemini, OpenRouter | pasted into a Claude chat 2026-11-24 | rotate (rotating `JWT_SECRET` signs everyone out) |
-| support-service `DATABASE_URL` (Supabase pooler) | shared Supabase project (`oepkg…`) | **Corrected 2026-11-27 (S25).** A history scan of every ref shows `chemistry-tutor/support-service/.env.example` only ever held the pooler host and tenant user with the `[YOUR-PASSWORD]` template (`b8abed0`, `eb41b0d`). **No password is in git history**; the earlier "committed password" entry was wrong. The host and tenant ref are identifiers, not secrets | no extra action; the shared project's password is still to be rotated for the reason in the row above |
-| example URL in `assessment-service/.env.example` (`2f7f981`, 2026-10-06) | none | the history scan flags it, but its project ref is the placeholder `abcdefgh` and its password is a dictionary phrase: a documentation example, not a credential | none |
+| support-service `DATABASE_URL` (Supabase pooler) | shared Supabase project (`oepkg…`) | **Corrected 2026-11-27 (S25).** A history scan of every ref shows `services/tutor/.env.example` only ever held the pooler host and tenant user with the `[YOUR-PASSWORD]` template (`b8abed0`, `eb41b0d`). **No password is in git history**; the earlier "committed password" entry was wrong. The host and tenant ref are identifiers, not secrets | no extra action; the shared project's password is still to be rotated for the reason in the row above |
+| example URL in `services/assessment/.env.example` (`2f7f981`, 2026-10-06) | none | the history scan flags it, but its project ref is the placeholder `abcdefgh` and its password is a dictionary phrase: a documentation example, not a credential | none |
 | Integration, ingest, JWT, Supabase JWT/anon/secret keys, Gemini | - | **not found** anywhere in git history or tracked files (pattern scan, all refs) | - |
 
 ## 5. Cross-component integration blockers

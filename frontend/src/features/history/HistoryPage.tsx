@@ -3,13 +3,13 @@ import { Link } from "react-router-dom";
 
 import { myAttempts } from "@/api/attempts";
 import { myPapers } from "@/api/practice";
-import type { Attempt, PaperSummary } from "@/api/types";
 import { Card } from "@/components/Card";
 import { EmptyState, ErrorBox } from "@/components/ErrorBox";
 import { Hero } from "@/components/Hero";
 import { Spinner } from "@/components/Spinner";
 import { useApi } from "@/hooks/useApi";
 import { useAuth } from "@/hooks/useAuth";
+import { paperTitle } from "@/lib/format";
 
 import { AttemptRow } from "./AttemptRow";
 
@@ -49,7 +49,7 @@ export function HistoryPage() {
           <ol className="divide-y divide-slate-100">
             {data.attempts.map((attempt) => (
               <li key={attempt.id} className="py-3 first:pt-0 last:pb-0">
-                <AttemptRow attempt={attempt} title={titleOf(attempt, data.papers)} />
+                <AttemptRow attempt={attempt} title={paperTitle(attempt, data.papers)} />
               </li>
             ))}
           </ol>
@@ -74,9 +74,4 @@ function Header({ email }: { readonly email?: string }) {
       </p>
     </Hero>
   );
-}
-
-function titleOf(attempt: Attempt, papers: PaperSummary[]): string {
-  const paper = papers.find((other) => other.id === attempt.paper_id);
-  return paper ? paper.title : `Paper ${attempt.paper_id}`;
 }

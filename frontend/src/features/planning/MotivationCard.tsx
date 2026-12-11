@@ -46,17 +46,17 @@ export default function MotivationCard() {
   return (
     <section
       aria-label="Today's motivation"
-      className="mt-5 flex items-start justify-between gap-4 rounded-3xl border border-violet-100 bg-violet-50 p-5 text-violet-950 shadow-card"
+      className="mt-5 flex items-start justify-between gap-4 rounded-3xl border border-brand-100 bg-brand-50 p-5 text-brand-900 shadow-card"
     >
       <div>
-        <p className="text-xs font-semibold uppercase tracking-wide text-violet-700">
+        <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">
           A thought for today
         </p>
         <p className="mt-1 text-base font-medium">{message.text}</p>
       </div>
       <button
         aria-label="Dismiss today's message"
-        className="shrink-0 rounded-lg px-2 py-1 text-lg leading-none text-violet-700 hover:bg-violet-100"
+        className="shrink-0 rounded-lg px-2 py-1 text-lg leading-none text-brand-700 hover:bg-brand-100"
         onClick={() => {
           rememberDismissed(message.date);
           setMessage(null);

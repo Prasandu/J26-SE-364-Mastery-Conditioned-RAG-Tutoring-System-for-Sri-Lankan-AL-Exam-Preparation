@@ -1,5 +1,5 @@
-import { useCallback, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useCallback, useMemo, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { ApiError, request } from "@/api/client";
 import { makePractice, practiceLimits, practiceRates } from "@/api/practice";
@@ -15,6 +15,7 @@ import { spell, useElapsed } from "@/hooks/useElapsed";
 import { shapeFrom } from "@/lib/shape";
 
 import { PaperShape } from "../generate/PaperShape";
+import { presetTopics } from "./presetTopics";
 import { TopicWizard } from "./TopicWizard";
 
 const NO_COUNTS: Counts = { mcq: 0, structured: 0, essay: 0 };
@@ -40,25 +41,33 @@ export function PracticePage() {
   const rates = useApi(practiceRates, []);
   const limits = useApi(practiceLimits, []);
 
-  const [chosen, setChosen] = useState<Set<string>>(new Set());
+  // A link from a weak topic or a marked question arrives with topics already
+  // chosen. They stay until the student changes the choice themselves.
+  const asked = useSearchParams()[0].get("topics");
+  const preset = useMemo(() => presetTopics(topics.data ?? [], asked), [topics.data, asked]);
+  const [edited, setEdited] = useState<Set<string> | null>(null);
+  const chosen = edited ?? preset;
   const [counts, setCounts] = useState<Counts>(NO_COUNTS);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const seconds = useElapsed(busy);
 
-  const toggle = useCallback((codes: string[], on: boolean) => {
-    setChosen((current) => {
-      const next = new Set(current);
-      for (const code of codes) {
-        if (on) {
-          next.add(code);
-        } else {
-          next.delete(code);
+  const toggle = useCallback(
+    (codes: string[], on: boolean) => {
+      setEdited((current) => {
+        const next = new Set(current ?? preset);
+        for (const code of codes) {
+          if (on) {
+            next.add(code);
+          } else {
+            next.delete(code);
+          }
         }
-      }
-      return next;
-    });
-  }, []);
+        return next;
+      });
+    },
+    [preset],
+  );
 
   if (topics.loading || rates.loading) {
     return <Spinner label="Loading the syllabus..." />;

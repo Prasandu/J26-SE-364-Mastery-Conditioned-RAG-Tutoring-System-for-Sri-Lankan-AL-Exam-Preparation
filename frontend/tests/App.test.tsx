@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import App from "../src/App";
@@ -27,12 +28,18 @@ describe("App routes", () => {
     renderAt("/");
 
     const nav = await screen.findByRole("navigation", { name: "Main" });
-    for (const [label, href] of [
-      ["Virtual Lab", "/lab"],
-      ["Papers", "/papers"],
-      ["Study plan", "/planning"],
-      ["AI tutor", "/tutor"],
+    expect(nav.querySelector('a[href="/tutor"]')?.textContent).toBe("AI tutor");
+
+    // The rest sit in two groups, each opened by its own button.
+    for (const [group, label, href] of [
+      ["Learn", "Virtual Lab", "/lab"],
+      ["Learn", "Papers", "/papers"],
+      ["Progress", "Study plan", "/planning"],
     ]) {
+      const button = within(nav).getByRole("button", { name: group });
+      if (button.getAttribute("aria-expanded") !== "true") {
+        await userEvent.click(button);
+      }
       expect(nav.querySelector(`a[href="${href}"]`)?.textContent).toBe(label);
     }
   });

@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 import { Logo } from "./Logo";
 
 export function Footer() {
@@ -8,11 +10,17 @@ export function Footer() {
           <div>
             <p className="flex items-center gap-2 font-semibold text-slate-900">
               <Logo className="size-5 text-brand-600" />
-              Intelligent Assessment
+              A/L Chemistry Study Hub
             </p>
             <p className="mt-2 text-slate-500">
-              Marks A/L Chemistry answers point by point, and sends anything uncertain to a teacher.
+              A virtual lab, marked past papers, a study plan and an AI tutor, under one sign-in.
             </p>
+            <Link
+              to="/about"
+              className="mt-3 inline-block font-medium text-brand-600 hover:text-brand-700 hover:underline"
+            >
+              About this project
+            </Link>
           </div>
           <div>
             <p className="font-medium text-slate-900">Research project</p>

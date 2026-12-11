@@ -26,16 +26,16 @@ Labels: `[TESTED]` (executed locally, with results recorded in `EXECUTION_STATE.
 | Ticket | Status | Where |
 |---|---|---|
 | INT-001 repair frontend | Done `[TESTED]` | `frontend/` |
-| SEC-002 attempt owner checks | Done `[TESTED]` | `assessment-service/app/security.py`, `tests/test_attempt_ownership.py`, `tests/test_route_guards.py` |
-| SEC-003 flagged intake | Done (service key) `[TESTED]` | `chemistry-tutor/support-service/app/security.py`. A separate "flag my own question" student endpoint is not built |
-| SEC-004 lab JWT + durable sessions | JWT done `[TESTED]`; durable sessions open | `apps/api/app/principal.py` |
+| SEC-002 attempt owner checks | Done `[TESTED]` | `services/assessment/app/security.py`, `tests/test_attempt_ownership.py`, `tests/test_route_guards.py` |
+| SEC-003 flagged intake | Done (service key) `[TESTED]` | `services/tutor/app/security.py`. A separate "flag my own question" student endpoint is not built |
+| SEC-004 lab JWT + durable sessions | JWT done `[TESTED]`; durable sessions open | `services/lab/apps/api/app/principal.py` |
 | DAT-005 canonical ids + event schemas | Done for C2→C3 `[TESTED]`; topic aliases `[BLOCKED]` | `shared/contracts/assessment-criterion-finalized.v1.json`, `topic-registry.v1.json` (0 approved aliases; needs C2+C3 owner review) |
-| GRD-006 remove AI judge from official scoring | Done `[TESTED]`; legacy policy (every AI-only decision → teacher review; confidence only orders the review) implemented, not yet run on real data | `assessment-service/app/services/marking.py`, `mastery.py`. Plan for historical marks: `LEGACY_AI_MARKS_RECONCILIATION.md` (operator decision) |
+| GRD-006 remove AI judge from official scoring | Done `[TESTED]`; legacy policy (every AI-only decision → teacher review; confidence only orders the review) implemented, not yet run on real data | `services/assessment/app/services/marking.py`, `mastery.py`. Plan for historical marks: `LEGACY_AI_MARKS_RECONCILIATION.md` (operator decision) |
 | GRD-007 expand chemistry equivalence | `[BLOCKED]` | Needs teacher-approved equivalence content; we must not invent chemistry rules |
 | PL-008 coverage-percentage planner | Done `[TESTED]` | `PlanInput.coverage`, parent/child consistency, coverage-scaled priority, coverage-driven activity, Setup UI (S12) |
 | PL-009 evidence-source labels | Done `[TESTED]` | `reason_details.evidence_source` (results / self_reported_coverage / student_choice / no_evidence); UI "why now" text (S12) |
 | PL-010 scheduler benchmarks + model registry | Open | Greedy scheduler kept. Add OR-Tools only after a measured improvement (report §6.3) |
-| LAB-011 per-practical capability registry | Done `[TESTED]` | `simulation-core/src/capabilities.ts`, derived from each engine. Published as `content/experiments/capabilities.v1.json` with a drift test. Used by the lab app (modes, levels, library notes) and the lab API (`GET /experiments` modes, `POST /sessions` refuses other modes) (S24) |
+| LAB-011 per-practical capability registry | Done `[TESTED]` | `simulation-core/src/capabilities.ts`, derived from each engine. Published as `services/lab/content/experiments/capabilities.v1.json` with a drift test. Used by the lab app (modes, levels, library notes) and the lab API (`GET /experiments` modes, `POST /sessions` refuses other modes) (S24) |
 | LAB-012 science-family expansion | `[BLOCKED]` | Needs teacher-validated chemistry |
 | KB-013 unified source metadata | Open | |
 | TUT-014 teaching-action validator + whiteboard | Done for Modes A/B/C `[TESTED]` | Mode B: worked examples (S13). Modes A/C: `/tutor/ask` `whiteboard: true`, with schema 1.1 text, table and equation blocks; atom and charge balance in `teaching/chemistry.py`; fallback to the plain answer (S23). Open: the real-model pass rate |
@@ -47,10 +47,10 @@ Labels: `[TESTED]` (executed locally, with results recorded in `EXECUTION_STATE.
 
 | Scenario | Status |
 |---|---|
-| E02 manual coverage 0/30/100%, no fabricated mastery | `[TESTED]` `planning-service/tests/test_coverage_planning*.py` |
+| E02 manual coverage 0/30/100%, no fabricated mastery | `[TESTED]` `services/planning/tests/test_coverage_planning*.py` |
 | E03 one idempotent finalized event | `[TESTED]` `tests/test_finalized_marks_db.py` |
 | E04 repeated/revised event | `[TESTED]` duplicate, correction, out-of-order |
-| E05 cross-account attempt UUID | `[TESTED]` `assessment-service/tests/test_attempt_ownership.py` |
+| E05 cross-account attempt UUID | `[TESTED]` `services/assessment/tests/test_attempt_ownership.py` |
 | E10 teacher changes a point → C3 amendment | `[TESTED]` locally (producer version bump + consumer supersession + re-plan flag) |
 | E12 missed task keeps completed work | `[VERIFIED IN CURRENT CODE]` existing planner tests |
 | E19 whiteboard shows only validated steps | `[TESTED]` validator + `Whiteboard.test.tsx` |

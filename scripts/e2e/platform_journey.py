@@ -60,6 +60,10 @@ import jwt
 from cryptography.hazmat.primitives.asymmetric import ec
 
 ROOT = Path(__file__).resolve().parents[2]
+LAB = ROOT / "services" / "lab"
+TUTOR = ROOT / "services" / "tutor"
+ASSESSMENT = ROOT / "services" / "assessment"
+PLANNING = ROOT / "services" / "planning"
 sys.path.insert(0, str(ROOT / "scripts" / "db"))
 import shared_db_smoke as db  # noqa: E402 - reuses its container, psql and alembic helpers
 
@@ -273,7 +277,7 @@ def main() -> int:  # noqa: C901, PLR0915 - one linear script, read top to botto
         # 0. One database, all four migration chains.
         db.psql(db.MOCK_SUPABASE)
         db.psql(db.SUPABASE_SEARCH_PATH)
-        for migration in sorted((ROOT / "supabase" / "migrations").glob("*.sql")):
+        for migration in sorted((LAB / "supabase" / "migrations").glob("*.sql")):
             db.psql(migration.read_text(encoding="utf-8"))
         for service in db.SERVICES:
             run = db.alembic(service, port)
@@ -285,7 +289,7 @@ def main() -> int:  # noqa: C901, PLR0915 - one linear script, read top to botto
         c2_reqs.write_text(
             "".join(
                 line + "\n"
-                for line in (ROOT / "assessment-service" / "requirements.txt").read_text().splitlines()
+                for line in (ASSESSMENT / "requirements.txt").read_text().splitlines()
                 if not line.startswith("sentence-transformers")
             )
         )
@@ -297,7 +301,7 @@ def main() -> int:  # noqa: C901, PLR0915 - one linear script, read top to botto
             SUPABASE_URL=jwks,
             APP_ENV="development",
             INTEGRATION_KEY_COMPONENT3=secrets.token_urlsafe(24),
-            PYTHONPATH=str(ROOT / "assessment-service"),
+            PYTHONPATH=str(ASSESSMENT),
             JOURNEY_STUDENT_ID=a_id,
             JOURNEY_STUDENT_EMAIL=a_email,
             JOURNEY_TEACHER_ID=t_id,
@@ -368,9 +372,9 @@ def main() -> int:  # noqa: C901, PLR0915 - one linear script, read top to botto
             ASSESSMENT_SERVICE_URL=f"http://127.0.0.1:{c2_env['JOURNEY_PORT']}",
             ASSESSMENT_SERVICE_API_KEY=c2_env["INTEGRATION_KEY_COMPONENT3"],
             ENVIRONMENT="development",
-            MODEL_DIR=str(ROOT / "planning-service" / "models"),
+            MODEL_DIR=str(PLANNING / "models"),
             JOURNEY_TOPIC_REGISTRY=str(registry),
-            PYTHONPATH=str(ROOT / "planning-service"),
+            PYTHONPATH=str(PLANNING),
             UV_EXTRA_INDEX_URL=TORCH_INDEX,
             UV_INDEX_STRATEGY="unsafe-best-match",  # as CI: not stale certifi/idna from the torch index
         )
@@ -381,7 +385,7 @@ def main() -> int:  # noqa: C901, PLR0915 - one linear script, read top to botto
             SUPABASE_URL=jwks,
             ENVIRONMENT="development",
             LLM_PROVIDER="groq",  # with no key: the provider reports itself unavailable
-            PYTHONPATH=str(ROOT / "chemistry-tutor" / "support-service"),
+            PYTHONPATH=str(TUTOR),
             UV_EXTRA_INDEX_URL=TORCH_INDEX,
             UV_INDEX_STRATEGY="unsafe-best-match",
         )
@@ -413,7 +417,7 @@ def main() -> int:  # noqa: C901, PLR0915 - one linear script, read top to botto
                 "--python",
                 "3.12",
                 "--with-requirements",
-                str(ROOT / "planning-service" / "requirements-dev.txt"),
+                str(PLANNING / "requirements-dev.txt"),
                 "python",
                 "-m",
                 "scripts.seed_topics",
@@ -426,8 +430,8 @@ def main() -> int:  # noqa: C901, PLR0915 - one linear script, read top to botto
         )
         if not check("C3 topics seeded", topics.returncode == 0, topics.stderr[-400:]):
             return 1
-        lab_argv = ["uv", "run", "--project", str(ROOT / "apps" / "api")]
-        if (ROOT / "apps" / "api" / ".venv").exists():
+        lab_argv = ["uv", "run", "--project", str(LAB / "apps" / "api")]
+        if (LAB / "apps" / "api" / ".venv").exists():
             lab_argv.append("--no-sync")
         lab_argv += [
             "python",
@@ -454,7 +458,7 @@ def main() -> int:  # noqa: C901, PLR0915 - one linear script, read top to botto
                 "--python",
                 "3.12",
                 "--with-requirements",
-                str(ROOT / "planning-service" / "requirements-dev.txt"),
+                str(PLANNING / "requirements-dev.txt"),
                 "python",
                 str(ROOT / "scripts" / "e2e" / "run_planner.py"),
             ],
@@ -466,14 +470,14 @@ def main() -> int:  # noqa: C901, PLR0915 - one linear script, read top to botto
             "C4",
             uvicorn_argv(
                 "3.12",
-                ROOT / "chemistry-tutor" / "support-service" / "requirements.txt",
+                TUTOR / "requirements.txt",
                 int(c4_env["JOURNEY_PORT"]),
             ),
             work / "c4",
             c4_env,
             work / "c4.log",
         )
-        lab = Service("C1", lab_argv, ROOT / "apps" / "api", lab_env, work / "lab.log")
+        lab = Service("C1", lab_argv, LAB / "apps" / "api", lab_env, work / "lab.log")
         services += [c2, c3, c4, lab]
         for service, health in ((c2, "/health"), (c3, "/health"), (c4, "/api/v1/health"), (lab, "/health")):
             if not check(f"{service.name} started", service.wait(health), service.tail()):
@@ -668,7 +672,7 @@ def main() -> int:  # noqa: C901, PLR0915 - one linear script, read top to botto
             worked.text[:200],
         )
         definition = json.loads(
-            (ROOT / "content" / "experiments" / "exp04" / "definition.v1.json").read_text("utf-8")
+            (LAB / "content" / "experiments" / "exp04" / "definition.v1.json").read_text("utf-8")
         )
         checklist = [r["id"] for r in definition["safetyRules"] if r["kind"] == "checklist"]
         created = call(

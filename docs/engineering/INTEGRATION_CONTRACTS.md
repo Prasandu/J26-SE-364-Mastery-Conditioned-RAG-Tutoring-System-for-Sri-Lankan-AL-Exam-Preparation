@@ -8,9 +8,9 @@ _Status 2026-11-27. Labels: `[VERIFIED IN CURRENT CODE]`, `[TESTED]`, `[NOT VERI
 
 | Aspect | Planner expects (consumer) | Assessment serves (producer) |
 |---|---|---|
-| Endpoint | `GET /api/v1/assessment-events?since=` - one feed for all students (`planning-service/app/adapters/evidence_sources.py:68`) | `GET /integration/students/{student_ref}/events?since=` - one student at a time (`assessment-service/app/api/integration.py:22,33`) |
-| Service auth header | `X-API-Key` (`evidence_sources.py:59`) | `X-Integration-Key`, one key per component (`assessment-service/app/security.py:29`) |
-| Student id | `student_id` = Supabase user id (`planning-service/app/schemas/events.py:32`) | `student_ref` = account email; a Supabase user id is now resolved to it for linked accounts (`app/services/integration.py` `resolve_student_ref`, `[TESTED]` in `tests/test_supabase_auth.py`) |
+| Endpoint | `GET /api/v1/assessment-events?since=` - one feed for all students (`services/planning/app/adapters/evidence_sources.py:68`) | `GET /integration/students/{student_ref}/events?since=` - one student at a time (`services/assessment/app/api/integration.py:22,33`) |
+| Service auth header | `X-API-Key` (`evidence_sources.py:59`) | `X-Integration-Key`, one key per component (`services/assessment/app/security.py:29`) |
+| Student id | `student_id` = Supabase user id (`services/planning/app/schemas/events.py:32`) | `student_ref` = account email; a Supabase user id is now resolved to it for linked accounts (`app/services/integration.py` `resolve_student_ref`, `[TESTED]` in `tests/test_supabase_auth.py`) |
 | Shape | `AssessmentEvent{event_id, student_id, paper_id?, occurred_at, evidence[{topic_id, question_id?, score, max_score, difficulty, confidence?}]}` (`events.py:11-36`) | `StudentEventsOut{student_ref, as_of, events[MasteryEventOut{attempt_id, paper_id, question_id, topic_codes[], point_code, point_type, marks, awarded, status, answer_mode, marked_at}]}` (`app/schemas/integration.py:49-71`) |
 | Topic ids | planner taxonomy `chem-u3-mole-concept` (195 ids in `shared/contracts/topics.json`); ingestion rejects unknown topics (`event_ingestion.py:82-85`) | syllabus codes such as `U03_5` from the assessment's own topic table |
 | Idempotency | `event_id`, required | none: no event id; a point is identified only by `(attempt_id, point_code)` |
@@ -54,7 +54,7 @@ Rules:
    registry is **not** emitted (it goes to a quarantine list for review) - no fuzzy or
    name-based matching. The registry needs sign-off from the C2 and C3 owners.
    **Implemented (mechanism, `[TESTED]`):** `shared/contracts/topic-registry.v1.json` +
-   `planning-service/app/services/topic_registry.py` (`resolve()` → `Resolved` only for an
+   `services/planning/app/services/topic_registry.py` (`resolve()` → `Resolved` only for an
    approved alias, else `Quarantined(reason)`); 17 tests. No aliases yet (needs the
    assessment topic export and reviewer approval).
 3. **Identity from the token chain, not the payload.** `subjectUserId` comes from the linked
@@ -70,7 +70,7 @@ Rules:
 
 ### Producer implemented - `GET /integration/events` `[TESTED]`
 
-`assessment-service/app/api/integration.py` + `app/services/integration.py`
+`services/assessment/app/api/integration.py` + `app/services/integration.py`
 `finalized_events()`, behind `X-Integration-Key`. Emits `assessment.criterion.finalized`
 v1 (`app/schemas/integration.py` `FinalizedEventOut`): `event_id` = UUIDv5 of
 `source_entity_id#source_version` (stable across reads), `subject_user_id` = the linked
@@ -85,7 +85,7 @@ Tests: `tests/test_integration_events.py`, which runs on SQLite and on a disposa
 
 ### Consumer implemented - planner `[TESTED]` (local; live `[BLOCKED]`)
 
-Code: `planning-service/app/services/finalized_marks.py`, `app/adapters/assessment_feed.py`, ledger migration `0010_assessment_decisions`.
+Code: `services/planning/app/services/finalized_marks.py`, `app/adapters/assessment_feed.py`, ledger migration `0010_assessment_decisions`.
 
 | Concern | Behaviour |
 |---|---|
@@ -127,14 +127,14 @@ One header everywhere: `X-Integration-Key`, carrying one key per calling compone
 | C3 planner | `/api/v1/integration/assessment/*`, demo | operator only: `INGEST_API_KEY` (a component key gets 401) |
 | C4 support | `POST /api/v1/practice/flagged-questions` | `INTEGRATION_KEY_COMPONENT2` (assessment) |
 
-Transition: the planner still accepts the old `X-API-Key` header for one release. Tests: `planning-service/tests/test_service_auth.py`, `assessment-service/tests/test_route_guards.py`, `chemistry-tutor/support-service/tests/test_route_auth.py`.
+Transition: the planner still accepts the old `X-API-Key` header for one release. Tests: `services/planning/tests/test_service_auth.py`, `services/assessment/tests/test_route_guards.py`, `services/tutor/tests/test_route_auth.py`.
 
 Still open: short-lived, audience-scoped service tokens and request ids (next step after per-component keys). Recording the calling component on each planner `RawEvent`.
 
 ## C4 support ← other components: flagged questions
 
 `POST /api/v1/practice/flagged-questions` accepts **any signed-in user's token** and does not
-check `body.student_id` (`chemistry-tutor/support-service/app/api/practice.py`, by design for
+check `body.student_id` (`services/tutor/app/api/practice.py`, by design for
 "another component reporting on a student's behalf"). Any student can therefore create
 mistake records for any other student. Required: a service credential (as for assessment's
 `/integration`) and no end-user tokens on this route. `[VERIFIED IN CURRENT CODE]`

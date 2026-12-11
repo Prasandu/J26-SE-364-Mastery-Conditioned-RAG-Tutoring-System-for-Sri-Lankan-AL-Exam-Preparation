@@ -132,7 +132,28 @@ describe("tutor page whiteboard", () => {
   });
 });
 
+describe("marked paper -> tutor link", () => {
+  it("types the question in and waits for the student to send it", () => {
+    openTutor("/tutor/chat?ask=Why%20is%20the%20mole%20ratio%201%3A2%3F");
+
+    expect(screen.getByPlaceholderText("Ask a Chemistry question...")).toHaveValue(
+      "Why is the mole ratio 1:2?",
+    );
+    expect(askTutor).not.toHaveBeenCalled();
+  });
+
+  it("starts with an empty box when no question came with the link", () => {
+    openTutor();
+
+    expect(screen.getByPlaceholderText("Ask a Chemistry question...")).toHaveValue("");
+  });
+});
+
 describe("study plan -> tutor link", () => {
+  it("opens the tutor chat, which reads the topic, not the tutor's home page", () => {
+    expect(tutorLink(reason()).startsWith("/tutor/chat?")).toBe(true);
+  });
+
   const reason = (overrides: Partial<TaskReason> = {}): TaskReason => ({
     topic: "Chemical calculations",
     sub_topic: "Mole concept",

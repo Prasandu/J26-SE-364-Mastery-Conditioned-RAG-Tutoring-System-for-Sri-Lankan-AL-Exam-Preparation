@@ -1,6 +1,12 @@
+import { Link } from "react-router-dom";
+
 import type { Attempt, PointResult, QuestionResult } from "@/api/types";
 import type { BadgeTone } from "@/components/Badge";
 import { Badge } from "@/components/Badge";
+import { askTutorLink, practiceLink } from "@/lib/links";
+import type { Answerable } from "@/lib/questions";
+
+import { tutorQuestion } from "./tutorQuestion";
 
 const TONES: Record<string, BadgeTone> = {
   awarded: "good",
@@ -24,33 +30,47 @@ const MARKERS: Record<string, string> = {
   teacher: "teacher",
 };
 
+interface Props {
+  attempt: Attempt;
+  // The paper's own questions, for the wording and topics behind each result.
+  // Without them the results still show, just without the "what next" links.
+  items?: Answerable[];
+}
+
 /** Per question: what was answered, what it scored, and the reason for each point. */
-export function ResultList({ attempt }: { attempt: Attempt }) {
+export function ResultList({ attempt, items = [] }: Props) {
   const answered = attempt.questions.filter((question) => question.answer !== null);
 
   if (answered.length === 0) {
     return <p className="text-sm text-slate-500">No answers were given.</p>;
   }
 
-  const anyProvisional = answered.some((question) => question.score === null && question.points.length > 0);
+  const anyProvisional = answered.some(
+    (question) => question.score === null && question.points.length > 0,
+  );
 
   return (
     <>
       <ol className="divide-y divide-slate-100">
         {answered.map((question) => (
           <li key={question.question_id} className="py-4">
-            <QuestionResultRow question={question} />
+            <QuestionResultRow
+              question={question}
+              item={items.find((item) => item.question.id === question.question_id)}
+            />
           </li>
         ))}
       </ol>
       {anyProvisional && (
-        <p className="mt-2 text-xs text-slate-400">* provisional - a point of this question still needs a teacher</p>
+        <p className="mt-2 text-xs text-slate-400">
+          * provisional - a point of this question still needs a teacher
+        </p>
       )}
     </>
   );
 }
 
-function QuestionResultRow({ question }: { question: QuestionResult }) {
+function QuestionResultRow({ question, item }: { question: QuestionResult; item?: Answerable }) {
   const answer = question.answer!;
   const mcq = answer.mcq_option !== null;
 
@@ -78,6 +98,8 @@ function QuestionResultRow({ question }: { question: QuestionResult }) {
             ))}
           </ul>
         )}
+
+        {item && lostMarks(question) && <NextSteps item={item} />}
       </div>
 
       <span className="shrink-0 text-sm tabular-nums text-slate-500">
@@ -85,6 +107,43 @@ function QuestionResultRow({ question }: { question: QuestionResult }) {
         {question.score === null && question.points.length > 0 && "*"}
       </span>
     </div>
+  );
+}
+
+function lostMarks(question: QuestionResult): boolean {
+  return question.points.some((point) => point.status === "not_awarded");
+}
+
+/** Where to go from a question that lost marks: the tutor, or more practice on its topics. */
+function NextSteps({ item }: { item: Answerable }) {
+  const ask = tutorQuestion(item);
+  const topics = item.question.topics;
+  if (!ask && topics.length === 0) {
+    return null;
+  }
+
+  const link = "font-medium text-brand-700 hover:underline";
+  return (
+    <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+      {ask && (
+        <Link
+          to={askTutorLink(ask)}
+          className={link}
+          aria-label={`Ask the tutor about question ${item.label}`}
+        >
+          Ask the tutor about this
+        </Link>
+      )}
+      {topics.length > 0 && (
+        <Link
+          to={practiceLink(topics)}
+          className={link}
+          aria-label={`Practise the topic of question ${item.label}`}
+        >
+          Practise this topic
+        </Link>
+      )}
+    </p>
   );
 }
 

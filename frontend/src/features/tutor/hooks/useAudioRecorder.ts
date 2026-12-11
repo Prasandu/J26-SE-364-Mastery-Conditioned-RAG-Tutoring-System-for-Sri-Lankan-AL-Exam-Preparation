@@ -44,7 +44,11 @@ export function useAudioRecorder() {
     });
   }
 
-  function armSilenceDetector(stream: MediaStream, recorder: MediaRecorder, onAutoStop: (blob: Blob) => void) {
+  function armSilenceDetector(
+    stream: MediaStream,
+    recorder: MediaRecorder,
+    onAutoStop: (blob: Blob) => void,
+  ) {
     const audioContext = new AudioContext();
     audioContextRef.current = audioContext;
     const analyser = audioContext.createAnalyser();

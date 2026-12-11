@@ -1,10 +1,10 @@
 services:
   planning-service:
     build:
-      context: ../planning-service
+      context: ../services/planning
       dockerfile: Dockerfile
     env_file:
-      - ../planning-service/.env
+      - ../services/planning/.env
     environment:
       MOTIVATION_MESSAGES_PATH: /shared/contracts/motivation_messages.json
     volumes:

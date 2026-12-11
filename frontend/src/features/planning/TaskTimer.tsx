@@ -1,20 +1,14 @@
+import { Button } from "@/components/Button";
 import { useEffect, useState } from "react";
 import Modal from "../../components/Modal";
-import type {
-  ScheduledTask,
-  TaskStatus,
-  TimerAction,
-  TimerResponse,
-} from "../../api/planning";
+import type { ScheduledTask, TaskStatus, TimerAction, TimerResponse } from "../../api/planning";
 
 export function formatElapsed(totalSeconds: number): string {
   const seconds = Math.max(0, Math.floor(totalSeconds));
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
   const rest = String(seconds % 60).padStart(2, "0");
-  return hours > 0
-    ? `${hours}:${String(minutes).padStart(2, "0")}:${rest}`
-    : `${minutes}:${rest}`;
+  return hours > 0 ? `${hours}:${String(minutes).padStart(2, "0")}:${rest}` : `${minutes}:${rest}`;
 }
 
 /**
@@ -22,13 +16,7 @@ export function formatElapsed(totalSeconds: number): string {
  * browser only adds the time since that response arrived. Re-keyed by the
  * parent whenever server state changes, so a refresh rebuilds it from the server.
  */
-function ElapsedClock({
-  baseSeconds,
-  running,
-}: {
-  baseSeconds: number;
-  running: boolean;
-}) {
+function ElapsedClock({ baseSeconds, running }: { baseSeconds: number; running: boolean }) {
   const [receivedAt] = useState(() => Date.now());
   const [now, setNow] = useState(receivedAt);
 
@@ -63,14 +51,13 @@ export function TimerControls({
   if (task.status !== "planned" || task.id === null || state === "finished") {
     return null;
   }
-  const button =
-    "rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-50";
+  const button = "rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-50";
 
   return (
     <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-current/10 pt-3">
       {state === "idle" ? (
         <button
-          className={`${button} bg-brand text-white hover:bg-brand-dark`}
+          className={`${button} bg-brand-600 text-white hover:bg-brand-700`}
           disabled={busy}
           onClick={() => onAction(task, "start")}
           type="button"
@@ -97,7 +84,7 @@ export function TimerControls({
           </span>
           {state === "running" ? (
             <button
-              className={`${button} border border-slate-300 bg-white text-ink hover:bg-slate-50`}
+              className={`${button} border border-slate-300 bg-white text-slate-900 hover:bg-slate-50`}
               disabled={busy}
               onClick={() => onAction(task, "pause")}
               type="button"
@@ -106,7 +93,7 @@ export function TimerControls({
             </button>
           ) : (
             <button
-              className={`${button} bg-brand text-white hover:bg-brand-dark`}
+              className={`${button} bg-brand-600 text-white hover:bg-brand-700`}
               disabled={busy}
               onClick={() => onAction(task, "resume")}
               type="button"
@@ -144,69 +131,69 @@ export function FinishDialog({
   const [minutes, setMinutes] = useState(
     result.suggested_actual_minutes ?? result.measured_minutes ?? 0,
   );
-  const validMinutes =
-    Number.isInteger(minutes) && minutes >= 1 && minutes <= task.duration_min;
+  const validMinutes = Number.isInteger(minutes) && minutes >= 1 && minutes <= task.duration_min;
 
   return (
     <Modal labelledBy="finish-session-title" onClose={onCancel}>
-        <h3 className="text-xl font-bold" id="finish-session-title">
-          How did this session go?
-        </h3>
-        <p className="mt-2 text-sm text-slate-700">
-          The timer measured {result.measured_minutes ?? 0} minutes of study
-          (planned {task.duration_min}).
+      <h3 className="text-xl font-bold" id="finish-session-title">
+        How did this session go?
+      </h3>
+      <p className="mt-2 text-sm text-slate-700">
+        The timer measured {result.measured_minutes ?? 0} minutes of study (planned{" "}
+        {task.duration_min}).
+      </p>
+      {result.requires_confirmation ? (
+        <p className="mt-3 rounded-full bg-amber-50 p-3 text-sm text-amber-950">
+          {result.confirmation_reason}
         </p>
-        {result.requires_confirmation ? (
-          <p className="mt-3 rounded-full bg-amber-50 p-3 text-sm text-amber-950">
-            {result.confirmation_reason}
-          </p>
-        ) : null}
-        <label className="mt-4 flex items-center gap-2 text-sm font-medium">
-          Minutes studied
-          <input
-            aria-label="Minutes studied"
-            className="w-24 rounded-md border border-slate-300 px-2 py-2 text-sm"
-            max={task.duration_min}
-            min={1}
-            onChange={(event) => setMinutes(Number(event.target.value))}
-            type="number"
-            value={minutes}
-          />
-        </label>
-        <div className="mt-5 flex flex-wrap gap-2">
-          <button
-            className="rounded-full bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
-            disabled={busy || !validMinutes}
-            onClick={() => onSubmit("completed", minutes)}
-            type="button"
-          >
-            Done
-          </button>
-          <button
-            className="rounded-full bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700 disabled:opacity-50"
-            disabled={busy || !validMinutes}
-            onClick={() => onSubmit("partial", minutes)}
-            type="button"
-          >
-            Partial
-          </button>
-          <button
-            className="rounded-full bg-rose-700 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-800 disabled:opacity-50"
-            disabled={busy}
-            onClick={() => onSubmit("missed", null)}
-            type="button"
-          >
-            Missed
-          </button>
-          <button
-            className="ml-auto rounded-full border border-slate-300 px-4 py-2 text-sm hover:bg-slate-50 disabled:opacity-50"
-            disabled={busy}
-            onClick={onCancel}
-            type="button"
-          >
-            Cancel
-          </button>
-        </div>
+      ) : null}
+      <label className="mt-4 flex items-center gap-2 text-sm font-medium">
+        Minutes studied
+        <input
+          aria-label="Minutes studied"
+          className="w-24 rounded-md border border-slate-300 px-2 py-2 text-sm"
+          max={task.duration_min}
+          min={1}
+          onChange={(event) => setMinutes(Number(event.target.value))}
+          type="number"
+          value={minutes}
+        />
+      </label>
+      <div className="mt-5 flex flex-wrap gap-2">
+        <Button
+          variant="success"
+          disabled={busy || !validMinutes}
+          onClick={() => onSubmit("completed", minutes)}
+          type="button"
+        >
+          Done
+        </Button>
+        <Button
+          variant="warning"
+          disabled={busy || !validMinutes}
+          onClick={() => onSubmit("partial", minutes)}
+          type="button"
+        >
+          Partial
+        </Button>
+        <Button
+          variant="danger"
+          disabled={busy}
+          onClick={() => onSubmit("missed", null)}
+          type="button"
+        >
+          Missed
+        </Button>
+        <Button
+          variant="secondary"
+          className="ml-auto"
+          disabled={busy}
+          onClick={onCancel}
+          type="button"
+        >
+          Cancel
+        </Button>
+      </div>
     </Modal>
   );
 }

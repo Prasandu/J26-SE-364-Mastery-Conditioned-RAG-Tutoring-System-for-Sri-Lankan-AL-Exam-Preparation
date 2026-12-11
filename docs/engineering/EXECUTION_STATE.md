@@ -39,7 +39,7 @@ None. The C2/C3 installs recorded earlier finished (S8). Test containers are nam
   Staff routes keep the unscoped `get_paper`.
 - Callers: `frontend/src/api/papers.ts` (`getPaper`, `getPaperFile`) and `startAttempt` already
   send the Supabase token (`request`/`requestBlob`) - no frontend change needed.
-- Tests: `assessment-service/tests/test_paper_access.py` - lookup matrix (shared/own/other/
+- Tests: `services/assessment/tests/test_paper_access.py` - lookup matrix (shared/own/other/
   anonymous/draft/missing, identical 404 text), source guard that student routes use
   `get_visible_paper`, and HTTP tests (anonymous + other student → 404 with identical body for
   detail, PDF and missing id, `store.loads == []`; owner gets detail + PDF; anonymous sees shared;
@@ -61,7 +61,7 @@ None. The C2/C3 installs recorded earlier finished (S8). Test containers are nam
 - Frontend callers changed in the same slice: `frontend/src/features/tutor/services/tutorApi.ts`,
   `voiceApi.ts`, and standalone `chemistry-tutor/frontend/src/services/tutorApi.ts`, `voiceApi.ts`
   → `authFetch`.
-- Tests: `chemistry-tutor/support-service/tests/test_route_auth.py` (no/garbage/wrong-scheme
+- Tests: `services/tutor/tests/test_route_auth.py` (no/garbage/wrong-scheme
   token → 401 with zero provider calls, signed-in → 200; raw tutor 404 by default, 200 only when
   enabled + signed in, 401 anonymous, production settings refused; ingest 503 unconfigured,
   401 for no key / wrong key / user token only, 200 with key; inventory: every `/api/v1` route
@@ -77,12 +77,12 @@ None. The C2/C3 installs recorded earlier finished (S8). Test containers are nam
 
 ### S4 - G1: R06 production guards - DONE
 
-- `planning-service/app/config.py`: new `environment` setting; `Settings` raise if
+- `services/planning/app/config.py`: new `environment` setting; `Settings` raise if
   `DEMO_MODE=true` with `ENVIRONMENT=production` (`.env.example` documents it).
-  Test `planning-service/tests/test_production_guards.py`:
+  Test `services/planning/tests/test_production_guards.py`:
   `uv run --no-project --python 3.13 --with pydantic-settings --with pytest python -m pytest -q --noconftest tests/test_production_guards.py`
   → **4 passed**.
-- Support: config guards moved to `chemistry-tutor/support-service/tests/test_config_guards.py`
+- Support: config guards moved to `services/tutor/tests/test_config_guards.py`
   (raw tutor refused in production; off by default; short integration key refused): same
   command form → **3 passed**.
 - Planner route inventory (static): every student route takes the student from the token
@@ -91,7 +91,7 @@ None. The C2/C3 installs recorded earlier finished (S8). Test containers are nam
 
 ### S5 - G3: GRD-011 no generative official marks - CODE DONE, tests PENDING full C2 env
 
-- `assessment-service/app/services/marking.py`: `_apply_verdict` (text) and
+- `services/assessment/app/services/marking.py`: `_apply_verdict` (text) and
   `_apply_drawing_verdict` (drawings) always end in `needs_review`, `awarded = 0`, with the
   model's view kept as a labelled suggestion (`ai_awarded`, confidence, evidence,
   `AI_SUGGESTION_PREFIX` reason). Checker-decided points keep the checker's decision; AI
@@ -112,7 +112,7 @@ None. The C2/C3 installs recorded earlier finished (S8). Test containers are nam
 
 ### S6 - G1/G5: LAB-018 lab Supabase sign-in (backend) - DONE, browser side TODO
 
-- `apps/api/app/principal.py`: `SupabaseJwtPrincipalProvider` now verifies the Bearer token
+- `services/lab/apps/api/app/principal.py`: `SupabaseJwtPrincipalProvider` now verifies the Bearer token
   (ES256/RS256 via JWKS, audience, expiry, `sub` required and a UUID) and returns
   `Principal(sub)`; 401 `unauthenticated` for missing/invalid tokens; 503 `auth_not_configured`
   if JWKS is unreachable or unset. Owner never taken from bodies/headers.
@@ -120,22 +120,22 @@ None. The C2/C3 installs recorded earlier finished (S8). Test containers are nam
   `jwks_url` property; startup refuses `supabase_jwt` without a JWKS source (production
   already refused any other provider). `app/main.py`: wires the URL; CORS now allows
   `Authorization` (without it a browser could never send the token).
-- Contract: new error code `unauthenticated` in `packages/contracts/src/api.ts`;
+- Contract: new error code `unauthenticated` in `services/lab/packages/contracts/src/api.ts`;
   `api-error.v1.json` regenerated with `npx vitest run --config vitest.write-schemas.config.ts`
   (only that file changed, LF). Contracts: `npx vitest run` → **95/95**.
 - Dependency: `pyjwt[crypto]>=2.10` added with `uv add --no-sync`, installed with
   `uv sync --inexact --offline` (adds cffi, cryptography, pycparser, pyjwt; lock diff is
   additions only; torch from the `rag` group untouched). Originals backed up in the session
   scratchpad.
-- Tests `apps/api/tests/test_supabase_principal.py` **11 passed**: start/read own session;
+- Tests `services/lab/apps/api/tests/test_supabase_principal.py` **11 passed**: start/read own session;
   missing, garbage, expired, wrong-audience, forged-signature, non-UUID `sub` → 401
   `unauthenticated`; student B cannot read A's session or report (404); startup refusal; CORS
   preflight allows `authorization`.
-- Regression: `cd apps/api; GROQ_API_KEY= OPENAI_API_KEY= LAB_LLM_PROVIDER=disabled
+- Regression: `cd services/lab/apps/api; GROQ_API_KEY= OPENAI_API_KEY= LAB_LLM_PROVIDER=disabled
   LAB_EMBEDDING_PROVIDER=disabled LAB_ADMIN_EXTRACTION_ASSIST=disabled HF_HUB_OFFLINE=1 uv run
   --no-sync pytest -q` → **396 passed** (385 + 11); `ruff check .`, `ruff format --check`,
   `mypy app`: clean.
-- Not done: `apps/web` has no Supabase client, so `LAB_PRINCIPAL_PROVIDER` stays `development`
+- Not done: `services/lab/apps/web` has no Supabase client, so `LAB_PRINCIPAL_PROVIDER` stays `development`
   locally until the lab web app sends the shared token (next lab slice); persisted Postgres
   sessions (`LAB_REPOSITORY=postgres`) still not implemented.
 
@@ -144,12 +144,12 @@ None. The C2/C3 installs recorded earlier finished (S8). Test containers are nam
 - `shared/contracts/topic-registry.v1.json`: canonical ids = `shared/contracts/topics.json`
   (195 ids, 14 units); `aliases: []` - assessment's codes come from its git-ignored syllabus
   import, and no alias may be written without a Chemistry reviewer.
-- `planning-service/app/services/topic_registry.py`: `load_registry()` / `resolve(source, code)`
+- `services/planning/app/services/topic_registry.py`: `load_registry()` / `resolve(source, code)`
   → `Resolved(topic_id)` only for an approved alias; otherwise `Quarantined(reason)`. Exact
   match only; load fails closed on unknown topic ids, double mappings, bad status/source,
   approval without reviewer/date. Default path also resolves to `/shared/contracts` in the
   planner container (as mounted by `infra/docker-compose.yml`).
-- Tests `planning-service/tests/test_topic_registry.py`:
+- Tests `services/planning/tests/test_topic_registry.py`:
   `uv run --no-project --python 3.13 --with pydantic-settings --with pytest python -m pytest -q --noconftest tests/test_topic_registry.py`
   → **17 passed** (near misses `u03_5`, `U03_5 `, `U03`, names → quarantined; other source not
   borrowed; inconsistent registries refused; shipped registry loads).
@@ -161,7 +161,7 @@ None. The C2/C3 installs recorded earlier finished (S8). Test containers are nam
 - C2 (`assessment-service`, full available suite, torch-free requirements): first run 42/45 (3
   fixture bugs in new route tests), fixed → **45/45**; with S9 → **50/50**.
 - C3 (`planning-service`, `requirements-dev.txt`, Python 3.12): **336/336** (incl. 21 new).
-- C4 (`chemistry-tutor/support-service`): `requirements.txt` is **unsatisfiable** as committed -
+- C4 (`services/tutor`): `requirements.txt` is **unsatisfiable** as committed -
   `google-genai==2.32.0` needs `pydantic>=2.12.5` and `httpx>=0.28.1`, but the file pins
   `pydantic==2.9.2` and `httpx==0.27.2` (introduced with google-genai in `0800141`). Candidate
   fix resolved (`pydantic` 2.14.4, `httpx` 0.29.0) and applied to `requirements.txt` after the suite
@@ -184,7 +184,7 @@ None. The C2/C3 installs recorded earlier finished (S8). Test containers are nam
 - `GET /integration/events` (see `INTEGRATION_CONTRACTS.md`): trusted, finalized, shared-paper,
   linked-student decisions only; stable UUIDv5 event ids; teacher correction = next
   `source_version`; datetimes normalised to UTC (SQLite returned naive values).
-- Tests `assessment-service/tests/test_integration_events.py` **5 passed**: exactly the
+- Tests `services/assessment/tests/test_integration_events.py` **5 passed**: exactly the
   rule/checker/teacher points of the linked student (LLM, needs-review, unlinked account and
   practice paper excluded), stable ids, correction → new version and id, `since` filter, route
   401 without / with wrong key / with a user token.
@@ -237,7 +237,7 @@ None. The C2/C3 installs recorded earlier finished (S8). Test containers are nam
 
 **Legacy AI marks**
 
-- `assessment-service/app/services/legacy_ai_marks.py` + `python -m app.report_legacy_ai_marks`: a read-only, pseudonymous report.
+- `services/assessment/app/services/legacy_ai_marks.py` + `python -m app.report_legacy_ai_marks`: a read-only, pseudonymous report.
 - Plan with options A/B/C, operator-gated: `docs/engineering/LEGACY_AI_MARKS_RECONCILIATION.md`.
 
 **Commands and results** (disposable `pgvector/pgvector:pg16` `j26-dat010-pg`, 127.0.0.1 only):
@@ -274,7 +274,7 @@ The file was restored and its hash verified.
 
 **C2 route inventory**
 
-`assessment-service/tests/test_route_guards.py` (7) walks the running app's dependency graph. It covers lazily included routers, router-level guards and `require_role` tiers read from the closure. It asserts:
+`services/assessment/tests/test_route_guards.py` (7) walks the running app's dependency graph. It covers lazily included routers, router-level guards and `require_role` tiers read from the closure. It asserts:
 
 - Every route has a guard, or is in a 6-entry `PUBLIC` allowlist with a reason: health, login, register, topic catalogue, rate table, paper-shape calculator. The allowlist has no stale entries.
 - Optional identity is used only on the 3 paper routes with a visibility check.
@@ -287,7 +287,7 @@ Before/after: with HEAD `api/papers.py` and `api/attempts.py`, **3 failed**, whi
 
 **C3 cross-student**
 
-`planning-service/tests/test_cross_student_db.py` (7) runs over HTTP with real HS256-signed tokens (JWKS disabled in the test) on the disposable Postgres:
+`services/planning/tests/test_cross_student_db.py` (7) runs over HTTP with real HS256-signed tokens (JWKS disabled in the test) on the disposable Postgres:
 
 - Bob gets **404** on all 16 of Alice's plan, task, timer, notification and prediction routes, and Alice's plans, tasks and notifications are byte-identical afterwards.
 - Lists and topic history show only the caller's own data.
@@ -331,11 +331,11 @@ The audit report (`J26-SE-364_Final_Code_Audit_…pdf`) is mapped item by item i
 - The Manual setup has a coverage % and "what you need" per selected topic, labelled as an estimate that is never shown as mastery.
 - The "why now" text says "self-reported, not a mark".
 
-**Docs:** `docs/api-contracts/planning-service.md`.
+**Docs:** `services/planning/docs/api-contract.md`.
 
 **Tests**
 
-- `planning-service/tests/test_coverage_planning.py`: 17 tests (schema, priority, activity, reason).
+- `services/planning/tests/test_coverage_planning.py`: 17 tests (schema, priority, activity, reason).
 - `tests/test_coverage_planning_db.py`: 3 tests, Postgres.
   - A plan from coverage with no marks creates 0 evidence and 0 mastery rows.
   - Contradiction → 422.
@@ -344,7 +344,7 @@ The audit report (`J26-SE-364_Final_Code_Audit_…pdf`) is mapped item by item i
 
 ### S13 - TUT-014: verified teaching-action contract + whiteboard (Mode B) - DONE (local) `[TESTED]`
 
-**`chemistry-tutor/support-service/app/services/teaching/actions.py`** validates `TeachingResponse`:
+**`services/tutor/app/services/teaching/actions.py`** validates `TeachingResponse`:
 
 - The schema is strict, and visual actions come from a finite vocabulary. Unknown ones are dropped, never executed. Actions must point at real steps and terms.
 - Every step is recomputed by an AST arithmetic evaluator: numbers, `+ - * / **` and earlier variables only. Exponents are capped, and division by zero is refused.
@@ -388,7 +388,7 @@ The audit report (`J26-SE-364_Final_Code_Audit_…pdf`) is mapped item by item i
 
 **Before committing:**
 
-- Full-tree secret scan. It found a **real Supabase pooler `DATABASE_URL` with password committed in `chemistry-tutor/support-service/.env.example` since `b8abed0`**. It is replaced by a placeholder at the tip; it **still has to be rotated** and remains in history.
+- Full-tree secret scan. It found a **real Supabase pooler `DATABASE_URL` with password committed in `services/tutor/.env.example` since `b8abed0`**. It is replaced by a placeholder at the tip; it **still has to be rotated** and remains in history.
 - Removed personal local paths from the docs.
 
 **CI on GitHub:**
@@ -477,7 +477,7 @@ Not applied to real data (Supabase is unreachable).
   - Interval with jitter; capped exponential backoff.
   - Stops on SIGTERM. JSON logs carry counts and error types only.
 - `GET /api/v1/integration/assessment/status` (operator) for monitoring.
-- Examples in `deploy/assessment-feed/`: Compose worker, Kubernetes Deployment/CronJob, systemd timer.
+- Examples in `infra/deploy/assessment-feed/`: Compose worker, Kubernetes Deployment/CronJob, systemd timer.
 - Tests:
   - `tests/test_feed_worker.py`: backoff, no secrets in logs, prompt stop.
   - `tests/test_feed_worker_db.py`: lock contention, lock released after a failure, status route and its auth.
@@ -505,7 +505,7 @@ Not applied to real data (Supabase is unreachable).
 
 ### S21 - SEC-004/LAB-018: durable lab sessions in PostgreSQL - DONE (local) `[TESTED]`
 
-**`apps/api/app/repositories_pg.py`** implements the lab's repository protocols on the existing `supabase/migrations` tables:
+**`services/lab/apps/api/app/repositories_pg.py`** implements the lab's repository protocols on the existing `services/lab/supabase/migrations` tables:
 
 - Ownership is part of every lookup.
 - `commit_action` is one transaction: row lock, next sequence, unique client id, then advance the head.
@@ -539,7 +539,7 @@ The CI lab job gained a Postgres service, so these tests run in CI.
 
 ### S22 - LAB-018 browser side: lab sign-in, token handling, session restore - DONE (local) `[TESTED]`
 
-**Sign-in.** `apps/web/src/auth/labAuth.ts` signs in with the platform's Supabase project (`@supabase/supabase-js` added to `apps/web`).
+**Sign-in.** `services/lab/apps/web/src/auth/labAuth.ts` signs in with the platform's Supabase project (`@supabase/supabase-js` added to `services/lab/apps/web`).
 
 - The token is sent as `Authorization: Bearer` on every lab API request. The browser never names the student.
 - On a 401 it refreshes once and retries; the action's `clientActionId` keeps a retry idempotent. If it is still refused, the state becomes `expired`.
@@ -553,8 +553,8 @@ The CI lab job gained a Postgres service, so these tests run in CI.
 
 **Tests**
 
-- `apps/web/src/test/lab-auth.test.tsx`, 15: token, refresh-retry, expiry, production refusal, the sign-in form, restore for the right student only, forget on 404, identity change.
-- `apps/api/tests/test_lab_session_e2e_pg.py`: signed students and Postgres over HTTP.
+- `services/lab/apps/web/src/test/lab-auth.test.tsx`, 15: token, refresh-retry, expiry, production refusal, the sign-in form, restore for the right student only, forget on 404, identity change.
+- `services/lab/apps/api/tests/test_lab_session_e2e_pg.py`: signed students and Postgres over HTTP.
   - The practical and its recorded action survive an API restart.
   - A retried action is applied once.
   - Another student gets 404 on read and act; no token or a forged token gets 401.
@@ -638,7 +638,7 @@ It checks bookkeeping, not whether the reaction happens; citations cover that.
 
 ### S24 - LAB-011: practical capability registry - DONE (local) `[TESTED]`
 
-**What it is.** `packages/simulation-core/src/capabilities.ts` holds one versioned entry (`registryVersion` 1.0.0) per practical that has a simulation, 1-30. Each entry records:
+**What it is.** `services/lab/packages/simulation-core/src/capabilities.ts` holds one versioned entry (`registryVersion` 1.0.0) per practical that has a simulation, 1-30. Each entry records:
 
 - the engine and the content version it was derived from;
 - the supported modes and guidance levels;
@@ -659,7 +659,7 @@ It checks bookkeeping, not whether the reaction happens; citations cover that.
 **Used by.**
 
 - **Lab app.** The catalog modes and the mode picker (modes and guidance levels) come from the registry. In API mode the server's modes are intersected with what the engine supports. Library cards for bounded models and teaching templates have a "What this simulation covers" note listing what is not included (English, and Sinhala as a draft). The registry is reached only through `engine/localAdapter.ts`, the lab's single engine boundary, which the `no-chemistry` guard enforces.
-- **Published artifact.** `content/experiments/capabilities.v1.json` is written by `pnpm --filter @vlab/simulation-core fixtures:write`. A drift test fails if it differs from what the engines derive.
+- **Published artifact.** `services/lab/content/experiments/capabilities.v1.json` is written by `pnpm --filter @vlab/simulation-core fixtures:write`. A drift test fails if it differs from what the engines derive.
 - **Lab API.** `app/capabilities.py` reads that file at startup and fails fast if it is missing or malformed. `GET /experiments` lists only the registry's modes, and `POST /sessions` refuses any other mode with 422 `invalid_request`. A practical missing from the registry offers no mode.
 
 **Tests**
@@ -676,8 +676,8 @@ It checks bookkeeping, not whether the reaction happens; citations cover that.
   - an over-claim is flagged;
   - the registry is deterministic;
   - the artifact is up to date.
-- `apps/web/src/test/capabilities.test.tsx` (4): catalog and registry agree; every unsupported code has English and Sinhala text; library notes; the mode picker offers only registry modes and levels.
-- `apps/api/tests/test_capabilities.py` (8): published modes; the list uses them; an unsupported mode is neither listed nor started; an unlisted practical offers nothing; a missing or malformed registry stops startup.
+- `services/lab/apps/web/src/test/capabilities.test.tsx` (4): catalog and registry agree; every unsupported code has English and Sinhala text; library notes; the mode picker offers only registry modes and levels.
+- `services/lab/apps/api/tests/test_capabilities.py` (8): published modes; the list uses them; an unsupported mode is neither listed nor started; an unlisted practical offers nothing; a missing or malformed registry stops startup.
 
 **Results**
 
@@ -781,7 +781,7 @@ Rotation is still needed for the credentials pasted into a chat.
 | Audit | 0 new in all six sources |
 | Lab-scope eslint | clean |
 
-The root `eslint .` reports 5 pre-existing errors in `chemistry-tutor/frontend`: disable comments for a plugin the root config only loads for `apps/web`. A gitignored local folder (`apps/web/final-screens/`) is unreadable to eslint on this machine.
+The root `eslint .` reports 5 pre-existing errors in `chemistry-tutor/frontend`: disable comments for a plugin the root config only loads for `services/lab/apps/web`. A gitignored local folder (`services/lab/apps/web/final-screens/`) is unreadable to eslint on this machine.
 
 **Not done:**
 

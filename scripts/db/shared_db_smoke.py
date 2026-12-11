@@ -3,10 +3,10 @@
 The integrated system shares one Supabase project. This proves, without any real
 Supabase credentials, that the four migration histories coexist:
 
-- virtual lab:  supabase/migrations/*.sql             -> public  (Supabase CLI history)
-- assessment:   assessment-service/migrations          -> public  + public.alembic_version
-- planning:     planning-service/migrations            -> planning + planning.alembic_version
-- support:      chemistry-tutor/support-service/migrations -> support + support.alembic_version
+- virtual lab:  services/lab/supabase/migrations/*.sql             -> public  (Supabase CLI history)
+- assessment:   services/assessment/migrations          -> public  + public.alembic_version
+- planning:     services/planning/migrations            -> planning + planning.alembic_version
+- support:      services/tutor/migrations -> support + support.alembic_version
 
 Starts a uniquely named pgvector/PostgreSQL 16 container (published on 127.0.0.1 only,
 random host port, random password), installs the same Supabase mock the lab's
@@ -26,7 +26,11 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+LAB = ROOT / "services" / "lab"
+TUTOR = ROOT / "services" / "tutor"
+ASSESSMENT = ROOT / "services" / "assessment"
+PLANNING = ROOT / "services" / "planning"
+sys.path.insert(0, str(LAB / "scripts" / "db"))
 from migration_smoke import MOCK_SUPABASE
 
 IMAGE = "pgvector/pgvector:pg16"
@@ -50,7 +54,7 @@ ALEMBIC_DEPS = [
 ]
 SERVICES = {
     "assessment": (
-        ROOT / "assessment-service",
+        ASSESSMENT,
         [
             *ALEMBIC_DEPS,
             "fastapi",
@@ -65,13 +69,13 @@ SERVICES = {
         "public",
     ),
     "planning": (
-        ROOT / "planning-service",
+        PLANNING,
         [*ALEMBIC_DEPS, "fastapi", "pyjwt[crypto]", "httpx"],
         "postgresql+psycopg",
         "planning",
     ),
     "support": (
-        ROOT / "chemistry-tutor" / "support-service",
+        TUTOR,
         ALEMBIC_DEPS,
         "postgresql",  # support's env.py adds +psycopg itself
         "support",
@@ -180,9 +184,9 @@ def main() -> int:
 
         psql(MOCK_SUPABASE)
         psql(SUPABASE_SEARCH_PATH)
-        for migration in sorted((ROOT / "supabase" / "migrations").glob("*.sql")):
+        for migration in sorted((LAB / "supabase" / "migrations").glob("*.sql")):
             psql(migration.read_text(encoding="utf-8"))
-        check("lab: supabase/migrations applied", True)
+        check("lab: services/lab/supabase/migrations applied", True)
 
         for service in SERVICES:
             for attempt in ("first", "second (no-op)"):

@@ -1,3 +1,4 @@
+import { Button } from "@/components/Button";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
@@ -29,7 +30,11 @@ import LoadingState from "../../components/LoadingState";
 import CoachingCard from "./CoachingCard";
 import PageHeader from "./PageHeader";
 import RoadmapSection, { CheckpointNotice } from "./RoadmapSection";
+import { activityLink, formatActivity, formatTopicName } from "./taskLabels";
 import { FinishDialog, TimerControls } from "./TaskTimer";
+
+// Kept here too, so older imports of these two from this page still work.
+export { formatActivity, formatTopicName } from "./taskLabels";
 
 type ViewMode = "list" | "calendar";
 
@@ -40,40 +45,17 @@ const statusStyles: Record<string, string> = {
   missed: "border-rose-200 bg-rose-50 text-rose-950",
 };
 
-export function formatTopicName(task: {
-  topic_id: string;
-  reason_details?: { topic?: string; sub_topic?: string | null } | null;
-}): string {
-  if (task.reason_details?.topic) {
-    return task.reason_details.sub_topic
-      ? `${task.reason_details.topic}, ${task.reason_details.sub_topic}`
-      : task.reason_details.topic;
+/** The page where this kind of task is done: papers, practice, the tutor or results. */
+function TaskPlaceLink({ task }: { task: ScheduledTask }) {
+  const place = activityLink(task);
+  if (!place) {
+    return null;
   }
-  let clean = task.topic_id.replace(/^[a-z]+-u\d+-?/i, "");
-  if (!clean || clean === task.topic_id) {
-    clean = task.topic_id.replace(/^[a-z]+-/i, "");
-  }
-  const words = clean.split(/[-_]/).filter(Boolean);
-  if (words.length > 0) {
-    return words.map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
-  }
-  return task.topic_id;
-}
-
-const activityLabels: Record<string, string> = {
-  theory: "Learn the theory",
-  guided_practice: "Guided practice",
-  structured_questions: "Structured questions",
-  past_paper: "Past-paper practice",
-  error_review: "Review mistakes",
-  spaced_revision: "Quick revision",
-  recovery_revision: "Recovery revision",
-};
-
-export function formatActivity(activity: string): string {
-  if (activityLabels[activity]) return activityLabels[activity];
-  const words = activity.replace(/_/g, " ").trim();
-  return words.charAt(0).toUpperCase() + words.slice(1);
+  return (
+    <Link className="ml-4 inline-block text-sm font-medium text-brand-600 underline" to={place.to}>
+      {place.label}
+    </Link>
+  );
 }
 
 function movedTasks(before: ScheduledTask[], after: ScheduledTask[]): string[] {
@@ -84,9 +66,7 @@ function movedTasks(before: ScheduledTask[], after: ScheduledTask[]): string[] {
     .filter(
       (task) =>
         task.replanned_from !== null ||
-        !oldSlots.has(
-          `${task.topic_id}|${task.start_at}|${task.duration_min}`,
-        ),
+        !oldSlots.has(`${task.topic_id}|${task.start_at}|${task.duration_min}`),
     )
     .map(
       (task) =>
@@ -120,9 +100,10 @@ export function tutorLink(reason: TaskReason): string {
   const params = new URLSearchParams({
     topic: reason.sub_topic ? `${reason.topic}, ${reason.sub_topic}` : reason.topic,
   });
-  const measured = reason.has_evidence !== false && (reason.evidence_source ?? "results") === "results";
+  const measured =
+    reason.has_evidence !== false && (reason.evidence_source ?? "results") === "results";
   if (measured) params.set("level", masteryLabel(reason.mastery));
-  return `/tutor?${params.toString()}`;
+  return `/tutor/chat?${params.toString()}`;
 }
 
 export function trendLabel(trend: number): string {
@@ -166,9 +147,7 @@ export function formatStepKind(kind: string): string {
   return kind.replace(/_/g, " ");
 }
 
-export function formatStepsSummary(
-  steps: Array<{ kind: string; minutes: number }>,
-): string {
+export function formatStepsSummary(steps: Array<{ kind: string; minutes: number }>): string {
   return steps.map((s) => `${s.minutes} min ${formatStepKind(s.kind)}`).join(", ");
 }
 
@@ -190,13 +169,10 @@ function TaskCard({
   onUndo: (task: ScheduledTask) => void;
 }) {
   const [showReason, setShowReason] = useState(false);
-  const style =
-    statusStyles[task.status] ?? "border-slate-200 bg-white text-ink";
+  const style = statusStyles[task.status] ?? "border-slate-200 bg-white text-slate-900";
   const actionable = task.status === "planned" && task.id !== null;
   const validPartialMinutes =
-    Number.isInteger(partialMinutes) &&
-    partialMinutes >= 1 &&
-    partialMinutes <= task.duration_min;
+    Number.isInteger(partialMinutes) && partialMinutes >= 1 && partialMinutes <= task.duration_min;
   const displayTopic = formatTopicName(task);
   const minutesNote =
     task.actual_duration_min != null && (task.status === "partial" || task.status === "completed")
@@ -234,119 +210,103 @@ function TaskCard({
           onClose={() => setShowReason(false)}
           size="lg"
         >
-            <div className="flex items-start justify-between gap-4">
-              <h3
-                className="text-xl font-bold"
-                id={`task-reason-title-${task.id ?? task.topic_id}`}
-              >
-                Why this task?
-              </h3>
-              <button
-                aria-label="Close task explanation"
-                className="rounded-full border border-slate-200 px-4 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-                onClick={() => setShowReason(false)}
-                type="button"
-              >
-                Close
-              </button>
-            </div>
-            {task.reason_details ? (
-              <div className="mt-4 space-y-3">
-                <p className="text-sm">
-                  <span className="font-semibold text-slate-900">Topic:</span>{" "}
-                  <span className="text-slate-700">
-                    {task.reason_details.topic}
-                    {task.reason_details.sub_topic
-                      ? `, ${task.reason_details.sub_topic}`
-                      : ""}
-                  </span>
+          <div className="flex items-start justify-between gap-4">
+            <h3 className="text-xl font-bold" id={`task-reason-title-${task.id ?? task.topic_id}`}>
+              Why this task?
+            </h3>
+            <Button
+              variant="secondary"
+              size="sm"
+              aria-label="Close task explanation"
+              onClick={() => setShowReason(false)}
+              type="button"
+            >
+              Close
+            </Button>
+          </div>
+          {task.reason_details ? (
+            <div className="mt-4 space-y-3">
+              <p className="text-sm">
+                <span className="font-semibold text-slate-900">Topic:</span>{" "}
+                <span className="text-slate-700">
+                  {task.reason_details.topic}
+                  {task.reason_details.sub_topic ? `, ${task.reason_details.sub_topic}` : ""}
+                </span>
+              </p>
+              <p className="text-sm">
+                <span className="font-semibold text-slate-900">Why now:</span>{" "}
+                <span className="text-slate-700">{getWhyNowText(task.reason_details)}</span>
+              </p>
+              {task.reason_details.final_week ? (
+                <p className="rounded-lg bg-brand-50 p-2 text-sm text-brand-900">
+                  Final week: revision and past papers only, with no new theory.
                 </p>
-                <p className="text-sm">
-                  <span className="font-semibold text-slate-900">Why now:</span>{" "}
-                  <span className="text-slate-700">
-                    {getWhyNowText(task.reason_details)}
-                  </span>
-                </p>
-                {task.reason_details.final_week ? (
-                  <p className="rounded-lg bg-violet-50 p-2 text-sm text-violet-950">
-                    Final week: revision and past papers only, with no new
-                    theory.
+              ) : null}
+              <p className="text-sm">
+                <span className="font-semibold text-slate-900">Days left to your exam:</span>{" "}
+                <span className="text-slate-700">
+                  {task.reason_details.days_to_exam}{" "}
+                  {task.reason_details.days_to_exam === 1 ? "day" : "days"}
+                </span>
+              </p>
+              <div>
+                <p className="text-sm font-semibold text-slate-900">What to do in this slot</p>
+                {task.steps && task.steps.length > 0 ? (
+                  <p className="mt-1 text-sm font-medium text-slate-800">
+                    {formatStepsSummary(task.steps)}
                   </p>
                 ) : null}
-                <p className="text-sm">
-                  <span className="font-semibold text-slate-900">
-                    Days left to your exam:
-                  </span>{" "}
-                  <span className="text-slate-700">
-                    {task.reason_details.days_to_exam}{" "}
-                    {task.reason_details.days_to_exam === 1 ? "day" : "days"}
-                  </span>
-                </p>
-                <div>
-                  <p className="text-sm font-semibold text-slate-900">
-                    What to do in this slot
+                {task.reason_details.activity_recommendation ? (
+                  <p className="mt-1 text-sm text-slate-600">
+                    {task.reason_details.activity_recommendation}
                   </p>
-                  {task.steps && task.steps.length > 0 ? (
-                    <p className="mt-1 text-sm font-medium text-slate-800">
-                      {formatStepsSummary(task.steps)}
-                    </p>
-                  ) : null}
-                  {task.reason_details.activity_recommendation ? (
-                    <p className="mt-1 text-sm text-slate-600">
-                      {task.reason_details.activity_recommendation}
-                    </p>
-                  ) : null}
-                  <ol className="mt-2 list-inside list-decimal space-y-2 text-sm text-slate-700">
-                    {(task.steps ?? []).map((step, index) => (
-                      <li key={`${step.kind}-${index}`}>
-                        <span className="capitalize">{step.kind}</span> (
-                        {step.minutes} min)
-                        {step.question_ids.length ? (
-                          <span className="block break-words pl-6 text-slate-600">
-                            Questions: {step.question_ids.join(", ")}
-                          </span>
-                        ) : null}
+                ) : null}
+                <ol className="mt-2 list-inside list-decimal space-y-2 text-sm text-slate-700">
+                  {(task.steps ?? []).map((step, index) => (
+                    <li key={`${step.kind}-${index}`}>
+                      <span className="capitalize">{step.kind}</span> ({step.minutes} min)
+                      {step.question_ids.length ? (
+                        <span className="block break-words pl-6 text-slate-600">
+                          Questions: {step.question_ids.join(", ")}
+                        </span>
+                      ) : null}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+              <Link
+                className="inline-block text-sm font-medium text-brand-600 underline"
+                to={tutorLink(task.reason_details)}
+              >
+                Ask the AI tutor about this topic
+              </Link>
+              <TaskPlaceLink task={task} />
+              {task.reason_details.main_factors &&
+              Object.keys(task.reason_details.main_factors).length > 0 ? (
+                <div className="pt-1">
+                  <p className="text-sm font-semibold text-slate-900">Priority factors</p>
+                  <ul className="mt-1 list-inside list-disc text-sm text-slate-700">
+                    {Object.entries(task.reason_details.main_factors).map(([name, value]) => (
+                      <li key={name}>
+                        {name.replaceAll("_", " ")}: {Math.round(value * 100)}%
                       </li>
                     ))}
-                  </ol>
+                  </ul>
                 </div>
-                <Link
-                  className="inline-block text-sm font-medium text-brand underline"
-                  to={tutorLink(task.reason_details)}
-                >
-                  Ask the AI tutor about this topic
-                </Link>
-                {task.reason_details.main_factors &&
-                Object.keys(task.reason_details.main_factors).length > 0 ? (
-                  <div className="pt-1">
-                    <p className="text-sm font-semibold text-slate-900">
-                      Priority factors
-                    </p>
-                    <ul className="mt-1 list-inside list-disc text-sm text-slate-700">
-                      {Object.entries(task.reason_details.main_factors).map(
-                        ([name, value]) => (
-                          <li key={name}>
-                            {name.replaceAll("_", " ")}:{" "}
-                            {Math.round(value * 100)}%
-                          </li>
-                        ),
-                      )}
-                    </ul>
-                  </div>
-                ) : null}
-              </div>
-            ) : (
-              <div className="mt-4 space-y-3">
-                <p className="text-sm">
-                  <span className="font-semibold text-slate-900">Topic:</span>{" "}
-                  <span className="text-slate-700">{displayTopic}</span>
-                </p>
-                <p className="text-sm">
-                  <span className="font-semibold text-slate-900">Why now:</span>{" "}
-                  <span className="text-slate-700">{task.reason}</span>
-                </p>
-              </div>
-            )}
+              ) : null}
+            </div>
+          ) : (
+            <div className="mt-4 space-y-3">
+              <p className="text-sm">
+                <span className="font-semibold text-slate-900">Topic:</span>{" "}
+                <span className="text-slate-700">{displayTopic}</span>
+              </p>
+              <p className="text-sm">
+                <span className="font-semibold text-slate-900">Why now:</span>{" "}
+                <span className="text-slate-700">{task.reason}</span>
+              </p>
+            </div>
+          )}
         </Modal>
       ) : null}
 
@@ -355,9 +315,7 @@ function TaskCard({
       {task.status !== "planned" && task.can_undo && task.id ? (
         <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-current/10 pt-3 text-sm">
           <span className="opacity-80">
-            {task.status === "missed"
-              ? "Did you actually study this?"
-              : "Recorded by mistake?"}
+            {task.status === "missed" ? "Did you actually study this?" : "Recorded by mistake?"}
           </span>
           <button
             aria-label={`Undo ${task.status} for ${displayTopic}`}
@@ -373,46 +331,47 @@ function TaskCard({
 
       {actionable ? (
         <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-current/10 pt-3">
-          <button
-            className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+          <Button
+            variant="success"
+            size="sm"
             disabled={busy}
             onClick={() => onStatus(task, "completed")}
             type="button"
           >
             Done
-          </button>
+          </Button>
           <label className="flex items-center gap-2 text-xs font-medium">
             <span>
               Minutes studied <span className="font-normal opacity-70">(for Partial)</span>
             </span>
             <input
               aria-label={`Minutes studied for ${displayTopic}`}
-              className="w-20 rounded-md border border-slate-300 bg-white px-2 py-2 text-sm text-ink"
+              className="w-20 rounded-md border border-slate-300 bg-white px-2 py-2 text-sm text-slate-900"
               max={task.duration_min}
               min={1}
-              onChange={(event) =>
-                onPartialMinutesChange(Number(event.target.value))
-              }
+              onChange={(event) => onPartialMinutesChange(Number(event.target.value))}
               type="number"
               value={partialMinutes}
             />
           </label>
-          <button
-            className="rounded-lg bg-amber-600 px-3 py-2 text-sm font-semibold text-white hover:bg-amber-700 disabled:opacity-50"
+          <Button
+            variant="warning"
+            size="sm"
             disabled={busy || !validPartialMinutes}
             onClick={() => onStatus(task, "partial")}
             type="button"
           >
             Partial
-          </button>
-          <button
-            className="rounded-lg bg-rose-700 px-3 py-2 text-sm font-semibold text-white hover:bg-rose-800 disabled:opacity-50"
+          </Button>
+          <Button
+            variant="danger"
+            size="sm"
             disabled={busy}
             onClick={() => onStatus(task, "missed")}
             type="button"
           >
             Missed
-          </button>
+          </Button>
         </div>
       ) : null}
     </article>
@@ -443,17 +402,14 @@ export default function PlanningPage() {
   const [reloadKey, setReloadKey] = useState(0);
   const [generating, setGenerating] = useState(false);
   const [busyTaskId, setBusyTaskId] = useState<string | null>(null);
-  const [partialMinutes, setPartialMinutes] = useState<Record<string, number>>(
-    {},
-  );
+  const [partialMinutes, setPartialMinutes] = useState<Record<string, number>>({});
   const [viewMode, setViewMode] = useState<ViewMode>("list");
   const [error, setError] = useState("");
   const [toast, setToast] = useState<string[]>([]);
   // A friendly heads-up (amber), e.g. when remaining study time did not fit.
   const [warning, setWarning] = useState("");
   const [roadmap, setRoadmap] = useState<RoadmapResponse | null>(null);
-  const [rollingUpdate, setRollingUpdate] =
-    useState<RollingUpdateResponse | null>(null);
+  const [rollingUpdate, setRollingUpdate] = useState<RollingUpdateResponse | null>(null);
   const [choosingTarget, setChoosingTarget] = useState(false);
   const [finishing, setFinishing] = useState<{
     task: ScheduledTask;
@@ -508,8 +464,7 @@ export default function PlanningPage() {
     };
   }, [authLoading, reloadKey, studentId]);
 
-  const currentPlan =
-    plans.find((plan) => plan.id === selectedPlanId) ?? plans[0];
+  const currentPlan = plans.find((plan) => plan.id === selectedPlanId) ?? plans[0];
   const currentPlanId = currentPlan?.id;
 
   useEffect(() => {
@@ -542,9 +497,7 @@ export default function PlanningPage() {
       .catch((cause: unknown) => {
         if (active) {
           setError(
-            cause instanceof ApiError
-              ? cause.message
-              : "Saved study sessions could not be loaded.",
+            cause instanceof ApiError ? cause.message : "Saved study sessions could not be loaded.",
           );
         }
       })
@@ -566,18 +519,12 @@ export default function PlanningPage() {
       setRollingUpdate(result);
       setPlans((current) =>
         current.map((item) =>
-          item.id === plan.id
-            ? { ...item, target_grade: result.target_grade }
-            : item,
+          item.id === plan.id ? { ...item, target_grade: result.target_grade } : item,
         ),
       );
       setSchedule(await getSchedule(plan.id));
     } catch (cause) {
-      setError(
-        cause instanceof ApiError
-          ? cause.message
-          : "Your choice could not be saved.",
-      );
+      setError(cause instanceof ApiError ? cause.message : "Your choice could not be saved.");
     } finally {
       setChoosingTarget(false);
     }
@@ -603,9 +550,7 @@ export default function PlanningPage() {
       );
     } catch (cause) {
       setError(
-        cause instanceof ApiError
-          ? cause.message
-          : "The study schedule could not be generated.",
+        cause instanceof ApiError ? cause.message : "The study schedule could not be generated.",
       );
     } finally {
       setGenerating(false);
@@ -639,11 +584,7 @@ export default function PlanningPage() {
       setToast(result.message ? [result.message] : []);
       if (action === "finish") setFinishing({ task: result.task, result });
     } catch (cause) {
-      setError(
-        cause instanceof ApiError
-          ? cause.message
-          : "The study timer could not be updated.",
-      );
+      setError(cause instanceof ApiError ? cause.message : "The study timer could not be updated.");
     } finally {
       setBusyTaskId(null);
     }
@@ -659,9 +600,7 @@ export default function PlanningPage() {
         replaceTasks([confirmed.task]);
       } catch (cause) {
         setError(
-          cause instanceof ApiError
-            ? cause.message
-            : "The study timer could not be updated.",
+          cause instanceof ApiError ? cause.message : "The study timer could not be updated.",
         );
         setBusyTaskId(null);
         return;
@@ -686,9 +625,7 @@ export default function PlanningPage() {
       ]);
       if (currentPlanId) setSchedule(await getSchedule(currentPlanId));
     } catch (cause) {
-      setError(
-        cause instanceof ApiError ? cause.message : "This session could not be restored.",
-      );
+      setError(cause instanceof ApiError ? cause.message : "This session could not be restored.");
     } finally {
       setBusyTaskId(null);
     }
@@ -711,7 +648,7 @@ export default function PlanningPage() {
         : actualMinutes !== undefined
           ? actualMinutes
           : status === "partial"
-            ? partialMinutes[task.id] ?? Math.max(1, Math.floor(task.duration_min / 2))
+            ? (partialMinutes[task.id] ?? Math.max(1, Math.floor(task.duration_min / 2)))
             : null;
     try {
       const result = await updateTaskStatus(task.id, {
@@ -730,17 +667,11 @@ export default function PlanningPage() {
       } else if (schedule) {
         setSchedule({
           ...schedule,
-          tasks: schedule.tasks.map((item) =>
-            item.id === result.task.id ? result.task : item,
-          ),
+          tasks: schedule.tasks.map((item) => (item.id === result.task.id ? result.task : item)),
         });
       }
     } catch (cause) {
-      setError(
-        cause instanceof ApiError
-          ? cause.message
-          : `Could not mark this task ${status}.`,
-      );
+      setError(cause instanceof ApiError ? cause.message : `Could not mark this task ${status}.`);
     } finally {
       setBusyTaskId(null);
     }
@@ -750,25 +681,17 @@ export default function PlanningPage() {
     return <LoadingState label="Loading your study plans..." />;
   }
   if (error && plans.length === 0) {
-    return (
-      <ErrorState
-        message={error}
-        onRetry={() => setReloadKey((current) => current + 1)}
-      />
-    );
+    return <ErrorState message={error} onRetry={() => setReloadKey((current) => current + 1)} />;
   }
 
   const tasks = schedule?.tasks ?? [];
   // Entries from movedTasks look like "activity · topic — date"; anything else is a plain notice.
   const toastIsSessionList = toast.length > 0 && toast.every((item) => item.includes(" — "));
-  const groupedTasks = tasks.reduce<Record<string, ScheduledTask[]>>(
-    (groups, task) => {
-      const key = new Date(task.start_at).toLocaleDateString();
-      (groups[key] ??= []).push(task);
-      return groups;
-    },
-    {},
-  );
+  const groupedTasks = tasks.reduce<Record<string, ScheduledTask[]>>((groups, task) => {
+    const key = new Date(task.start_at).toLocaleDateString();
+    (groups[key] ??= []).push(task);
+    return groups;
+  }, {});
 
   return (
     <section>
@@ -779,11 +702,9 @@ export default function PlanningPage() {
       />
       {!currentPlan ? (
         <div className="mt-6 rounded-3xl border border-slate-100 bg-white shadow-card p-6">
-          <p className="text-slate-600">
-            You have not set up a study plan yet.
-          </p>
+          <p className="text-slate-600">You have not set up a study plan yet.</p>
           <Link
-            className="mt-4 inline-flex rounded-full bg-brand px-4 py-2.5 font-semibold text-white hover:bg-brand-dark"
+            className="mt-4 inline-flex rounded-full bg-brand-600 px-4 py-2.5 font-semibold text-white hover:bg-brand-700"
             to="/planning/setup"
           >
             Set up a plan
@@ -809,8 +730,7 @@ export default function PlanningPage() {
                 {plans.map((plan) => (
                   <option key={plan.id} value={plan.id}>
                     {plan.exam_date} · Target {plan.target_grade} ·{" "}
-                    {plan.mode === "predicted" ? "Adaptive" : "Custom"} ·{" "}
-                    {plan.id.slice(0, 8)}
+                    {plan.mode === "predicted" ? "Adaptive" : "Custom"} · {plan.id.slice(0, 8)}
                   </option>
                 ))}
               </select>
@@ -818,18 +738,14 @@ export default function PlanningPage() {
           ) : null}
           <div className="mt-6 flex flex-col gap-4 rounded-3xl border border-slate-100 bg-white shadow-card p-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="font-semibold text-ink">
-                {currentPlan.mode === "predicted"
-                  ? "Adaptive study plan"
-                  : "Custom study plan"}
+              <p className="font-semibold text-slate-900">
+                {currentPlan.mode === "predicted" ? "Adaptive study plan" : "Custom study plan"}
               </p>
               <p className="mt-1 text-sm text-slate-600">
-                Exam date: {currentPlan.exam_date} · Target grade:{" "}
-                {currentPlan.target_grade}
+                Exam date: {currentPlan.exam_date} · Target grade: {currentPlan.target_grade}
               </p>
             </div>
-            <button
-              className="rounded-full bg-brand px-4 py-2.5 font-semibold text-white hover:bg-brand-dark disabled:opacity-60"
+            <Button
               disabled={generating || scheduleLoading || (error !== "" && schedule === null)}
               onClick={() => void regenerate(currentPlan)}
               type="button"
@@ -841,7 +757,7 @@ export default function PlanningPage() {
                   : schedule?.tasks.length
                     ? "Regenerate plan"
                     : `Generate next ${roadmap?.window_days ?? 14} days`}
-            </button>
+            </Button>
           </div>
           <CoachingCard message={currentPlan.coaching_message} />
           {rollingUpdate ? <CheckpointNotice update={rollingUpdate} /> : null}
@@ -888,14 +804,12 @@ export default function PlanningPage() {
             <div className="mt-6">
               {schedule.infeasible ? (
                 <p className="mb-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
-                  Your availability is limited. {schedule.shortfall_minutes}{" "}
-                  minutes could not be scheduled.
+                  Your availability is limited. {schedule.shortfall_minutes} minutes could not be
+                  scheduled.
                 </p>
               ) : null}
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <h3 className="text-lg font-semibold text-ink">
-                  Scheduled tasks
-                </h3>
+                <h3 className="text-lg font-semibold text-slate-900">Scheduled tasks</h3>
                 <div
                   aria-label="Schedule view"
                   className="flex w-fit gap-1 rounded-lg bg-slate-100 p-1"
@@ -905,9 +819,7 @@ export default function PlanningPage() {
                     <button
                       aria-pressed={viewMode === view}
                       className={`rounded-md px-3 py-1.5 text-sm font-medium capitalize ${
-                        viewMode === view
-                          ? "bg-white text-brand shadow-sm"
-                          : "text-slate-600"
+                        viewMode === view ? "bg-white text-brand-600 shadow-sm" : "text-slate-600"
                       }`}
                       key={view}
                       onClick={() => setViewMode(view)}
@@ -933,8 +845,8 @@ export default function PlanningPage() {
               </div>
               {tasks.length > 0 ? (
                 <p className="mt-2 text-xs text-slate-500">
-                  Some of your study time is kept free for catch-up, so a missed
-                  session can be moved without disturbing the rest of your plan.
+                  Some of your study time is kept free for catch-up, so a missed session can be
+                  moved without disturbing the rest of your plan.
                 </p>
               ) : null}
               {tasks.length === 0 ? (
@@ -956,15 +868,13 @@ export default function PlanningPage() {
                             }));
                           }
                         }}
-                        onStatus={(item, status) =>
-                          void updateStatus(item, status)
-                        }
+                        onStatus={(item, status) => void updateStatus(item, status)}
                         onTimer={(item, action) => void runTimer(item, action)}
                         onUndo={(item) => void undoOutcome(item)}
                         partialMinutes={
                           task.id
-                            ? partialMinutes[task.id] ??
-                              Math.max(1, Math.floor(task.duration_min / 2))
+                            ? (partialMinutes[task.id] ??
+                              Math.max(1, Math.floor(task.duration_min / 2)))
                             : Math.max(1, Math.floor(task.duration_min / 2))
                         }
                         task={task}
@@ -975,17 +885,14 @@ export default function PlanningPage() {
               ) : (
                 <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                   {Object.entries(groupedTasks)
-                    .sort(
-                      ([left], [right]) =>
-                        new Date(left).getTime() - new Date(right).getTime(),
-                    )
+                    .sort(([left], [right]) => new Date(left).getTime() - new Date(right).getTime())
                     .map(([day, dayTasks]) => (
                       <section
                         aria-label={`Sessions for ${day}`}
                         className="min-w-0 rounded-3xl border border-slate-100 bg-white shadow-card p-3"
                         key={day}
                       >
-                        <h4 className="mb-3 font-semibold text-ink">{day}</h4>
+                        <h4 className="mb-3 font-semibold text-slate-900">{day}</h4>
                         <ul className="grid gap-2">
                           {dayTasks.map((task, index) => (
                             <li key={task.id ?? `${task.topic_id}-${index}`}>
@@ -1000,24 +907,14 @@ export default function PlanningPage() {
                                     }));
                                   }
                                 }}
-                                onStatus={(item, status) =>
-                                  void updateStatus(item, status)
-                                }
-                                onTimer={(item, action) =>
-                                  void runTimer(item, action)
-                                }
+                                onStatus={(item, status) => void updateStatus(item, status)}
+                                onTimer={(item, action) => void runTimer(item, action)}
                                 onUndo={(item) => void undoOutcome(item)}
                                 partialMinutes={
                                   task.id
-                                    ? partialMinutes[task.id] ??
-                                      Math.max(
-                                        1,
-                                        Math.floor(task.duration_min / 2),
-                                      )
-                                    : Math.max(
-                                        1,
-                                        Math.floor(task.duration_min / 2),
-                                      )
+                                    ? (partialMinutes[task.id] ??
+                                      Math.max(1, Math.floor(task.duration_min / 2)))
+                                    : Math.max(1, Math.floor(task.duration_min / 2))
                                 }
                                 task={task}
                               />

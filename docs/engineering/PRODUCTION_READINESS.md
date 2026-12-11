@@ -108,7 +108,7 @@ Concurrency covered by tests:
 
 ## 6. Open items (smallest next steps)
 
-1. **Per-user rate limits** on C2, C3 and the lab API, at the gateway or in each app, starting with the lab's `/assistant/ask`. The lab needs a new API error code in `packages/contracts`.
+1. **Per-user rate limits** on C2, C3 and the lab API, at the gateway or in each app, starting with the lab's `/assistant/ask`. The lab needs a new API error code in `services/lab/packages/contracts`.
 2. **Load test** of the journey's hot paths (attempt submit, lab actions, C3 pull) against a staging database.
 3. **Monitoring and alerts** on `/health` and the feed `status` once a host is chosen.
 4. **Backup plan and restore drill** (an owner cost decision).

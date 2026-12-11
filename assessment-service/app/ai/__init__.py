@@ -21,12 +21,22 @@ from app.ai.judge import (
     gemini_judge,
     openai_compatible_judge,
 )
-from app.ai.vision import FallbackVisionModel, VisionModel, gemini_vision, openai_compatible_vision
+from app.ai.vision import (
+    FallbackVisionModel,
+    VisionModel,
+    bedrock_vision,
+    gemini_vision,
+    openai_compatible_vision,
+)
 from app.ai.vision_classify import VisionTopicClassifier
 from app.config import ProviderName, Settings
 from app.errors import ConfigurationError
 from app.services.drawing_judge import DrawingJudge, VisionDrawingJudge
 from app.services.reader import AnswerReader, FallbackReader, VisionAnswerReader
+
+_BEDROCK_IS_VISION_ONLY = (
+    "bedrock is a vision-only provider here - set it on a VISION_* slot, not on AI_PROVIDER"
+)
 
 
 def build_judge(settings: Settings) -> AnswerJudge | None:
@@ -43,6 +53,8 @@ def build_judge(settings: Settings) -> AnswerJudge | None:
 
 
 def _openai_compatible_target(settings: Settings) -> tuple[str, str, bool]:
+    if settings.ai_provider == ProviderName.BEDROCK:
+        raise ConfigurationError(_BEDROCK_IS_VISION_ONLY)
     if settings.ai_provider == ProviderName.CUSTOM:
         if not settings.ai_base_url or not settings.ai_model:
             raise ConfigurationError("AI_PROVIDER=custom needs both AI_BASE_URL and AI_MODEL")
@@ -193,7 +205,10 @@ def build_second_fallback_vision_model(settings: Settings) -> VisionModel | None
     key here would not add any real resilience, since it is the same quota the
     first fallback already just used up.
     """
-    if settings.vision_fallback_2_provider is None or not settings.vision_fallback_2_api_key:
+    if settings.vision_fallback_2_provider is None:
+        return None
+    # Bedrock has no key of its own - it reads ~/.aws.
+    if settings.vision_fallback_2_provider != ProviderName.BEDROCK and not settings.vision_fallback_2_api_key:
         return None
     return _build_vision_model(
         settings.vision_fallback_2_provider,
@@ -217,6 +232,15 @@ def _build_vision_model(
             return None
         return gemini_vision(settings.gemini_api_key, model_override or settings.gemini_model)
 
+    if provider_name == ProviderName.BEDROCK:
+        if not model_override:
+            raise ConfigurationError(
+                "A bedrock vision provider needs its model id set too (e.g. "
+                "VISION_FALLBACK_2_MODEL): Bedrock ids are region-specific "
+                "inference profiles, so there is no default to fall back to"
+            )
+        return bedrock_vision(model_override, settings.bedrock_region, settings.bedrock_profile)
+
     key = settings.ai_api_key if api_key is _NO_OVERRIDE else api_key
     provider = _provider(provider_name, settings)
     if provider.needs_key and not key:
@@ -226,6 +250,8 @@ def _build_vision_model(
 
 
 def _provider(name: ProviderName, settings: Settings) -> Provider:
+    if name == ProviderName.BEDROCK:
+        raise ConfigurationError(_BEDROCK_IS_VISION_ONLY)
     if name != ProviderName.CUSTOM:
         return PROVIDERS[name]
     if not settings.ai_base_url:

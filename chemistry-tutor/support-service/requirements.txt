@@ -1,0 +1,22 @@
+fastapi==0.165.0  # SEC-011: Starlette 1.10 (0.38 had request-handling CVEs); same as assessment-service
+uvicorn[standard]==0.54.0
+pydantic==2.14.4  # google-genai 2.32.0 needs >=2.12.5
+pydantic-settings==2.6.0
+python-dotenv==1.2.4  # SEC-011
+pytest==9.0.3  # SEC-011
+httpx==0.29.0  # google-genai 2.32.0 needs >=0.28.1
+sqlalchemy==2.0.36
+psycopg[binary]==3.2.3
+alembic==1.14.0
+pgvector==0.3.6
+PyMuPDF==1.24.13
+sentence-transformers==3.3.1
+groq==0.13.1
+hf_xet==1.7.0
+python-multipart==0.0.34  # SEC-011: form/upload parsing CVEs before 0.0.31
+sympy==1.13.3
+slowapi==0.1.10
+scipy==1.14.1  # WAV encoding for Sinhala TTS output (transformers/torch already pulled in by sentence-transformers)
+pyjwt==2.15.1
+cryptography==50.0.2  # RS256/ES256 JWT signature verification (Supabase Auth tokens)
+google-genai==2.32.0  # Gemini — Sinhala speech-to-text only, see app/services/speech/transcription.py

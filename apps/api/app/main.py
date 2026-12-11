@@ -15,6 +15,7 @@ from app.admin.assist import build_assistant as build_extraction_assistant
 from app.admin.manage_routes import register_manage_routes
 from app.admin.routes import register_admin_routes
 from app.admin.teaching_routes import register_teaching_routes
+from app.capabilities import load_modes
 from app.content import load_experiments
 from app.contracts import ContractRegistry
 from app.errors import ApiError, correlation_id_var, install_error_handlers, new_correlation_id
@@ -27,7 +28,7 @@ from app.models import (
 )
 from app.principal import Principal, PrincipalProvider, build_principal_provider
 from app.rag.assistant import AssistantService, build_assistant
-from app.repositories import InMemoryRepositories, in_memory_repositories
+from app.repositories import in_memory_repositories
 from app.service import SessionService
 from app.settings import Settings, get_settings
 from app.verifier import NodeCliVerifier, Verifier
@@ -43,7 +44,7 @@ class AppState:
     contracts: ContractRegistry
     service: SessionService
     verifier: Verifier
-    store: InMemoryRepositories
+    store: Any  # InMemoryRepositories or PostgresLabStore (both give owner_summary)
     principal_provider: PrincipalProvider
     assistant: AssistantService
     knowledge: KnowledgeRuntime
@@ -100,7 +101,16 @@ def create_app(
     settings.validate_for_startup()
     _warm_outbound_sockets(settings)
     contracts = ContractRegistry(settings.schema_dir)
-    repos, store = in_memory_repositories(load_experiments(settings.content_dir, contracts))
+    experiment_records = load_experiments(settings.content_dir, contracts)
+    store: Any
+    if settings.repository == "postgres" and settings.database_url is not None:
+        from app.repositories_pg import postgres_repositories
+
+        repos, store = postgres_repositories(
+            experiment_records, settings.database_url.get_secret_value()
+        )
+    else:
+        repos, store = in_memory_repositories(experiment_records)
     verifier = verifier or NodeCliVerifier(
         node=settings.resolved_node(),
         script=settings.verifier_script,
@@ -115,7 +125,11 @@ def create_app(
         fixed = settings.fixed_seed
         seed_kwargs["seed"] = lambda: fixed
     service = factory(
-        repos, verifier, utc_offset_minutes=settings.utc_offset_minutes, **seed_kwargs
+        repos,
+        verifier,
+        utc_offset_minutes=settings.utc_offset_minutes,
+        modes=load_modes(settings.content_dir),
+        **seed_kwargs,
     )
     knowledge = build_knowledge_runtime(settings)
     assistant_service = assistant or build_assistant(settings, knowledge)
@@ -125,7 +139,9 @@ def create_app(
         service,
         verifier,
         store,
-        build_principal_provider(settings.principal_provider),
+        build_principal_provider(
+            settings.principal_provider, settings.jwks_url, settings.supabase_jwt_audience
+        ),
         assistant_service,
         knowledge,
     )
@@ -142,7 +158,8 @@ def create_app(
         allow_origins=settings.cors_origins,
         allow_credentials=False,
         allow_methods=["GET", "POST", "PUT"],
-        allow_headers=["Content-Type", "X-Correlation-ID"],
+        # Authorization: the Supabase access token (LAB_PRINCIPAL_PROVIDER=supabase_jwt).
+        allow_headers=["Content-Type", "X-Correlation-ID", "Authorization"],
         expose_headers=["X-Correlation-ID"],
     )
 

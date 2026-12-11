@@ -44,3 +44,28 @@
     outline-offset: 2px;
   }
 }
+
+/* Planning feature (component 3) tokens, kept under their own names so the
+   planning pages look as they did in the planner app. */
+@theme {
+  --color-brand: #0b4a7a;
+  --color-brand-dark: #083a61;
+  --color-brand-soft: #e2eef7;
+  --color-page: #f2f5f9;
+  --color-ink: #0f1f33;
+  --shadow-card: 0 10px 30px -12px rgb(15 31 51 / 0.12), 0 2px 6px -2px rgb(15 31 51 / 0.06);
+}
+
+/* Small uppercase label above titles, e.g. "YOUR PLAN". */
+@utility chip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  background-color: var(--color-brand-soft);
+  padding: 0.25rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-brand);
+}

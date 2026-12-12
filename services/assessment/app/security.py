@@ -127,7 +127,7 @@ def require_integration_caller(
     if not any(configured.values()):
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE,
-            "The integration API is switched off. Set an INTEGRATION_KEY_COMPONENT* in .env.",
+            "The integration API is switched off. Set an ASSESSMENT_INTEGRATION_KEY_COMPONENT* in .env.",
         )
     for caller, expected in configured.items():
         if expected and key and compare_digest(key.encode(), expected.encode()):

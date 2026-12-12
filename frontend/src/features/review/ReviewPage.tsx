@@ -6,7 +6,7 @@ import { agreement, decidePoint, reviewQueue, reviewScripts } from "@/api/review
 import type { Agreement, ReviewItem, ReviewScript } from "@/api/types";
 import { Card } from "@/components/Card";
 import { ErrorBox } from "@/components/ErrorBox";
-import { Hero } from "@/components/Hero";
+import { PageTitle } from "@/components/PageTitle";
 import { Spinner } from "@/components/Spinner";
 import { useAuth } from "@/hooks/useAuth";
 import { readTeacherRef } from "@/lib/teacher";
@@ -125,12 +125,12 @@ export function ReviewPage() {
 
   return (
     <div className="space-y-6">
-      <Hero eyebrow="For teachers" title="Teacher review">
+      <PageTitle eyebrow="For teachers" title="Teacher review">
         Signed in as {user?.name ?? "teacher"}.{" "}
-        <span className="font-medium text-white">
+        <span className="font-medium text-slate-900">
           {decided.length} decided in this session, {items.length} still waiting.
         </span>
-      </Hero>
+      </PageTitle>
 
       {error && <ErrorBox message={error} />}
 

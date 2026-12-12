@@ -372,7 +372,7 @@ export default function PlanningSetupPage() {
         title="Build a plan around your exam"
       >
         {existingPlan ? (
-          <p className="mt-4 rounded-2xl bg-brand-50 p-3 text-sm text-brand-600" role="status">
+          <p className="mt-3 rounded-2xl bg-brand-50 p-3 text-sm text-brand-600" role="status">
             These are your current plan's settings. Change what you need and save to update your
             plan.
           </p>

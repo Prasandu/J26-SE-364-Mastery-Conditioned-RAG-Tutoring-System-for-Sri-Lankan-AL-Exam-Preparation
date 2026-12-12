@@ -4,7 +4,8 @@ services:
       context: ../services/planning
       dockerfile: Dockerfile
     env_file:
-      - ../services/planning/.env
+      # The project's one .env. The planner reads the plain and the PLANNING_ names.
+      - ../.env
     environment:
       MOTIVATION_MESSAGES_PATH: /shared/contracts/motivation_messages.json
     volumes:

@@ -4,7 +4,56 @@ from pathlib import Path
 from typing import Annotated
 
 from pydantic import Field, field_validator
-from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+from pydantic_settings import (
+    BaseSettings,
+    DotEnvSettingsSource,
+    EnvSettingsSource,
+    NoDecode,
+    PydanticBaseSettingsSource,
+    SettingsConfigDict,
+)
+
+# The whole project keeps one .env, in its root folder. A name there that two services
+# use differently carries the service's name in front, e.g. ASSESSMENT_INTEGRATION_KEY_COMPONENT1.
+# The name with this prefix wins over the plain one.
+OWN_PREFIX = "ASSESSMENT_"
+
+
+def project_env_file() -> Path | None:
+    """The project's .env, when this service is started from inside the project.
+
+    The project root is the folder that holds services/. Started anywhere else (a
+    container, an empty test folder) no file is read: only the environment counts.
+    """
+    here = Path(__file__).resolve()
+    root = next((folder.parent for folder in here.parents if folder.name == "services"), None)
+    if root is None or not Path.cwd().resolve().is_relative_to(root):
+        return None
+    return root / ".env"
+
+
+def with_own_prefix(
+    settings_cls: type[BaseSettings],
+    init_settings: PydanticBaseSettingsSource,
+    env_settings: PydanticBaseSettingsSource,
+    dotenv_settings: PydanticBaseSettingsSource,
+    file_secret_settings: PydanticBaseSettingsSource,
+) -> tuple[PydanticBaseSettingsSource, ...]:
+    """The usual sources, each one read first by its prefixed name, then by its plain name.
+
+    The environment still beats the .env file, whichever name is used.
+    """
+    sources = [init_settings, EnvSettingsSource(settings_cls, env_prefix=OWN_PREFIX), env_settings]
+    if isinstance(dotenv_settings, DotEnvSettingsSource):
+        sources.append(
+            DotEnvSettingsSource(
+                settings_cls,
+                env_file=dotenv_settings.env_file,
+                env_file_encoding=dotenv_settings.env_file_encoding,
+                env_prefix=OWN_PREFIX,
+            )
+        )
+    return (*sources, dotenv_settings, file_secret_settings)
 
 
 class ProviderName(StrEnum):
@@ -23,10 +72,23 @@ class ProviderName(StrEnum):
 
 
 class Settings(BaseSettings):
-    """App settings. Values come from environment variables or the .env file."""
+    """App settings. Values come from environment variables or the project's .env file."""
 
     # env_ignore_empty: "DATABASE_URL=" (empty) falls back to the default below.
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore", env_ignore_empty=True)
+    model_config = SettingsConfigDict(env_file=project_env_file(), extra="ignore", env_ignore_empty=True)
+
+    @classmethod
+    def settings_customise_sources(
+        cls,
+        settings_cls: type[BaseSettings],
+        init_settings: PydanticBaseSettingsSource,
+        env_settings: PydanticBaseSettingsSource,
+        dotenv_settings: PydanticBaseSettingsSource,
+        file_secret_settings: PydanticBaseSettingsSource,
+    ) -> tuple[PydanticBaseSettingsSource, ...]:
+        return with_own_prefix(
+            settings_cls, init_settings, env_settings, dotenv_settings, file_secret_settings
+        )
 
     app_name: str = "Assessment Service"
     app_env: str = "development"

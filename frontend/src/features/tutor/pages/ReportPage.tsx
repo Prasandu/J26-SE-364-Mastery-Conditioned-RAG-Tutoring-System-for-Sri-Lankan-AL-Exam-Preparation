@@ -1,5 +1,5 @@
 import { Button } from "@/components/Button";
-import { Hero } from "@/components/Hero";
+import { PageTitle } from "@/components/PageTitle";
 import { useEffect, useRef, useState } from "react";
 import html2canvas from "html2canvas-pro";
 import { jsPDF } from "jspdf";
@@ -85,12 +85,12 @@ export function ReportPage() {
   return (
     <div className="space-y-5">
       <div className="print:hidden">
-        <Hero
+        <PageTitle
           eyebrow="AI tutor"
           title="Wivarana report"
           actions={
             report && (
-              <Button variant="light" onClick={downloadPdf} disabled={downloading}>
+              <Button variant="secondary" onClick={downloadPdf} disabled={downloading}>
                 {downloading ? "Preparing PDF..." : "Download PDF"}
               </Button>
             )

@@ -5,7 +5,7 @@ import { myAttempts } from "@/api/attempts";
 import { myPapers } from "@/api/practice";
 import { Card } from "@/components/Card";
 import { EmptyState, ErrorBox } from "@/components/ErrorBox";
-import { Hero } from "@/components/Hero";
+import { PageTitle } from "@/components/PageTitle";
 import { Spinner } from "@/components/Spinner";
 import { useApi } from "@/hooks/useApi";
 import { useAuth } from "@/hooks/useAuth";
@@ -61,7 +61,7 @@ export function HistoryPage() {
 
 function Header({ email }: { readonly email?: string }) {
   return (
-    <Hero eyebrow="My results" title="Everything you have attempted">
+    <PageTitle eyebrow="My results" title="Everything you have attempted">
       <p>
         Open any attempt to see the marks point by point, including anything a teacher checked by
         hand.
@@ -72,6 +72,6 @@ function Header({ email }: { readonly email?: string }) {
           </>
         )}
       </p>
-    </Hero>
+    </PageTitle>
   );
 }

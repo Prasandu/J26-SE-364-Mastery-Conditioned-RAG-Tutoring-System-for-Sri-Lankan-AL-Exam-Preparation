@@ -17,7 +17,7 @@ import { Badge } from "@/components/Badge";
 import { Button } from "@/components/Button";
 import { Card, SectionHeading } from "@/components/Card";
 import { ErrorBox } from "@/components/ErrorBox";
-import { Hero } from "@/components/Hero";
+import { PageTitle } from "@/components/PageTitle";
 import { Spinner } from "@/components/Spinner";
 import { useApi } from "@/hooks/useApi";
 import { when } from "@/lib/format";
@@ -135,9 +135,9 @@ export function PaperDetailPage() {
 
   return (
     <div className="space-y-5">
-      <Hero eyebrow="Paper" title={paper.title}>
+      <PageTitle eyebrow="Paper" title={paper.title}>
         {`${paper.kind}${paper.year ? ` - ${paper.year}` : ""}`}
-      </Hero>
+      </PageTitle>
 
       <Card>
         <div className="flex flex-wrap items-center gap-2 text-sm">

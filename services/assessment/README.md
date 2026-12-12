@@ -57,7 +57,7 @@ cd services/assessment
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements-dev.txt
-copy .env.example .env      # then put your Supabase URL in DATABASE_URL
+# Settings: the project's .env, two folders up (see the main README). Put your Supabase URL in DATABASE_URL.
 alembic upgrade head        # creates / updates the tables
 python -m app.seed          # loads a SAMPLE paper (test data, not official)
 uvicorn app.main:app --reload --port 8001

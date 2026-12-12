@@ -27,7 +27,8 @@ M1 is one bilingual (English/Sinhala) vertical slice for NIE Practical Handbook 
 ```sh
 pnpm install                         # JS workspace
 cd apps/api && uv sync && cd ../..   # Python env (creates apps/api/.venv)
-cp .env.example .env                 # optional: defaults run fully offline
+# Settings (optional; defaults run fully offline): the LAB_ names in the project's .env,
+# two folders above services/lab. The web app's are written LAB_VITE_...
 pnpm dev:web                         # http://localhost:5174 (engine runs in the browser)
 ```
 
@@ -36,7 +37,7 @@ pnpm dev:web                         # http://localhost:5174 (engine runs in the
 ```sh
 pnpm --filter @vlab/simulation-core build   # bundles the verifier CLI to packages/simulation-core/dist/verifier.mjs
 pnpm dev:api                                # http://localhost:8000/health
-# in .env: VITE_ENGINE_ADAPTER=api and VITE_API_BASE_URL=http://localhost:8000
+# in the project's .env: LAB_VITE_ENGINE_ADAPTER=api and LAB_VITE_API_BASE_URL=http://localhost:8000
 pnpm dev:web
 ```
 

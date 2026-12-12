@@ -454,7 +454,7 @@ Conclusion: rolling re-planning gives a small but statistically clear mastery ga
    - **Student A (has history):** `python -m scripts.seed_student_scores --student <uuid-A> --grade C`
    - **Student B (new):** a Supabase account with no data (shows that Adaptive is unavailable and Manual works).
    - Optional **Student S (struggling):** `--grade S` to show the effort-focused message.
-3. In `services/planning/.env`: `MISSED_GRACE_MINUTES=0.5` (missed alerts after 30 s). Restart the backend.
+3. In the project's `.env`: `MISSED_GRACE_MINUTES=0.5` (missed alerts after 30 s). Restart the backend.
 4. Run the evaluation once and keep a screenshot of the tables.
 5. Record a backup video of the whole flow.
 
@@ -481,7 +481,7 @@ Conclusion: rolling re-planning gives a small but statistically clear mastery ga
 
 ## 10. Configuration reference
 
-### Environment (`services/planning/.env`)
+### Environment (the project's `.env`)
 
 | Variable | Purpose | Default |
 |---|---|---|

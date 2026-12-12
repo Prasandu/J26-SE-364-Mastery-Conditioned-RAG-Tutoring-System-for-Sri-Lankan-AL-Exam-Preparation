@@ -16,11 +16,11 @@ development requirements, and configure the environment:
 py -3.13 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements-dev.txt
-Copy-Item .env.example .env
 ```
 
-Set `DATABASE_URL` to a PostgreSQL connection URL and fill in the service API
-secrets in `.env`. For Supabase authentication, set `SUPABASE_URL` to your
+Settings live in the project's `.env`, two folders up (copy `.env.example` there
+once; see the main README). Set `DATABASE_URL` to a PostgreSQL connection URL and
+fill in the service API secrets there. For Supabase authentication, set `SUPABASE_URL` to your
 project URL or set `SUPABASE_JWKS_URL` to its signing-keys endpoint
 (`https://<project-ref>.supabase.co/auth/v1/.well-known/jwks.json`). The
 service prefers JWKS verification; `SUPABASE_JWT_SECRET` is only used as the
@@ -338,7 +338,7 @@ not real-student evidence or evaluation.
 ## Load generated events through the API
 
 Start planning-service on port 8083, configure `INGEST_API_KEY` in
-`services/planning/.env`, and enable demo mode with the persona IDs in
+the project's `.env`, and enable demo mode with the persona IDs in
 `DEMO_STUDENT_IDS` if using `--reset`. Then load all generated students or
 just named personas:
 
@@ -428,11 +428,10 @@ for the authenticated student.
 
 ## Docker Compose
 
-Copy `.env.example` to `.env`, configure the planning database and secrets,
-then start the API from the repository root:
+Fill in the project's `.env` (the planning database and secrets), then start
+the API from the repository root:
 
 ```powershell
-Copy-Item planning-service\.env.example planning-service\.env
 docker compose -f infra\docker-compose.yml up --build
 ```
 

@@ -7,7 +7,7 @@ import { Badge } from "@/components/Badge";
 import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
 import { EmptyState, ErrorBox } from "@/components/ErrorBox";
-import { Hero } from "@/components/Hero";
+import { PageTitle } from "@/components/PageTitle";
 import { Spinner } from "@/components/Spinner";
 import { useApi } from "@/hooks/useApi";
 
@@ -40,9 +40,9 @@ export function PapersListPage() {
 
   return (
     <div className="space-y-5">
-      <Hero eyebrow="Admin" title="Papers and marking schemes">
+      <PageTitle eyebrow="Admin" title="Papers and marking schemes">
         Every paper, grouped by who made it. Open one to see its questions and schemes.
-      </Hero>
+      </PageTitle>
 
       <div className="flex flex-wrap items-center gap-3">
         <input

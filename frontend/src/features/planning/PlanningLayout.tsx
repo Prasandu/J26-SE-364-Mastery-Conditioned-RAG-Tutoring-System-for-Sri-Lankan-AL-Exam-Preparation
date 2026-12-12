@@ -25,8 +25,8 @@ export default function PlanningLayout() {
 
   return (
     <div className="relative">
-      {/* The bell sits on the top corner of each page's banner. */}
-      <div className="absolute right-3 top-3 z-20 rounded-full border border-white/70 bg-white/90 shadow-lg shadow-brand-900/20 backdrop-blur print:hidden">
+      {/* The bell sits at the right-hand end of each page's title strip. */}
+      <div className="absolute right-4 top-4 z-20 rounded-full border border-slate-200 bg-white shadow-sm print:hidden">
         <NotificationBell />
       </div>
       <Outlet />

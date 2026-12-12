@@ -28,7 +28,8 @@ from app.schemas.events import AssessmentEvent, ModuleCompletionEvent
 from scripts.generate_datasets import DEFAULT_CONFIG, DEFAULT_OUTPUT_DIR
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-DEFAULT_ENV_FILE = SCRIPT_DIR.parent / ".env"
+# The whole project keeps one .env, in its root folder (three folders up from here).
+DEFAULT_ENV_FILE = SCRIPT_DIR.parents[2] / ".env"
 DEFAULT_BASE_URL = "http://127.0.0.1:8083"
 DEFAULT_BATCH_SIZE = 25
 DEFAULT_MAX_RETRIES = 3

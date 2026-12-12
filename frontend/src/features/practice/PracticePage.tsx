@@ -7,7 +7,7 @@ import type { Counts, Topic } from "@/api/types";
 import { Button } from "@/components/Button";
 import { Card, SectionHeading } from "@/components/Card";
 import { ErrorBox } from "@/components/ErrorBox";
-import { Hero } from "@/components/Hero";
+import { PageTitle } from "@/components/PageTitle";
 import { Spinner } from "@/components/Spinner";
 import type { Step } from "@/components/Steps";
 import { Steps } from "@/components/Steps";
@@ -102,10 +102,10 @@ export function PracticePage() {
 
   return (
     <div className="space-y-5">
-      <Hero eyebrow="Practice" title="Make your own practice paper">
+      <PageTitle eyebrow="Practice" title="Make your own practice paper">
         Choose the topics and how many questions of each kind. The paper is written for you, and
         marked like any other.
-      </Hero>
+      </PageTitle>
 
       <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr] lg:items-start">
         <Card>

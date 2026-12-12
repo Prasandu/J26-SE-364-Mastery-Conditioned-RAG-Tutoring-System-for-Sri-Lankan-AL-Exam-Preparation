@@ -11,7 +11,7 @@ import {
 } from "../../api/classes";
 import type { AdminUser } from "../../api/types";
 import { buttonClass } from "@/components/buttonStyle";
-import { Hero } from "@/components/Hero";
+import { PageTitle } from "@/components/PageTitle";
 
 type MemberKind = "teachers" | "students";
 
@@ -74,10 +74,10 @@ export function ClassesPage() {
 
   return (
     <div className="space-y-6">
-      <Hero eyebrow="Admin" title="Classes">
+      <PageTitle eyebrow="Admin" title="Classes">
         A teacher reviews only the scripts of students in a class they teach. Admins see every
         script. A teacher with no class sees no scripts.
-      </Hero>
+      </PageTitle>
       {error ? (
         <p className="rounded-2xl border border-rose-200 bg-rose-50/90 p-3 text-sm text-rose-800" role="alert">
           {error}

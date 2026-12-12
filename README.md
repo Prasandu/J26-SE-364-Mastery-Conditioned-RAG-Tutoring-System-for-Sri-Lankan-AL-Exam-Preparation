@@ -17,7 +17,7 @@ in one web app, with one sign-in, on one shared database.
 | 4. Cognitive Support & Tutoring | `services/tutor/` | 8002 | `/tutor` |
 | Integrated web app | `frontend/` | 5180 | everything above |
 
-\* The lab's port is whatever `VITE_API_BASE_URL` in `services/lab/.env` points at.
+\* The lab's port is whatever `LAB_VITE_API_BASE_URL` in the project's `.env` points at.
 
 The tutor's pages live in `frontend/src/features/tutor/` (its old stand-alone UI was removed).
 Each service has its own `README.md`; the lab's is
@@ -72,8 +72,10 @@ installed driver) and plain `postgresql://...` for the lab's `LAB_DATABASE_URL`.
 
 ## Running everything locally
 
-1. Copy each `.env.example` to `.env` next to it and fill in the shared database URL, the
-   Supabase URL, and the keys. Never commit a `.env`.
+1. Copy `.env.example` (in this folder) to `.env` and fill in the shared database URL, the
+   Supabase URL, and the keys. The web app and all four services read that one file; no
+   service has its own `.env`. A plain name in it is shared; a name with `ASSESSMENT_`,
+   `PLANNING_`, `TUTOR_` or `LAB_` in front belongs to that one service. Never commit `.env`.
 2. Create the tables (once per database):
 
    ```powershell

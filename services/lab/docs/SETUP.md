@@ -2,8 +2,10 @@
 
 Everything runs offline with no keys by default (local engine, assistant disabled, admin data in
 private files). This guide lists what **you** need to supply to turn on each optional part.
-Put every value in the untracked `.env` at the repository root (copy `.env.example`). Never put a
-real key in `.env.example`, a commit, a chat or a screenshot.
+Put every value in the project's untracked `.env`, two folders above `services/lab` (copy
+`.env.example` there once). The lab reads only the `LAB_` names in it; the web app's settings are
+written `LAB_VITE_...` there (for example `LAB_VITE_ENGINE_ADAPTER`). Never put a real key in
+`.env.example`, a commit, a chat or a screenshot.
 
 ## 1. Software on this computer
 
@@ -134,7 +136,7 @@ together with real login (Supabase Auth); do not point this development setup at
 
 ## 6. Running the admin console
 
-`.env` at the repository root now sets `VITE_ENGINE_ADAPTER=api`, so **the web app needs the API
+The project's `.env` now sets `LAB_VITE_ENGINE_ADAPTER=api`, so **the web app needs the API
 running on port 8000 every time**, not only for Admin — the student practical library, dashboard
 and workbench all load through it too. Without it the library page shows "The practical library
 could not be loaded".
@@ -177,7 +179,7 @@ console, or use the app normally — both now depend on the API being up. Never 
 on a network: there is no login yet, and requests from anywhere else get 404.
 
 If you'd rather browse the student app without running the API (no admin, no knowledge-base
-assistant, in-browser engine only), set `VITE_ENGINE_ADAPTER=local` in `.env` instead; switch it
+assistant, in-browser engine only), set `LAB_VITE_ENGINE_ADAPTER=local` in `.env` instead; switch it
 back to `api` when you need Admin again.
 
 ## 7. Decisions and approvals only you can give

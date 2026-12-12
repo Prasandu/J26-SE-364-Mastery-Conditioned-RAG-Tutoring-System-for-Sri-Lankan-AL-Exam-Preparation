@@ -6,6 +6,7 @@ rem   start-all.cmd min      only the assessment service and the web app
 rem   start-all.cmd check    start nothing, only say what is ready
 rem
 rem Close a window to stop that service.
+rem Settings for everything come from .env in this folder (copy .env.example).
 
 setlocal
 set "ROOT=%~dp0"
@@ -18,6 +19,17 @@ echo Use: start-all.cmd [min ^| check]
 exit /b 1
 
 :run
+if exist "%ROOT%.env" goto env_ok
+echo [stop]  No .env file in %ROOT%
+echo         Copy .env.example to .env there and fill it in. Every service reads that one file.
+if /i not "%MODE%"=="check" exit /b 1
+
+:env_ok
+rem A .env left inside a service is not read any more.
+for %%F in (frontend services\assessment services\planning services\tutor services\lab) do (
+  if exist "%ROOT%%%F\.env" echo [note]  %%F\.env is no longer read - move its settings into the main .env, then delete it
+)
+
 call :python_service "Assessment 8001" "services\assessment" 8001
 if /i "%MODE%"=="min" goto frontend
 call :python_service "Planner 8083" "services\planning" 8083

@@ -10,7 +10,7 @@ import { Button } from "@/components/Button";
 import { buttonClass } from "@/components/buttonStyle";
 import { Card } from "@/components/Card";
 import { ErrorBox } from "@/components/ErrorBox";
-import { Hero } from "@/components/Hero";
+import { PageTitle } from "@/components/PageTitle";
 import { PdfViewer } from "@/components/PdfViewer";
 import { Spinner } from "@/components/Spinner";
 import { answerableQuestions, hasMcq, isMcq, optionLabels } from "@/lib/questions";
@@ -393,13 +393,13 @@ export function AttemptPage() {
 
   return (
     <div className="space-y-6">
-      <Hero eyebrow={locked ? "Your result" : "Your attempt"} title={paper.title}>
+      <PageTitle eyebrow={locked ? "Your result" : "Your attempt"} title={paper.title}>
         <p className="flex flex-wrap items-center gap-2 text-sm">
           <span>Student {attempt.student_ref}</span>
           <Badge tone={locked ? "good" : "neutral"}>{attempt.status.replace("_", " ")}</Badge>
           <span>marking scheme v{attempt.scheme_version}</span>
         </p>
-      </Hero>
+      </PageTitle>
 
       {paper.has_pdf ? (
         <div className="grid gap-6 lg:grid-cols-2 lg:items-start">

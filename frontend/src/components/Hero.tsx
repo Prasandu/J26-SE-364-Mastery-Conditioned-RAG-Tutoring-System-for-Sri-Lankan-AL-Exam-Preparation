@@ -9,10 +9,10 @@ interface Props {
 }
 
 /**
- * The banner at the top of a page: dark glass with a small atom turning beside it.
+ * The banner at the top of a home page: dark glass with a small atom turning beside it.
  *
- * Kept short on purpose - this introduces a page, it does not compete with the
- * actual feature below it for the user's attention.
+ * Only for the pages a person lands on (the student's home, the admin's dashboard).
+ * Every other page uses the slim PageTitle, so the feature itself gets the room.
  */
 export function Hero({ eyebrow, title, children, actions, aside }: Props) {
   return (

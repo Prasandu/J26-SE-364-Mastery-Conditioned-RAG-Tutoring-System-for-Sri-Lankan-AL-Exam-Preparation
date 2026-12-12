@@ -5,7 +5,8 @@ import { myPapers } from "@/api/practice";
 import type { PaperSummary } from "@/api/types";
 import { Badge } from "@/components/Badge";
 import { EmptyState, ErrorBox } from "@/components/ErrorBox";
-import { Hero, SectionTitle } from "@/components/Hero";
+import { SectionTitle } from "@/components/Hero";
+import { PageTitle } from "@/components/PageTitle";
 import { CardSkeleton } from "@/components/Spinner";
 import { TiltCard } from "@/components/TiltCard";
 import { useApi } from "@/hooks/useApi";
@@ -24,9 +25,9 @@ export function PaperList() {
 
   return (
     <div className="space-y-8">
-      <Hero eyebrow="Papers" title="Choose a paper">
+      <PageTitle eyebrow="Papers" title="Choose a paper">
         <p>Answer on screen, or photograph your written answers and your MCQ sheet.</p>
-      </Hero>
+      </PageTitle>
 
       <section>
         <SectionTitle lead={papers ? `${papers.length} published` : undefined}>

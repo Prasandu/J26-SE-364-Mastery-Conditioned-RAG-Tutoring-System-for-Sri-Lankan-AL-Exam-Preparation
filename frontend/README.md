@@ -22,7 +22,8 @@ section per component:
 ## Run
 
 ```powershell
-copy .env.example .env   # Supabase URL + anon key, and each service's URL
+# Settings are the VITE_* names in the project's .env, one folder up (see the main README):
+# Supabase URL + anon key, and each service's URL.
 npm install
 npm run dev              # http://localhost:5180 - an origin every backend's CORS must allow
 npm run check            # lint, type-check, tests, build, audit

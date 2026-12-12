@@ -8,7 +8,9 @@ from pydantic import AliasChoices, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-REPO_ROOT_ENV = REPO_ROOT / ".env"
+# The whole project keeps one .env, two folders above the lab (services/lab). Only the LAB_
+# names in it are read here, plus the two provider keys named below.
+PROJECT_ENV = REPO_ROOT.parents[1] / ".env"
 
 
 class ConfigurationError(RuntimeError):
@@ -18,7 +20,7 @@ class ConfigurationError(RuntimeError):
 class Settings(BaseSettings):
     """Server-side configuration. Secrets come only from the environment or an untracked .env."""
 
-    model_config = SettingsConfigDict(env_prefix="LAB_", env_file=REPO_ROOT_ENV, extra="ignore")
+    model_config = SettingsConfigDict(env_prefix="LAB_", env_file=PROJECT_ENV, extra="ignore")
 
     environment: Literal["development", "test", "production"] = "development"
     repository: Literal["memory", "postgres"] = "memory"

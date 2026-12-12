@@ -19,7 +19,7 @@ schedule it. Every option uses the same idempotent consumer:
 |---|---|
 | `DATABASE_URL` | the planner's database (schema `planning`) |
 | `ASSESSMENT_SERVICE_URL` | assessment base URL; use https outside a private network |
-| `ASSESSMENT_SERVICE_API_KEY` | = assessment's `INTEGRATION_KEY_COMPONENT3` |
+| `ASSESSMENT_SERVICE_API_KEY` | = assessment's `INTEGRATION_KEY_COMPONENT3` (`ASSESSMENT_INTEGRATION_KEY_COMPONENT3` in the project's `.env`) |
 | `ASSESSMENT_FEED_INTERVAL_SECONDS` | worker mode; default 300 |
 | `ASSESSMENT_FEED_JITTER_SECONDS` | worker mode; default 30 |
 | `ASSESSMENT_FEED_MAX_PAGES` / `ASSESSMENT_FEED_PAGE_SIZE` | per round; defaults 20 / 500 |

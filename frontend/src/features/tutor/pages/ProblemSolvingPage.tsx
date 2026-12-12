@@ -1,5 +1,5 @@
 import { Button } from "@/components/Button";
-import { Hero } from "@/components/Hero";
+import { PageTitle } from "@/components/PageTitle";
 import { useEffect, useState } from "react";
 import { HintPanel } from "../components/hints/HintPanel";
 import { InterventionPanel } from "../components/learning_state/InterventionPanel";
@@ -224,9 +224,9 @@ export function ProblemSolvingPage() {
 
   return (
     <div className="space-y-5">
-      <Hero eyebrow="AI tutor" title="Review your mistakes">
+      <PageTitle eyebrow="AI tutor" title="Review your mistakes">
         <p>Try the questions you got wrong again. Ask for a hint when you are stuck.</p>
-      </Hero>
+      </PageTitle>
 
       <div className="flex min-h-[30rem] flex-col overflow-hidden rounded-3xl border border-white/80 bg-white/80 shadow-glass backdrop-blur-xl md:flex-row">
         <aside className="max-h-52 shrink-0 overflow-y-auto border-b border-slate-200/70 p-3 md:max-h-[70svh] md:w-64 md:border-b-0 md:border-r">

@@ -5,7 +5,7 @@ import { getPaper } from "@/api/papers";
 import { Badge } from "@/components/Badge";
 import { Card } from "@/components/Card";
 import { ErrorBox } from "@/components/ErrorBox";
-import { Hero } from "@/components/Hero";
+import { PageTitle } from "@/components/PageTitle";
 import { Spinner } from "@/components/Spinner";
 import { StartAttempt } from "@/features/attempt/StartAttempt";
 import { useApi } from "@/hooks/useApi";
@@ -36,9 +36,9 @@ export function PaperDetail() {
 
   return (
     <div className="space-y-6">
-      <Hero eyebrow="Paper" title={paper.title}>
+      <PageTitle eyebrow="Paper" title={paper.title}>
         {paperSubtitle(paper)}
-      </Hero>
+      </PageTitle>
 
       {made?.dropped && (
         <DroppedNote kept={made.kept} dropped={made.dropped} keptDespite={made.keptDespite} />

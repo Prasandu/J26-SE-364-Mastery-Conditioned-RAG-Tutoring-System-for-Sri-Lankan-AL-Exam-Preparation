@@ -30,7 +30,7 @@ def require_integration_caller(key: str | None = Security(_integration_key_heade
     if not any(configured.values()):
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE,
-            "Machine ingestion is switched off. Set INTEGRATION_KEY_COMPONENT2 in .env.",
+            "Machine ingestion is switched off. Set TUTOR_INTEGRATION_KEY_COMPONENT2 in .env.",
         )
     for caller, expected in configured.items():
         if expected and key and compare_digest(key.encode(), expected.encode()):

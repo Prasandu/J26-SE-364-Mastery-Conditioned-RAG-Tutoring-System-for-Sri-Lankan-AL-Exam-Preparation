@@ -7,7 +7,7 @@ import type { Counts, GeneratedPaper } from "@/api/types";
 import { Button } from "@/components/Button";
 import { Card, SectionHeading } from "@/components/Card";
 import { ErrorBox } from "@/components/ErrorBox";
-import { Hero } from "@/components/Hero";
+import { PageTitle } from "@/components/PageTitle";
 import { Spinner } from "@/components/Spinner";
 import type { Step } from "@/components/Steps";
 import { Steps } from "@/components/Steps";
@@ -116,12 +116,12 @@ export function GeneratePage() {
 
   return (
     <div className="space-y-8">
-      <Hero eyebrow="Model papers" title="Make a paper from the syllabus">
+      <PageTitle eyebrow="Model papers" title="Make a paper from the syllabus">
         <p>
           Choose the topics and how many questions of each kind. The time allowed follows the real
           examination, and the paper is saved as a draft for you to check.
         </p>
-      </Hero>
+      </PageTitle>
 
       <div className="flex flex-wrap justify-end gap-3">
         <Link to="/admin/papers">
@@ -275,7 +275,7 @@ function writingSteps(seconds: number, questions: number): Step[] {
 
 function hintFor(message: string): string | undefined {
   if (message.includes("No AI model")) {
-    return "Set an AI key in the service .env file, then restart it.";
+    return "Set an AI key in the project's .env file, then restart the service.";
   }
   if (message.includes("Nothing usable")) {
     return "Try fewer questions at once, or pick more topics to draw from.";

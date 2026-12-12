@@ -8,7 +8,7 @@ import { Button } from "@/components/Button";
 import { Card, SectionHeading } from "@/components/Card";
 import { ErrorBox } from "@/components/ErrorBox";
 import { FileField } from "@/components/FileField";
-import { Hero } from "@/components/Hero";
+import { PageTitle } from "@/components/PageTitle";
 
 /**
  * Create a past paper from its own PDF, shown to students as-is, instead of
@@ -46,10 +46,10 @@ export function PastPaperImportPage() {
 
   return (
     <div className="space-y-6">
-      <Hero eyebrow="Admin" title="Past paper (PDF)">
+      <PageTitle eyebrow="Admin" title="Past paper (PDF)">
         Upload the real exam PDF - students see it directly, not a transcription. Add its questions
         and a marking scheme afterward, from the paper&apos;s own page.
-      </Hero>
+      </PageTitle>
 
       <Card>
         <form onSubmit={submit} className="space-y-4">

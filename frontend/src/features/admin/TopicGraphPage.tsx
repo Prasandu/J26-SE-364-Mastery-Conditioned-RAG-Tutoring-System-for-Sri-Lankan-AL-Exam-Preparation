@@ -12,7 +12,7 @@ import { Badge } from "@/components/Badge";
 import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
 import { EmptyState, ErrorBox } from "@/components/ErrorBox";
-import { Hero } from "@/components/Hero";
+import { PageTitle } from "@/components/PageTitle";
 import { Spinner } from "@/components/Spinner";
 import { useApi } from "@/hooks/useApi";
 import { readAdminRef, saveAdminRef } from "@/lib/teacher";
@@ -116,11 +116,11 @@ export function TopicGraphPage() {
 
   return (
     <div className="space-y-5">
-      <Hero
+      <PageTitle
         eyebrow="Admin"
         title="Syllabus graph"
         actions={
-          <Button onClick={() => void runDerivation()} disabled={deriving} variant="light">
+          <Button onClick={() => void runDerivation()} disabled={deriving} variant="secondary">
             {deriving ? "Reading the syllabus..." : "Propose edges from the syllabus"}
           </Button>
         }
@@ -128,7 +128,7 @@ export function TopicGraphPage() {
         Which topics a topic needs first, and which belong together. Approved edges are used to
         retrieve the right material when a practice paper is written, and to tell a student which
         weak topic is holding others back. Nothing is used until you approve it.
-      </Hero>
+      </PageTitle>
 
       <Card>
         <div className="flex flex-wrap items-center gap-3">

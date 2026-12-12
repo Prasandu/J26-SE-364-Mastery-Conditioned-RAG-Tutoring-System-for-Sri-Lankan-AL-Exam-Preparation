@@ -12,7 +12,7 @@ import { Badge } from "@/components/Badge";
 import { Button } from "@/components/Button";
 import { Card, SectionHeading } from "@/components/Card";
 import { EmptyState, ErrorBox } from "@/components/ErrorBox";
-import { Hero } from "@/components/Hero";
+import { PageTitle } from "@/components/PageTitle";
 import { Spinner } from "@/components/Spinner";
 import { useApi } from "@/hooks/useApi";
 import { readAdminRef, saveAdminRef } from "@/lib/teacher";
@@ -51,17 +51,17 @@ export function SuggestionsPage() {
 
   return (
     <div className="space-y-5">
-      <Hero
+      <PageTitle
         eyebrow="Admin"
         title="Topic suggestions"
         actions={
-          <Button variant="light" disabled={classifying} onClick={() => void runClassifier()}>
+          <Button variant="secondary" disabled={classifying} onClick={() => void runClassifier()}>
             {classifying ? "Asking the model..." : "Classify untagged questions"}
           </Button>
         }
       >
         {suggestions ? `${suggestions.length} waiting for review` : "Loading..."}
-      </Hero>
+      </PageTitle>
 
       {classifyError && <ErrorBox message={classifyError} />}
       {error && <ErrorBox message={error} />}

@@ -1,8 +1,6 @@
 import type { ReactNode } from "react";
 
-import { BannerAtom } from "../../components/Hero";
-
-/** Page title banner: a small label, the title, and an optional description. */
+/** Page title: a small label, the title, and an optional description. */
 export default function PageHeader({
   eyebrow,
   title,
@@ -15,19 +13,19 @@ export default function PageHeader({
   children?: ReactNode;
 }) {
   return (
-    // The same dark glass banner as the rest of the site (see components/Hero).
-    <header className="page-banner relative overflow-hidden rounded-[2rem] text-white shadow-2xl shadow-brand-900/30">
-      <div aria-hidden="true" className="hero-grid absolute inset-0" />
-      <BannerAtom />
-      <div className="relative px-6 py-7 sm:px-9 sm:py-9 sm:pr-64">
-        <span className="inline-flex items-center rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.15em] text-brand-100 backdrop-blur">
+    // The same slim glass strip as the rest of the site (see components/PageTitle).
+    // The space at the right-hand end is for the notification bell (see PlanningLayout).
+    <header className="flex items-center gap-5 rounded-3xl border border-white/80 bg-white/75 py-4 pl-5 pr-16 shadow-glass backdrop-blur-xl sm:pl-6">
+      <span aria-hidden="true" className="glass-ball hidden size-10 shrink-0 sm:block" />
+      <div className="min-w-0 flex-1">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-600">
           {eyebrow}
-        </span>
-        <h2 className="mt-3 text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">
+        </p>
+        <h2 className="text-xl font-semibold leading-tight tracking-tight text-slate-900 sm:text-2xl">
           {title}
         </h2>
         {description ? (
-          <p className="mt-2 max-w-2xl text-sm text-brand-100 sm:text-base">{description}</p>
+          <p className="mt-1 max-w-3xl text-sm text-slate-600">{description}</p>
         ) : null}
         {children}
       </div>

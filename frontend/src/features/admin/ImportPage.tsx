@@ -8,7 +8,7 @@ import { Button } from "@/components/Button";
 import { Card, SectionHeading } from "@/components/Card";
 import { ErrorBox } from "@/components/ErrorBox";
 import { FileField } from "@/components/FileField";
-import { Hero } from "@/components/Hero";
+import { PageTitle } from "@/components/PageTitle";
 import { PdfViewer } from "@/components/PdfViewer";
 
 /**
@@ -45,10 +45,10 @@ export function ImportPage() {
 
   return (
     <div className="space-y-6">
-      <Hero eyebrow="Admin" title="Import a marking scheme">
+      <PageTitle eyebrow="Admin" title="Import a marking scheme">
         A scanned marking scheme, read by the vision model into a draft you check before anything
         is created - nothing is saved until you submit the reviewed draft below.
-      </Hero>
+      </PageTitle>
 
       {!result && <ExtractForm onExtracted={onExtracted} />}
 

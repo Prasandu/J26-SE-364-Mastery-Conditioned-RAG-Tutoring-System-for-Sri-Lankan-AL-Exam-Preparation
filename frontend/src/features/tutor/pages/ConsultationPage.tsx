@@ -1,5 +1,5 @@
 import { Button } from "@/components/Button";
-import { Hero } from "@/components/Hero";
+import { PageTitle } from "@/components/PageTitle";
 import { useEffect, useState } from "react";
 import { FormattedText } from "../components/tutor/FormattedText";
 import { useAuth } from "../contexts/AuthContext";
@@ -29,9 +29,9 @@ export function ConsultationPage() {
 
   return (
     <div className="space-y-5">
-      <Hero eyebrow="AI tutor" title="How are you doing?">
+      <PageTitle eyebrow="AI tutor" title="How are you doing?">
         <p>A quick check-in based on your recent practice.</p>
-      </Hero>
+      </PageTitle>
 
       <div className="mx-auto max-w-2xl">
         {loading && <p className="text-slate-400">Thinking about how to best support you...</p>}

@@ -111,7 +111,7 @@ function readingSteps(seconds: number): Step[] {
 
 function hintFor(message: string): string | undefined {
   if (message.includes("switched off")) {
-    return "Set a vision model key in the service .env file, then restart it.";
+    return "Set a vision model key in the project's .env file, then restart the service.";
   }
   if (message.includes("429") || message.toLowerCase().includes("quota")) {
     return "The free daily limit for reading pages is used up. Try again tomorrow, or type the answer.";

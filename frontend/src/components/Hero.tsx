@@ -43,7 +43,7 @@ export function Hero({ eyebrow, title, children, actions, aside }: Props) {
 }
 
 /** A glass nucleus with two electrons circling it, drawn in CSS. Decoration only. */
-function BannerAtom() {
+export function BannerAtom() {
   return (
     <div
       aria-hidden="true"

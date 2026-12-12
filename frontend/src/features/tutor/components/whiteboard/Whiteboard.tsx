@@ -169,7 +169,7 @@ export function Whiteboard({
   return (
     <section
       aria-label={labels.section}
-      className="space-y-4 rounded-xl border border-slate-200 bg-white p-4"
+      className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm"
       lang={response.language}
     >
       {result.status === "partially_verified" ? (

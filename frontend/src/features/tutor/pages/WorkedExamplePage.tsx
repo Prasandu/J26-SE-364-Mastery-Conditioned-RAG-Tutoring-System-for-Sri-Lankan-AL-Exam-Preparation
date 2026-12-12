@@ -1,4 +1,5 @@
 import { Button } from "@/components/Button";
+import { Hero } from "@/components/Hero";
 import { useState, type FormEvent } from "react";
 
 import { Whiteboard } from "../components/whiteboard/Whiteboard";
@@ -36,58 +37,61 @@ export function WorkedExamplePage() {
     }
   }
 
-  const field = "mt-1 w-full rounded-lg border border-slate-300 px-3 py-2";
+  const field =
+    "mt-1 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 shadow-inner shadow-slate-900/5 transition focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-400/15";
   return (
-    <div className="space-y-4">
-      <h2 className="text-lg font-semibold text-slate-900">
-        Worked example: concentration of a solution
-      </h2>
-      <p className="text-sm text-slate-600">
-        Enter your own values. Every step is calculated and checked by the server, not written by an
-        AI.
-      </p>
-      <form className="grid gap-3 sm:grid-cols-2" onSubmit={submit}>
-        <label className="text-sm">
-          Solute formula
-          <input className={field} onChange={(e) => setSolute(e.target.value)} value={solute} />
-        </label>
-        <label className="text-sm">
-          Mass (g)
-          <input
-            className={field}
-            inputMode="decimal"
-            onChange={(e) => setMass(e.target.value)}
-            value={mass}
-          />
-        </label>
-        <label className="text-sm">
-          Molar mass (g mol⁻¹)
-          <input
-            className={field}
-            inputMode="decimal"
-            onChange={(e) => setMolarMass(e.target.value)}
-            value={molarMass}
-          />
-        </label>
-        <label className="text-sm">
-          Volume of solution (cm³)
-          <input
-            className={field}
-            inputMode="decimal"
-            onChange={(e) => setVolume(e.target.value)}
-            value={volume}
-          />
-        </label>
-        <Button className="sm:col-span-2" disabled={loading} type="submit">
-          {loading ? "Working it out..." : "Show worked steps"}
-        </Button>
-      </form>
-      {error ? (
-        <p className="text-sm text-red-700" role="alert">
-          {error}
+    <div className="space-y-5">
+      <Hero eyebrow="AI tutor" title="Worked example: concentration of a solution">
+        <p>
+          Enter your own values. Every step is calculated and checked by the server, not written by
+          an AI.
         </p>
-      ) : null}
-      {result ? <Whiteboard result={result} /> : null}
+      </Hero>
+
+      <div className="mx-auto max-w-3xl space-y-4 rounded-3xl border border-white/80 bg-white/80 p-6 shadow-glass backdrop-blur-xl sm:p-8">
+        <form className="grid gap-3 sm:grid-cols-2" onSubmit={submit}>
+          <label className="text-sm">
+            Solute formula
+            <input className={field} onChange={(e) => setSolute(e.target.value)} value={solute} />
+          </label>
+          <label className="text-sm">
+            Mass (g)
+            <input
+              className={field}
+              inputMode="decimal"
+              onChange={(e) => setMass(e.target.value)}
+              value={mass}
+            />
+          </label>
+          <label className="text-sm">
+            Molar mass (g mol⁻¹)
+            <input
+              className={field}
+              inputMode="decimal"
+              onChange={(e) => setMolarMass(e.target.value)}
+              value={molarMass}
+            />
+          </label>
+          <label className="text-sm">
+            Volume of solution (cm³)
+            <input
+              className={field}
+              inputMode="decimal"
+              onChange={(e) => setVolume(e.target.value)}
+              value={volume}
+            />
+          </label>
+          <Button className="sm:col-span-2" disabled={loading} type="submit">
+            {loading ? "Working it out..." : "Show worked steps"}
+          </Button>
+        </form>
+        {error ? (
+          <p className="text-sm text-rose-700" role="alert">
+            {error}
+          </p>
+        ) : null}
+        {result ? <Whiteboard result={result} /> : null}
+      </div>
     </div>
   );
 }

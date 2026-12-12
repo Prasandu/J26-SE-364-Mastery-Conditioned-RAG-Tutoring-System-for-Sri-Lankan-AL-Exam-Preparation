@@ -7,6 +7,7 @@ import { Badge } from "@/components/Badge";
 import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
 import { EmptyState, ErrorBox } from "@/components/ErrorBox";
+import { Hero } from "@/components/Hero";
 import { Spinner } from "@/components/Spinner";
 import { useApi } from "@/hooks/useApi";
 
@@ -39,19 +40,23 @@ export function PapersListPage() {
 
   return (
     <div className="space-y-5">
+      <Hero eyebrow="Admin" title="Papers and marking schemes">
+        Every paper, grouped by who made it. Open one to see its questions and schemes.
+      </Hero>
+
       <div className="flex flex-wrap items-center gap-3">
         <input
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Search by title..."
           aria-label="Search papers by title"
-          className="w-64 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+          className="field w-64 px-3 py-2 text-sm"
         />
         <select
           value={status}
           onChange={(event) => setStatus(event.target.value as ContentStatus | "")}
           aria-label="Filter by status"
-          className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+          className="field px-3 py-2 text-sm"
         >
           <option value="">Any status</option>
           <option value="draft">Draft</option>
@@ -78,7 +83,7 @@ export function PapersListPage() {
       {selectedGroup && (
         <div className="space-y-3">
           <Button variant="secondary" onClick={() => setSelected(null)}>
-            &larr; All papers
+            All papers
           </Button>
           <Card>
             <p className="font-medium text-slate-900">{selectedGroup.label}</p>
@@ -136,7 +141,7 @@ function GroupTile({ group, onOpen }: { readonly group: Group; readonly onOpen: 
     <button
       type="button"
       onClick={onOpen}
-      className="flex h-20 flex-col items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white p-2 text-center shadow-sm transition hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md"
+      className="flex h-20 flex-col items-center justify-center gap-1 rounded-2xl border border-white/80 bg-white/80 p-2 text-center shadow-glass backdrop-blur-xl transition hover:-translate-y-1 hover:border-brand-200 hover:bg-white"
     >
       <p className="line-clamp-2 break-all text-sm font-medium text-slate-900">{group.label}</p>
       <p className="text-xs text-slate-500">

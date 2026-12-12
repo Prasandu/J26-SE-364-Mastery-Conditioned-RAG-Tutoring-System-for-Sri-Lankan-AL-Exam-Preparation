@@ -170,7 +170,7 @@ export default function RoadmapSection({
           ))}
         </ol>
       ) : (
-        <p className="mt-4 rounded-3xl border border-slate-100 bg-white shadow-card p-5 text-slate-600">
+        <p className="mt-4 rounded-3xl border border-white/80 bg-white/80 shadow-glass backdrop-blur-xl p-5 text-slate-600">
           Your roadmap will appear once your plan has topics and study time.
         </p>
       )}

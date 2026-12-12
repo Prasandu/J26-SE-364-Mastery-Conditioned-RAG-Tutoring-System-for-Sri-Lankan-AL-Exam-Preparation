@@ -7,6 +7,7 @@ import { Badge } from "@/components/Badge";
 import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
 import { EmptyState, ErrorBox } from "@/components/ErrorBox";
+import { Hero } from "@/components/Hero";
 import { Spinner } from "@/components/Spinner";
 import { useApi } from "@/hooks/useApi";
 
@@ -64,12 +65,9 @@ export function UsersPage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight">User management</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Manage account roles and access. New registrations are students by default.
-        </p>
-      </div>
+      <Hero eyebrow="Admin" title="User management">
+        Manage account roles and access. New registrations are students by default.
+      </Hero>
 
       {actionError && <ErrorBox message={actionError} />}
       {error && <ErrorBox message={error} />}
@@ -85,7 +83,7 @@ export function UsersPage() {
             onChange={(event) => setForm({ ...form, name: event.target.value })}
             placeholder="Full name"
             aria-label="Full name"
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+            className="field px-3 py-2 text-sm"
           />
           <input
             required
@@ -94,7 +92,7 @@ export function UsersPage() {
             onChange={(event) => setForm({ ...form, email: event.target.value })}
             placeholder="Email address"
             aria-label="Email address"
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+            className="field px-3 py-2 text-sm"
           />
           <input
             required
@@ -104,13 +102,13 @@ export function UsersPage() {
             onChange={(event) => setForm({ ...form, password: event.target.value })}
             placeholder="Temporary password"
             aria-label="Temporary password"
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+            className="field px-3 py-2 text-sm"
           />
           <select
             value={form.role}
             onChange={(event) => setForm({ ...form, role: event.target.value as UserRole })}
             aria-label="Account role"
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-brand-500 focus:outline-none"
+            className="field px-3 py-2 text-sm text-slate-700"
           >
             {ROLES.map((role) => (
               <option key={role} value={role}>
@@ -152,7 +150,7 @@ export function UsersPage() {
                           value={user.role}
                           disabled={busyId === user.id}
                           onChange={(event) => void changeRole(user, event.target.value as UserRole)}
-                          className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-700 focus:border-brand-500 focus:outline-none"
+                          className="field px-2.5 py-1.5 text-sm text-slate-700"
                         >
                           {ROLES.map((role) => (
                             <option key={role} value={role}>

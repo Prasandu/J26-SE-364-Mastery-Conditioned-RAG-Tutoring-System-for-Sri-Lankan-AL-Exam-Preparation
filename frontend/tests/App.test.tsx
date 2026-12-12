@@ -28,13 +28,13 @@ describe("App routes", () => {
     renderAt("/");
 
     const nav = await screen.findByRole("navigation", { name: "Main" });
-    expect(nav.querySelector('a[href="/tutor"]')?.textContent).toBe("AI tutor");
 
-    // The rest sit in two groups, each opened by its own button.
+    // The links sit in three groups, each opened by its own button.
     for (const [group, label, href] of [
       ["Learn", "Virtual Lab", "/lab"],
       ["Learn", "Papers", "/papers"],
-      ["Progress", "Study plan", "/planning"],
+      ["Progress", "Study plan", "/planning/plan"],
+      ["AI tutor", "Chat", "/tutor/chat"],
     ]) {
       const button = within(nav).getByRole("button", { name: group });
       if (button.getAttribute("aria-expanded") !== "true") {
@@ -66,6 +66,6 @@ describe("App routes", () => {
     renderAt("/lab");
 
     const link = await screen.findByRole("link", { name: /Open the Virtual Lab/ });
-    expect(link).toHaveAttribute("href", "http://localhost:5174");
+    expect(link).toHaveAttribute("href", "/lab-app/");
   });
 });

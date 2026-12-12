@@ -36,7 +36,7 @@ export function PdfViewer({ fileUrl }: { readonly fileUrl: string }) {
             onClick={() => setScale((current) => Math.max(MIN_SCALE, Number((current - SCALE_STEP).toFixed(2))))}
             disabled={scale <= MIN_SCALE}
             aria-label="Zoom out"
-            className="flex size-7 items-center justify-center rounded-lg border border-slate-300 text-slate-600 hover:bg-white disabled:opacity-40"
+            className="flex size-7 items-center justify-center rounded-full border border-slate-300 bg-white/80 text-slate-600 transition hover:border-brand-300 hover:bg-white disabled:opacity-40"
           >
             &minus;
           </button>
@@ -48,7 +48,7 @@ export function PdfViewer({ fileUrl }: { readonly fileUrl: string }) {
             onClick={() => setScale((current) => Math.min(MAX_SCALE, Number((current + SCALE_STEP).toFixed(2))))}
             disabled={scale >= MAX_SCALE}
             aria-label="Zoom in"
-            className="flex size-7 items-center justify-center rounded-lg border border-slate-300 text-slate-600 hover:bg-white disabled:opacity-40"
+            className="flex size-7 items-center justify-center rounded-full border border-slate-300 bg-white/80 text-slate-600 transition hover:border-brand-300 hover:bg-white disabled:opacity-40"
           >
             +
           </button>

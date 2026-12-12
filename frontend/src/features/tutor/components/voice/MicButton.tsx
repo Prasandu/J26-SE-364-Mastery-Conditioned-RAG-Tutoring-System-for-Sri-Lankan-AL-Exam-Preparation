@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useAudioRecorder } from "../../hooks/useAudioRecorder";
+import { MicIcon, StopIcon } from "../icons";
 import { transcribeAudio } from "../../services/voiceApi";
 
 interface MicButtonProps {
@@ -38,13 +39,17 @@ export function MicButton({ language, onTranscribed, disabled }: MicButtonProps)
         onClick={handleClick}
         disabled={disabled || transcribing}
         title={isRecording ? "Stop recording" : "Record a question"}
-        className={`rounded-full p-2 text-lg disabled:opacity-50 ${
-          isRecording ? "animate-pulse bg-red-600 text-white" : "bg-slate-200 text-slate-700"
+        className={`grid size-10 place-items-center rounded-full transition disabled:opacity-50 ${
+          isRecording
+            ? "animate-pulse bg-rose-600 text-white"
+            : "bg-brand-50 text-brand-600 hover:bg-brand-100"
         }`}
       >
-        {transcribing ? "..." : "🎤"}
+        {transcribing && "..."}
+        {!transcribing &&
+          (isRecording ? <StopIcon className="size-5" /> : <MicIcon className="size-5" />)}
       </button>
-      {error && <span className="text-xs text-red-600">{error}</span>}
+      {error && <span className="text-xs text-rose-600">{error}</span>}
     </div>
   );
 }

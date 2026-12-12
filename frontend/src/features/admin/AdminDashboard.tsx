@@ -6,6 +6,7 @@ import { listResources } from "@/api/resources";
 import { Badge, type BadgeTone } from "@/components/Badge";
 import { Card } from "@/components/Card";
 import { ErrorBox } from "@/components/ErrorBox";
+import { Hero } from "@/components/Hero";
 import { CardSkeleton } from "@/components/Spinner";
 import { useAuth } from "@/hooks/useAuth";
 import { useApi } from "@/hooks/useApi";
@@ -149,7 +150,7 @@ export function AdminDashboard() {
       )}
 
       <div>
-        <h2 className="text-sm font-medium uppercase tracking-wide text-slate-400">Quick actions</h2>
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">Quick actions</h2>
         <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {TASKS.map((task) => (
             <Link key={task.to} to={task.to}>
@@ -167,12 +168,9 @@ export function AdminDashboard() {
 
 function Header({ firstName }: { readonly firstName: string | undefined }) {
   return (
-    <div>
-      <h1 className="text-xl font-semibold text-slate-900">
-        {firstName ? `Welcome back, ${firstName}` : "Dashboard"}
-      </h1>
-      <p className="mt-1 text-sm text-slate-500">An overview of what the content needs from you.</p>
-    </div>
+    <Hero eyebrow="Admin" title={firstName ? `Welcome back, ${firstName}` : "Dashboard"}>
+      An overview of what the content needs from you.
+    </Hero>
   );
 }
 
@@ -196,7 +194,7 @@ function Stat({
         <p className="text-xs uppercase tracking-wide text-slate-400">{label}</p>
         <Badge tone={tone}>{count > 0 ? countLabel : "all clear"}</Badge>
       </div>
-      <p className="mt-2 text-2xl font-semibold text-slate-900">{value}</p>
+      <p className="mt-2 text-3xl font-semibold tracking-tight tabular-nums text-brand-700">{value}</p>
     </Card>
   );
   return to ? (

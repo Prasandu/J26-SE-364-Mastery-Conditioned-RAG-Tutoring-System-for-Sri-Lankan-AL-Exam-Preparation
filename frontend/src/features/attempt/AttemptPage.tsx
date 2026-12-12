@@ -7,8 +7,10 @@ import { getPaper, getPaperFile } from "@/api/papers";
 import type { AnswerInput, AnswerOut, Attempt, PaperDetail } from "@/api/types";
 import { Badge } from "@/components/Badge";
 import { Button } from "@/components/Button";
+import { buttonClass } from "@/components/buttonStyle";
 import { Card } from "@/components/Card";
 import { ErrorBox } from "@/components/ErrorBox";
+import { Hero } from "@/components/Hero";
 import { PdfViewer } from "@/components/PdfViewer";
 import { Spinner } from "@/components/Spinner";
 import { answerableQuestions, hasMcq, isMcq, optionLabels } from "@/lib/questions";
@@ -284,13 +286,13 @@ export function AttemptPage() {
           <div className="mt-4 flex flex-wrap gap-3">
             <Link
               to="/papers"
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-600 px-5 py-2.5 text-sm font-medium text-white shadow-md shadow-brand-600/25 transition hover:bg-brand-700 hover:shadow-lg"
+              className={buttonClass()}
             >
               Try another paper
             </Link>
             <Link
               to="/my-results"
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-slate-300 bg-white/80 px-5 py-2.5 text-sm font-medium text-slate-700 backdrop-blur transition hover:border-brand-300 hover:bg-white"
+              className={buttonClass("secondary")}
             >
               See all my results
             </Link>
@@ -301,7 +303,7 @@ export function AttemptPage() {
         </Card>
       ) : (
         <>
-          <Card className="sticky top-4 z-10">
+          <Card className="sticky top-24 z-10">
             <div className="mb-3">
               <ExamTimer
                 expiresAt={attempt.expires_at}
@@ -391,21 +393,17 @@ export function AttemptPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <Link to={`/papers/${paper.id}`} className="text-sm text-brand-700 hover:underline">
-          &larr; Back to the paper
-        </Link>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">{paper.title}</h1>
-        <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-500">
+      <Hero eyebrow={locked ? "Your result" : "Your attempt"} title={paper.title}>
+        <p className="flex flex-wrap items-center gap-2 text-sm">
           <span>Student {attempt.student_ref}</span>
           <Badge tone={locked ? "good" : "neutral"}>{attempt.status.replace("_", " ")}</Badge>
           <span>marking scheme v{attempt.scheme_version}</span>
         </p>
-      </div>
+      </Hero>
 
       {paper.has_pdf ? (
         <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
-          <div className="h-[75vh] lg:sticky lg:top-4">
+          <div className="h-[75vh] lg:sticky lg:top-24">
             {pdfUrl ? (
               <PdfViewer fileUrl={pdfUrl} />
             ) : (

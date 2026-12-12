@@ -141,7 +141,7 @@ function SchemeRow({
               onChange={(event) => setApprover(event.target.value)}
               placeholder="Your name"
               aria-label="Approved by"
-              className="w-28 rounded-lg border border-slate-300 px-2 py-1.5 text-sm focus:border-brand-500 focus:outline-none"
+              className="field w-28 px-2 py-1.5 text-sm"
             />
             <Button
               variant="secondary"

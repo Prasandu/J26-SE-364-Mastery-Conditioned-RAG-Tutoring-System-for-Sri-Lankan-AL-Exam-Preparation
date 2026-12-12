@@ -106,13 +106,9 @@ export function GeneratePage() {
   if (made) {
     return (
       <div className="space-y-5">
-        <button
-          type="button"
-          onClick={() => setMade(null)}
-          className="text-sm text-brand-700 hover:underline"
-        >
-          &larr; Generate another
-        </button>
+        <Button variant="secondary" size="sm" onClick={() => setMade(null)}>
+          Generate another
+        </Button>
         <CheckPaper made={made} onPublished={() => setPublished(true)} />
       </div>
     );
@@ -181,7 +177,7 @@ export function GeneratePage() {
               onChange={(event) => setTitle(event.target.value)}
               maxLength={200}
               placeholder={defaultTitle(chosen)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+              className="field mt-1 w-full px-3 py-2 text-sm"
             />
 
             <div className="mt-4">
@@ -239,7 +235,7 @@ function CountField({
         max={max}
         value={value}
         onChange={(event) => onChange(clamp(Number(event.target.value), max))}
-        className="w-20 rounded-lg border border-slate-300 px-3 py-2 text-right text-sm tabular-nums focus:border-brand-500 focus:outline-none"
+        className="field w-20 px-3 py-2 text-right text-sm tabular-nums"
       />
     </div>
   );

@@ -3,9 +3,11 @@ import { Link, useNavigate } from "react-router-dom";
 
 import { ApiError } from "@/api/client";
 import { Button } from "@/components/Button";
-import { Card } from "@/components/Card";
 import { ErrorBox } from "@/components/ErrorBox";
 import { useAuth } from "@/hooks/useAuth";
+
+import { AuthShell } from "./AuthShell";
+import { FIELD, FIELD_LABEL } from "./fieldStyle";
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -30,15 +32,15 @@ export function LoginPage() {
   }
 
   return (
-    <Card className="mx-auto max-w-md">
-      <h1 className="text-lg font-medium">Sign in</h1>
-      <p className="mt-1 text-sm text-slate-500">
+    <AuthShell>
+      <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">Sign in</h1>
+      <p className="mt-2 text-sm text-slate-600">
         One account works everywhere - practising, answering a paper, and seeing your own results.
       </p>
 
       <form onSubmit={submit} className="mt-5 space-y-4">
-        <div className="space-y-1">
-          <label htmlFor="login-email" className="block text-sm text-slate-600">
+        <div className="space-y-1.5">
+          <label htmlFor="login-email" className={FIELD_LABEL}>
             Email
           </label>
           <input
@@ -47,12 +49,12 @@ export function LoginPage() {
             required
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+            className={FIELD}
           />
         </div>
 
-        <div className="space-y-1">
-          <label htmlFor="login-password" className="block text-sm text-slate-600">
+        <div className="space-y-1.5">
+          <label htmlFor="login-password" className={FIELD_LABEL}>
             Password
           </label>
           <input
@@ -61,11 +63,11 @@ export function LoginPage() {
             required
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+            className={FIELD}
           />
         </div>
 
-        <Button type="submit" disabled={busy} className="w-full">
+        <Button type="submit" size="lg" disabled={busy} className="w-full">
           {busy ? "Signing in..." : "Sign in"}
         </Button>
 
@@ -78,6 +80,6 @@ export function LoginPage() {
           Sign up
         </Link>
       </p>
-    </Card>
+    </AuthShell>
   );
 }

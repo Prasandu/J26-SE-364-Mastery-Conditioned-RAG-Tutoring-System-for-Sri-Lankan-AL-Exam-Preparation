@@ -8,7 +8,7 @@ interface Props {
 export function Card({ children, className = "" }: Props) {
   return (
     <div
-      className={`rounded-3xl border border-white/70 bg-white/80 p-5 shadow-lg shadow-brand-900/5 backdrop-blur-xl sm:p-6 ${className}`}
+      className={`rounded-3xl border border-white/80 bg-white/80 p-5 shadow-glass backdrop-blur-xl sm:p-6 ${className}`}
     >
       {children}
     </div>

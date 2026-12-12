@@ -7,6 +7,7 @@ import { Badge } from "@/components/Badge";
 import { EmptyState, ErrorBox } from "@/components/ErrorBox";
 import { Hero, SectionTitle } from "@/components/Hero";
 import { CardSkeleton } from "@/components/Spinner";
+import { TiltCard } from "@/components/TiltCard";
 import { useApi } from "@/hooks/useApi";
 import { useAuth } from "@/hooks/useAuth";
 import { paperSubtitle } from "@/lib/format";
@@ -64,26 +65,28 @@ export function PaperList() {
 function PaperCard({ paper }: { readonly paper: PaperSummary }) {
   return (
     <Link to={`/papers/${paper.id}`} className="group block h-full">
-      <article className="relative flex h-full flex-col overflow-hidden rounded-3xl border border-white/70 bg-white/75 shadow-lg shadow-brand-900/5 backdrop-blur-xl transition group-hover:-translate-y-1.5 group-hover:bg-white group-hover:shadow-xl group-hover:shadow-brand-900/10">
-        <div className="h-1.5 bg-linear-to-r from-brand-600 via-brand-400 to-brand-200" />
+      <TiltCard className="rounded-3xl">
+        <article className="relative flex h-full flex-col overflow-hidden rounded-3xl border border-white/80 bg-white/80 shadow-glass backdrop-blur-xl transition group-hover:bg-white group-hover:shadow-2xl group-hover:shadow-brand-900/20">
+          <div className="h-1.5 bg-linear-to-r from-brand-600 via-brand-400 to-brand-200" />
 
-        <div className="flex flex-1 flex-col p-6">
-          <div className="flex items-start justify-between gap-3">
-            <h3 className="font-medium leading-snug text-slate-900">{paper.title}</h3>
-            <Badge tone={paper.kind === "past" ? "neutral" : "good"}>
-              {paper.kind === "model" ? "practice" : paper.kind}
-            </Badge>
-          </div>
-          <p className="mt-2 text-sm text-slate-500">{paperSubtitle(paper)}</p>
+          <div className="flex flex-1 flex-col p-6">
+            <div className="flex items-start justify-between gap-3">
+              <h3 className="font-medium leading-snug text-slate-900">{paper.title}</h3>
+              <Badge tone={paper.kind === "past" ? "neutral" : "good"}>
+                {paper.kind === "model" ? "practice" : paper.kind}
+              </Badge>
+            </div>
+            <p className="mt-2 text-sm text-slate-500">{paperSubtitle(paper)}</p>
 
-          <span className="mt-auto inline-flex w-fit items-center gap-1.5 rounded-full bg-brand-50 px-4 py-2 pt-2 text-sm font-medium text-brand-600 transition group-hover:bg-brand-600 group-hover:text-white">
-            Open paper
-            <span aria-hidden="true" className="transition group-hover:translate-x-0.5">
-              &rarr;
+            <span className="mt-auto inline-flex w-fit items-center gap-1.5 rounded-full bg-brand-50 px-4 py-2 pt-2 text-sm font-medium text-brand-600 transition group-hover:bg-brand-600 group-hover:text-white">
+              Open paper
+              <span aria-hidden="true" className="transition group-hover:translate-x-0.5">
+                &rarr;
+              </span>
             </span>
-          </span>
-        </div>
-      </article>
+          </div>
+        </article>
+      </TiltCard>
     </Link>
   );
 }

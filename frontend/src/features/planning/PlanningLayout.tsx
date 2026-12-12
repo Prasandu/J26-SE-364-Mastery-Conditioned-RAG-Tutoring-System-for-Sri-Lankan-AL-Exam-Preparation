@@ -21,7 +21,7 @@ export default function PlanningLayout() {
   }
   if (!session) {
     return (
-      <div className="bg-slate-100">
+      <div>
         <LoginPanel authError={authError} configurationError={configurationError} />
       </div>
     );

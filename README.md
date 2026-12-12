@@ -93,6 +93,10 @@ installed driver) and plain `postgresql://...` for the lab's `LAB_DATABASE_URL`.
    cd frontend; npm install; npm run dev   # http://localhost:5173
    ```
 
+   On Windows, `start-all.cmd` in this folder does step 3 for you: one window per
+   service. `start-all.cmd min` starts only the assessment service and the web app;
+   `start-all.cmd check` starts nothing and says what is ready.
+
 ## Between components
 
 - Endpoints the planner offers to the others: [services/planning/docs/api-contract.md](services/planning/docs/api-contract.md).

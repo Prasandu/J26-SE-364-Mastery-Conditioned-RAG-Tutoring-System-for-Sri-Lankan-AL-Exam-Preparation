@@ -91,7 +91,7 @@ export default function LoginPanel({ configurationError = "", authError = "" }: 
   const alert = "break-words rounded-2xl bg-rose-50 p-3 text-sm text-rose-900";
 
   return (
-    <div className="flex min-h-screen flex-col px-4 pb-6 pt-4 sm:px-6">
+    <div className="flex flex-col px-4 pb-6 pt-4 sm:px-6">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 rounded-[1.75rem] border border-slate-100 bg-white px-4 py-2.5 shadow-card">
         <div className="flex items-center gap-3">
           <span className="grid size-9 place-items-center rounded-full bg-brand-50 text-brand-600">
@@ -107,7 +107,7 @@ export default function LoginPanel({ configurationError = "", authError = "" }: 
       {/* The card is centred in the space under the top bar, so there is no big empty gap below it. */}
       <div className="flex flex-1 items-center py-6">
         <main className="mx-auto grid w-full max-w-6xl overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-card lg:min-h-[36rem] lg:grid-cols-[1.15fr_1fr]">
-          <aside className="relative order-2 flex items-center overflow-hidden bg-brand-600 p-8 text-white sm:p-10 lg:order-1 lg:p-12">
+          <aside className="hero-sky relative order-2 flex items-center overflow-hidden bg-brand-900 p-8 text-white sm:p-10 lg:order-1 lg:p-12">
             <div className="pointer-events-none absolute -right-20 -top-20 size-64 rounded-full bg-white/10" />
             <div className="pointer-events-none absolute -bottom-24 -left-12 size-56 rounded-full bg-white/5" />
             <div className="relative w-full">

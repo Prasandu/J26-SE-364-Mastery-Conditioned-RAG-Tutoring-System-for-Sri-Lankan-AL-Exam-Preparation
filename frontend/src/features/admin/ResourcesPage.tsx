@@ -8,7 +8,7 @@ import { Button } from "@/components/Button";
 import { Card, SectionHeading } from "@/components/Card";
 import { ErrorBox } from "@/components/ErrorBox";
 import { FileField } from "@/components/FileField";
-import { Hero } from "@/components/Hero";
+import { PageTitle } from "@/components/PageTitle";
 import { Spinner } from "@/components/Spinner";
 import { useApi } from "@/hooks/useApi";
 
@@ -25,10 +25,10 @@ export function ResourcesPage() {
 
   return (
     <div className="space-y-6">
-      <Hero eyebrow="Admin" title="Resource books">
+      <PageTitle eyebrow="Admin" title="Resource books">
         Reference material question generation can ground itself in - not past papers or marking
         schemes, those are entered directly (see Import a PDF).
-      </Hero>
+      </PageTitle>
 
       <UploadCard onUploaded={resources.reload} />
 

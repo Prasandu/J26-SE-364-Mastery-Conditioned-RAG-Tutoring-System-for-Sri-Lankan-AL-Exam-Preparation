@@ -14,6 +14,9 @@ const LAB_DEV_SERVER = process.env.LAB_DEV_SERVER ?? "http://localhost:5174";
 // The integrated web app for all four components (J26-SE-364).
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // The whole project keeps one .env, in its root folder. Only the VITE_* names in it
+  // reach the browser, so no secret may ever get a VITE_ name.
+  envDir: "..",
   // "@/..." means "src/...", so imports do not turn into ../../..
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },

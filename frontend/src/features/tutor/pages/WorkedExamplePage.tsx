@@ -1,5 +1,5 @@
 import { Button } from "@/components/Button";
-import { Hero } from "@/components/Hero";
+import { PageTitle } from "@/components/PageTitle";
 import { useState, type FormEvent } from "react";
 
 import { Whiteboard } from "../components/whiteboard/Whiteboard";
@@ -41,12 +41,12 @@ export function WorkedExamplePage() {
     "mt-1 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 shadow-inner shadow-slate-900/5 transition focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-400/15";
   return (
     <div className="space-y-5">
-      <Hero eyebrow="AI tutor" title="Worked example: concentration of a solution">
+      <PageTitle eyebrow="AI tutor" title="Worked example: concentration of a solution">
         <p>
           Enter your own values. Every step is calculated and checked by the server, not written by
           an AI.
         </p>
-      </Hero>
+      </PageTitle>
 
       <div className="mx-auto max-w-3xl space-y-4 rounded-3xl border border-white/80 bg-white/80 p-6 shadow-glass backdrop-blur-xl sm:p-8">
         <form className="grid gap-3 sm:grid-cols-2" onSubmit={submit}>

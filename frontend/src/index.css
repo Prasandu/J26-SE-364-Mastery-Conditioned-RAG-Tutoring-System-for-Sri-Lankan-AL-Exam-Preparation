@@ -33,6 +33,7 @@
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
@@ -47,7 +48,11 @@
 
 /* One soft shadow for cards, shared by every feature. */
 @theme {
-  --shadow-card: 0 10px 30px -12px rgb(15 31 51 / 0.12), 0 2px 6px -2px rgb(15 31 51 / 0.06);
+  --shadow-card: 0 22px 44px -22px rgb(0 27 72 / 0.25), 0 3px 8px -3px rgb(0 27 72 / 0.08);
+  /* The same, with a line of light along the top edge, for glass panels. */
+  --shadow-glass:
+    inset 0 1px 0 rgb(255 255 255 / 0.9), 0 22px 44px -22px rgb(0 27 72 / 0.28),
+    0 3px 8px -3px rgb(0 27 72 / 0.1);
 }
 
 /* Small uppercase label above titles, e.g. "YOUR PLAN". */
@@ -62,4 +67,158 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-brand-600);
+}
+
+/* Motion. The animations fill backwards only: once one has finished it leaves no
+   transform behind, so a dialog inside the page still sits on the window. */
+@theme {
+  --animate-rise: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  --animate-page: rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-orbit: orbit 14s linear infinite;
+  --animate-sheen: sheen 6s ease-in-out infinite;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(1.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-0.8rem);
+    }
+  }
+  @keyframes orbit {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes sheen {
+    0%,
+    100% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+  }
+}
+
+/* The night-blue sky behind the 3D molecule. */
+.hero-sky {
+  background:
+    radial-gradient(60% 55% at 72% 46%, rgb(1 138 190 / 0.42), transparent 70%),
+    radial-gradient(45% 40% at 18% 12%, rgb(2 69 122 / 0.55), transparent 70%),
+    radial-gradient(50% 45% at 85% 100%, rgb(151 202 219 / 0.16), transparent 70%),
+    linear-gradient(180deg, #00122f 0%, var(--color-brand-900) 45%, #012a52 100%);
+}
+
+/* A faint grid on the sky, fading out towards the edges. */
+.hero-grid {
+  background-image:
+    linear-gradient(rgb(151 202 219 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(151 202 219 / 0.07) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(70% 60% at 60% 45%, #000 30%, transparent 100%);
+}
+
+.hero-fade-in {
+  animation: hero-fade-in 1.2s ease-out both;
+}
+@keyframes hero-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Headline words in moving light. */
+.text-sheen {
+  background-image: linear-gradient(100deg, #97cadb, #ffffff 40%, #6bd3ff 70%, #97cadb);
+  background-size: 220% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: var(--animate-sheen);
+}
+
+/* A card that leans towards the pointer (see TiltCard). */
+.tilt-card {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --light-x: 50%;
+  --light-y: 0%;
+  position: relative;
+  height: 100%;
+  transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transform-style: preserve-3d;
+  transition:
+    transform 0.25s ease-out,
+    box-shadow 0.25s ease-out;
+  will-change: transform;
+}
+.tilt-card-light {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    22rem circle at var(--light-x) var(--light-y),
+    rgb(255 255 255 / 0.5),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+  pointer-events: none;
+}
+.tilt-card:hover .tilt-card-light {
+  opacity: 1;
+}
+
+/* The pale blue room behind every page (see Backdrop). */
+.page-sky {
+  background: linear-gradient(180deg, #dcebf2 0%, #eef5f9 38%, #f6f9fc 100%);
+}
+.page-grid {
+  background-image:
+    linear-gradient(rgb(2 69 122 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(2 69 122 / 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(80% 70% at 50% 30%, #000 20%, transparent 100%);
+}
+
+/* The dark banner at the top of a page (see Hero). */
+.page-banner {
+  background:
+    radial-gradient(55% 130% at 86% 45%, rgb(1 138 190 / 0.5), transparent 70%),
+    radial-gradient(40% 100% at 6% 0%, rgb(2 69 122 / 0.6), transparent 70%),
+    linear-gradient(120deg, #00122f 0%, var(--color-brand-900) 50%, #012a52 100%);
+}
+
+/* A polished ball, drawn with light and shadow only. */
+.glass-ball {
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at 30% 26%, rgb(255 255 255 / 0.95) 0 5%, transparent 22%),
+    radial-gradient(circle at 70% 80%, rgb(107 211 255 / 0.55), transparent 45%),
+    radial-gradient(circle at 36% 32%, #2aa5e0 0%, #0d63a5 42%, #02315c 78%, #001b48 100%);
+  box-shadow:
+    inset -6px -8px 16px rgb(0 10 40 / 0.55),
+    inset 3px 4px 8px rgb(255 255 255 / 0.25),
+    0 18px 30px -12px rgb(0 10 40 / 0.7),
+    0 0 36px rgb(1 138 190 / 0.4);
+}
+.glass-ball-pale {
+  background:
+    radial-gradient(circle at 30% 26%, #ffffff 0 8%, transparent 26%),
+    radial-gradient(circle at 36% 32%, #f4fbff 0%, #b9dcea 48%, #6bb6cf 82%, #3a8fb0 100%);
+  box-shadow:
+    inset -2px -3px 6px rgb(0 40 80 / 0.35),
+    0 0 14px rgb(151 202 219 / 0.6);
 }

@@ -241,7 +241,7 @@ export default function NotificationBell() {
       <button
         aria-expanded={open}
         aria-label={`Notifications, ${unread} unread`}
-        className="relative rounded-lg p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+        className="relative block rounded-full p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
         onClick={() => {
           setOpen((current) => !current);
           setView("list");

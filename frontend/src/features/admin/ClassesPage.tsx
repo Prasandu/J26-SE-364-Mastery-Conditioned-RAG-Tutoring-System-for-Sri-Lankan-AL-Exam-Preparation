@@ -10,6 +10,8 @@ import {
   type SchoolClass,
 } from "../../api/classes";
 import type { AdminUser } from "../../api/types";
+import { buttonClass } from "@/components/buttonStyle";
+import { Hero } from "@/components/Hero";
 
 type MemberKind = "teachers" | "students";
 
@@ -72,42 +74,39 @@ export function ClassesPage() {
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-semibold tracking-tight">Classes</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          A teacher reviews only the scripts of students in a class they teach. Admins see every
-          script. A teacher with no class sees no scripts.
-        </p>
-      </header>
+      <Hero eyebrow="Admin" title="Classes">
+        A teacher reviews only the scripts of students in a class they teach. Admins see every
+        script. A teacher with no class sees no scripts.
+      </Hero>
       {error ? (
-        <p className="rounded-lg bg-red-50 p-3 text-sm text-red-800" role="alert">
+        <p className="rounded-2xl border border-rose-200 bg-rose-50/90 p-3 text-sm text-rose-800" role="alert">
           {error}
         </p>
       ) : null}
       {saved ? (
-        <p className="text-sm text-emerald-700" role="status">
+        <p className="rounded-2xl border border-emerald-200 bg-emerald-50/90 p-3 text-sm text-emerald-800" role="status">
           {saved}
         </p>
       ) : null}
-      <form className="flex flex-wrap items-end gap-3" onSubmit={add}>
-        <label className="text-sm">
+      <form className="flex flex-wrap items-end gap-3 rounded-3xl border border-white/80 bg-white/80 p-5 shadow-glass backdrop-blur-xl sm:p-6" onSubmit={add}>
+        <label className="text-sm font-medium text-slate-700">
           Class name
           <input
-            className="mt-1 block rounded-lg border border-slate-300 px-3 py-2"
+            className="field mt-1 block px-3 py-2 font-normal"
             onChange={(event) => setName(event.target.value)}
             required
             value={name}
           />
         </label>
-        <label className="text-sm">
+        <label className="text-sm font-medium text-slate-700">
           Academic year
           <input
-            className="mt-1 block w-28 rounded-lg border border-slate-300 px-3 py-2"
+            className="field mt-1 block w-28 px-3 py-2 font-normal"
             onChange={(event) => setYear(event.target.value)}
             value={year}
           />
         </label>
-        <button className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white" type="submit">
+        <button className={buttonClass()} type="submit">
           Add class
         </button>
       </form>
@@ -141,10 +140,10 @@ function ClassCard({
   return (
     <section
       aria-label={`Class ${schoolClass.name}`}
-      className="space-y-4 rounded-xl border border-slate-200 bg-white p-4"
+      className="space-y-4 rounded-3xl border border-white/80 bg-white/80 p-5 shadow-glass backdrop-blur-xl sm:p-6"
     >
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-lg font-medium">
+        <h2 className="text-lg font-medium tracking-tight">
           {schoolClass.name}
           {schoolClass.academic_year ? (
             <span className="ml-2 text-sm text-slate-500">{schoolClass.academic_year}</span>
@@ -152,7 +151,7 @@ function ClassCard({
           {schoolClass.archived ? <span className="ml-2 text-sm text-amber-700">(archived)</span> : null}
         </h2>
         {!schoolClass.archived ? (
-          <button className="text-sm text-slate-600 underline" onClick={() => void onArchive()} type="button">
+          <button className={buttonClass("ghost", "sm")} onClick={() => void onArchive()} type="button">
             Archive
           </button>
         ) : null}
@@ -204,14 +203,19 @@ function MemberPicker({
         {people.map((person) => (
           <li key={person.id}>
             <label className="flex items-center gap-2 text-sm">
-              <input checked={chosen.has(person.id)} onChange={() => toggle(person.id)} type="checkbox" />
+              <input
+                checked={chosen.has(person.id)}
+                className="size-4 accent-brand-600"
+                onChange={() => toggle(person.id)}
+                type="checkbox"
+              />
               {person.name} <span className="text-slate-500">{person.email}</span>
             </label>
           </li>
         ))}
       </ul>
       <button
-        className="mt-2 rounded-lg border border-slate-300 px-3 py-1 text-sm"
+        className={`mt-3 ${buttonClass("secondary", "sm")}`}
         onClick={() => void onSave([...chosen].sort((a, b) => a - b))}
         type="button"
       >

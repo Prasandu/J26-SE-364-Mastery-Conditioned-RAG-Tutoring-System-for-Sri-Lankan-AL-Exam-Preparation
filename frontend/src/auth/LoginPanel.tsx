@@ -7,20 +7,6 @@ interface LoginPanelProps {
   authError?: string;
 }
 
-function FlaskIcon({ className = "size-5" }: { className?: string }) {
-  return (
-    <svg aria-hidden="true" className={className} fill="none" viewBox="0 0 24 24">
-      <path
-        d="M9 3h6M10 3v6.2L4.8 18a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 9.2V3M7.5 15h9"
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="1.7"
-      />
-    </svg>
-  );
-}
-
 function Icon({ children }: { children: ReactNode }) {
   return (
     <svg aria-hidden="true" className="size-5" fill="none" viewBox="0 0 24 24">
@@ -92,21 +78,9 @@ export default function LoginPanel({ configurationError = "", authError = "" }: 
 
   return (
     <div className="flex flex-col px-4 pb-6 pt-4 sm:px-6">
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 rounded-[1.75rem] border border-slate-100 bg-white px-4 py-2.5 shadow-card">
-        <div className="flex items-center gap-3">
-          <span className="grid size-9 place-items-center rounded-full bg-brand-50 text-brand-600">
-            <FlaskIcon />
-          </span>
-          <p className="text-base font-semibold text-slate-900">
-            A/L Chemistry <span className="text-sm font-normal text-slate-500">Planner</span>
-          </p>
-        </div>
-        <p className="hidden text-sm text-slate-500 sm:block">Your study plan to exam day</p>
-      </header>
-
       {/* The card is centred in the space under the top bar, so there is no big empty gap below it. */}
       <div className="flex flex-1 items-center py-6">
-        <main className="mx-auto grid w-full max-w-6xl overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-card lg:min-h-[36rem] lg:grid-cols-[1.15fr_1fr]">
+        <main className="mx-auto grid w-full max-w-6xl overflow-hidden rounded-3xl border border-white/80 bg-white/80 shadow-glass backdrop-blur-xl lg:min-h-[36rem] lg:grid-cols-[1.15fr_1fr]">
           <aside className="hero-sky relative order-2 flex items-center overflow-hidden bg-brand-900 p-8 text-white sm:p-10 lg:order-1 lg:p-12">
             <div className="pointer-events-none absolute -right-20 -top-20 size-64 rounded-full bg-white/10" />
             <div className="pointer-events-none absolute -bottom-24 -left-12 size-56 rounded-full bg-white/5" />
@@ -205,7 +179,7 @@ export default function LoginPanel({ configurationError = "", authError = "" }: 
                     </div>
                   </div>
                   <button
-                    className="w-full rounded-full bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+                    className="w-full rounded-full bg-linear-to-b from-brand-500 to-brand-700 px-4 py-3 font-semibold text-white shadow-lg shadow-brand-600/30 inset-shadow-sm inset-shadow-white/25 transition hover:-translate-y-0.5 hover:shadow-xl disabled:opacity-60"
                     disabled={submitting}
                     type="submit"
                   >

@@ -25,11 +25,10 @@ import { ReviewPage } from "@/features/review/ReviewPage";
 import { ConsultationPage } from "@/features/tutor/pages/ConsultationPage";
 import { DashboardPage as TutorDashboardPage } from "@/features/tutor/pages/DashboardPage";
 import { ProblemSolvingPage } from "@/features/tutor/pages/ProblemSolvingPage";
-import { ProfilePage as TutorProfilePage } from "@/features/tutor/pages/ProfilePage";
 import { ReportPage } from "@/features/tutor/pages/ReportPage";
 import { TutorPage } from "@/features/tutor/pages/TutorPage";
 import { WorkedExamplePage } from "@/features/tutor/pages/WorkedExamplePage";
-import { TutorHome, TutorLayout } from "@/features/tutor/TutorLayout";
+import { TutorIndex, TutorLayout } from "@/features/tutor/TutorLayout";
 import { AuthProvider } from "@/hooks/useAuth";
 
 const PlanningDashboardPage = lazy(() => import("@/features/planning/DashboardPage"));
@@ -130,7 +129,7 @@ function AppRoutes() {
 
         {/* Component 3 - Study planning */}
         <Route path="planning" element={<PlanningLayout />}>
-          <Route index element={planningDashboard()} />
+          <Route index element={<Navigate to="/planning/dashboard" replace />} />
           <Route path="dashboard" element={planningDashboard()} />
           <Route path="setup" element={<PlanningSetupPage />} />
           <Route path="plan" element={<PlanningPage />} />
@@ -138,13 +137,14 @@ function AppRoutes() {
 
         {/* Component 4 - AI tutor */}
         <Route path="tutor" element={<TutorLayout />}>
-          <Route index element={<TutorHome />} />
+          <Route index element={<TutorIndex />} />
           <Route path="chat" element={<TutorPage />} />
           <Route path="practice" element={<ProblemSolvingPage />} />
           <Route path="worked-example" element={<WorkedExamplePage />} />
           <Route path="consultation" element={<ConsultationPage />} />
           <Route path="report" element={<ReportPage />} />
-          <Route path="profile" element={<TutorProfilePage />} />
+          {/* The tutor had its own profile page: the site's one replaces it. */}
+          <Route path="profile" element={<Navigate to="/profile" replace />} />
           <Route path="dashboard" element={<TutorDashboardPage />} />
         </Route>
 

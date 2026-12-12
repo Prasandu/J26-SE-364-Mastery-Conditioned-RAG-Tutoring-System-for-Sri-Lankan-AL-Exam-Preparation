@@ -216,7 +216,7 @@ export function CheckPaper({ made, onPublished }: Props) {
                 onChange={(event) => setApprover(event.target.value)}
                 maxLength={64}
                 placeholder="T01"
-                className="mt-1 w-full max-w-xs rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+                className="field mt-1 w-full max-w-xs px-3 py-2 text-sm"
               />
               <p className="mt-1 text-xs text-slate-500">
                 Kept with the scheme for good, so it stays clear who signed off a machine-written

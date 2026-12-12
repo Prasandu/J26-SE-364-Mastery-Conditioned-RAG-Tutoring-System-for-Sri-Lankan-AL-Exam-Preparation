@@ -2,33 +2,37 @@
  * Chemistry Studio design tokens — one palette for every page of the student app and the admin
  * console. Measured contrast (sRGB, against both #ffffff and --canvas #f3f6fa):
  *
- *   --brand-600 #2563b8  5.91 / 5.45 — AA for normal text and white on blue
+ *   --brand-600 #02457a  9.84 / 9.07 — AA for normal text and white on blue
+ *   --teal-600  #026a91  6.05 / 5.58
  *   --ink-900   #1c3048 13.41 / 12.37
  *   --ink-500   #53677e  5.82 / 5.37
- *   --navy-900  #132e4f 13.71 / 12.65
+ *   --navy-900  #001b48 16.80 / 15.49
  *
- * The light blue highlight (#6ea8e6) and the warning accent (#d79224) do NOT reach
+ * The blues are the platform palette of the integrated web app (frontend/src/index.css), so the
+ * lab looks like one product with the papers, study plan and tutor pages around it.
+ *
+ * The bright blue highlight (#018abe) and the warning accent (#d79224) do NOT reach
  * text contrast, so they are deliberately confined to fills, borders and indicators; the text
  * tokens beside them (--warning) stay dark enough to read. Do not swap those roles.
  */
 :root {
   color-scheme: light;
 
-  /* brand: studio blue */
-  --brand-800: #173c6b;
-  --brand-700: #1e4f91;
-  --brand-600: #2563b8;
+  /* brand: the platform blues */
+  --brand-800: #012a52;
+  --brand-700: #013963;
+  --brand-600: #02457a;
   /* Cyan highlight: fills, indicators and gradients only — never body text. */
-  --brand-500: #6ea8e6;
-  --brand-200: #c2d8f0;
-  --brand-100: #e1edf9;
-  --brand-50: #f0f6fc;
-  --teal-600: #315e98;
-  --teal-500: #487fbd;
-  --teal-100: #e6effa;
+  --brand-500: #018abe;
+  --brand-200: #97cadb;
+  --brand-100: #d6e8ee;
+  --brand-50: #eaf3f7;
+  --teal-600: #026a91;
+  --teal-500: #0279a4;
+  --teal-100: #dceef4;
 
   /* neutrals */
-  --navy-900: #132e4f;
+  --navy-900: #001b48;
   --ink-900: #1c3048;
   --ink-700: #354d67;
   --ink-500: #53677e;
@@ -59,10 +63,10 @@
   --accent-strong: var(--brand-700);
   --accent-soft: var(--brand-100);
   --teal: var(--teal-600);
-  --focus: #0b6fd6;
+  --focus: #02457a;
 
   /* type */
-  --font: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-si: 'Noto Sans Sinhala', var(--font);
   /* Instructional text carries meaning here, so the small end of the scale starts at 14px rather
    * than 13px; body stays at 16px. Nothing in the UI is allowed below --text-xs. */
@@ -87,13 +91,13 @@
   --space-10: 2.5rem;
 
   /* shape and depth */
-  --radius-sm: 8px;
-  --radius: 14px;
-  --radius-lg: 20px;
+  --radius-sm: 10px;
+  --radius: 16px;
+  --radius-lg: 24px;
   --radius-pill: 999px;
-  --shadow-sm: 0 1px 2px rgb(19 33 43 / 6%);
-  --shadow: 0 1px 2px rgb(19 33 43 / 6%), 0 4px 16px rgb(19 33 43 / 6%);
-  --shadow-lg: 0 8px 32px rgb(19 33 43 / 12%);
+  --shadow-sm: 0 1px 2px rgb(0 27 72 / 8%);
+  --shadow: 0 3px 8px -3px rgb(0 27 72 / 8%), 0 16px 32px -18px rgb(0 27 72 / 22%);
+  --shadow-lg: 0 3px 8px -3px rgb(0 27 72 / 10%), 0 22px 44px -22px rgb(0 27 72 / 30%);
 
   /* layout */
   --content-max: 1280px;

@@ -19,7 +19,7 @@ export function ProfilePage() {
   return (
     <div className="space-y-5">
       <Hero eyebrow="Account" title="Your profile">
-        <p>Signed in as {user.email}.</p>
+        <p>Change your name or your password.</p>
       </Hero>
 
       <div className="grid gap-5 lg:grid-cols-2">
@@ -82,7 +82,7 @@ function NameCard({ name, email, role }: { readonly name: string; readonly email
               setValue(event.target.value);
               setSaved(false);
             }}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+            className="field w-full px-3 py-2 text-sm"
           />
         </div>
 
@@ -160,7 +160,7 @@ function PasswordCard() {
             required
             value={current}
             onChange={(event) => setCurrent(event.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+            className="field w-full px-3 py-2 text-sm"
           />
         </div>
 
@@ -175,7 +175,7 @@ function PasswordCard() {
             minLength={8}
             value={next}
             onChange={(event) => setNext(event.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+            className="field w-full px-3 py-2 text-sm"
           />
           <p className="text-xs text-slate-400">At least 8 characters.</p>
         </div>

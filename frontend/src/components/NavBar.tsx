@@ -38,7 +38,7 @@ export function NavBar() {
 
           <DesktopNav entries={entries} />
 
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+          <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             <BackendStatus />
             <AccountArea />
             <button
@@ -61,7 +61,7 @@ export function NavBar() {
         </nav>
 
         {open && (
-          <div className="mt-2 border-t border-slate-200/70 px-2 pt-3 pb-2 md:hidden">
+          <div className="mt-2 max-h-[calc(100svh-6rem)] overflow-y-auto border-t border-slate-200/70 px-2 pt-3 pb-2 md:hidden">
             <MobileNav entries={entries} onNavigate={() => setOpen(false)} />
             <div className="mt-3 border-t border-slate-200/70 pt-3">
               <MobileAccountArea onNavigate={() => setOpen(false)} />

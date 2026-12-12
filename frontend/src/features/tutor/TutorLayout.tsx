@@ -1,25 +1,16 @@
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 
 import { useAuth } from "@/auth/AuthContext";
 import LoginPanel from "@/auth/LoginPanel";
 import LoadingState from "@/components/LoadingState";
 
-import { HomePage } from "./pages/HomePage";
 import "./tutor.css";
 
 // Component 4 - Cognitive Support & Tutoring (services/tutor).
-// The Dashboard page stays reachable at /tutor/dashboard but, as in the original
-// tutor app, is not shown in the tabs.
-const tabs = [
-  { to: "/tutor", label: "Home", end: true },
-  { to: "/tutor/chat", label: "Chat", end: false },
-  { to: "/tutor/practice", label: "Practice", end: false },
-  { to: "/tutor/worked-example", label: "Worked steps", end: false },
-  { to: "/tutor/consultation", label: "Consultation", end: false },
-  { to: "/tutor/report", label: "Report", end: false },
-  { to: "/tutor/profile", label: "Profile", end: false },
-];
-
+// Its pages are listed under "AI tutor" in the main menu (see lib/nav), so there is
+// no second menu here. The site already has a home page, a profile page and a
+// sign-out button, so the tutor has none of its own. The Dashboard page stays
+// reachable at /tutor/dashboard but, as in the original tutor app, is not in the menu.
 export function TutorLayout() {
   const { session, loading, authError, configurationError } = useAuth();
 
@@ -31,35 +22,14 @@ export function TutorLayout() {
   }
 
   return (
-    <section aria-label="AI tutor" className="flex flex-col gap-3">
-      <nav
-        aria-label="AI tutor"
-        className="flex flex-wrap items-center gap-1 rounded-2xl bg-brand-900 px-3 py-2 print:hidden"
-      >
-        <span className="mr-2 text-sm font-semibold text-white">AI Tutor</span>
-        {tabs.map((tab) => (
-          <NavLink
-            key={tab.to}
-            to={tab.to}
-            end={tab.end}
-            className={({ isActive }) =>
-              `rounded px-3 py-1 text-sm ${isActive ? "bg-brand-800 text-white" : "text-brand-200 hover:text-white"}`
-            }
-          >
-            {tab.label}
-          </NavLink>
-        ))}
-      </nav>
-      {/* The tutor pages were built to fill a screen (h-full + their own scrolling),
-          so they get a fixed-height panel here rather than the page's flow. */}
-      <div className="h-[calc(100vh-13rem)] min-h-[34rem] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm print:h-auto print:overflow-visible">
-        <Outlet />
-      </div>
+    <section aria-label="AI tutor">
+      <Outlet />
     </section>
   );
 }
 
-export function TutorHome() {
-  const navigate = useNavigate();
-  return <HomePage onNavigate={(tab) => navigate(`/tutor/${tab}`)} />;
+/** /tutor opens the chat, keeping what a link passed along (topic, level, question). */
+export function TutorIndex() {
+  const { search } = useLocation();
+  return <Navigate to={{ pathname: "/tutor/chat", search }} replace />;
 }

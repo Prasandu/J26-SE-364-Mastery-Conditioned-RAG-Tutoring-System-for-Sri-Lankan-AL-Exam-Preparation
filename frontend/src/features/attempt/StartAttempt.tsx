@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { startAttempt } from "@/api/attempts";
 import { ApiError } from "@/api/client";
 import { Button } from "@/components/Button";
+import { buttonClass } from "@/components/buttonStyle";
 import { ErrorBox } from "@/components/ErrorBox";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -18,7 +19,7 @@ export function StartAttempt({ paperId }: { readonly paperId: number }) {
     return (
       <Link
         to={`/login?next=${encodeURIComponent(`/papers/${paperId}`)}`}
-        className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-600 px-5 py-2.5 text-sm font-medium text-white shadow-md shadow-brand-600/25 hover:bg-brand-700"
+        className={buttonClass()}
       >
         Sign in to start this attempt
       </Link>

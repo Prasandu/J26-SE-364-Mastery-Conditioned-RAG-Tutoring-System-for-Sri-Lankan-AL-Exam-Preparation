@@ -26,7 +26,7 @@ export function FileField({
       <div className="flex items-center gap-3">
         <label
           htmlFor={id}
-          className="shrink-0 cursor-pointer rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:border-brand-300 hover:bg-slate-50"
+          className="shrink-0 cursor-pointer rounded-full border border-slate-300 bg-white/80 px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-300 hover:bg-white hover:shadow-md"
         >
           Choose file
         </label>

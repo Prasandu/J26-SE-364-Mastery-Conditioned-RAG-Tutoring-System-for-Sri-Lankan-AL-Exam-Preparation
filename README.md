@@ -11,11 +11,11 @@ in one web app, with one sign-in, on one shared database.
 
 | Component | Folder | Service (port) | In the web app |
 |---|---|---|---|
-| 1. Intelligent Virtual Chemistry Lab | `services/lab/` | `services/lab/apps/api` (8000*) + its own 3D app `services/lab/apps/web` (5174) | `/lab` (opens `services/lab/apps/web`) |
+| 1. Intelligent Virtual Chemistry Lab | `services/lab/` | `services/lab/apps/api` (8000*) + its own 3D app `services/lab/apps/web` (5174) | `/lab` (shows `services/lab/apps/web`, passed through at `/lab-app/`) |
 | 2. Intelligent Assessment & Automated Evaluation | `services/assessment/` | 8001 | `/papers`, `/practice`, `/my-results`, `/review`, `/admin` |
 | 3. Adaptive Study Planning | `services/planning/` | 8083 | `/planning` |
 | 4. Cognitive Support & Tutoring | `services/tutor/` | 8002 | `/tutor` |
-| Integrated web app | `frontend/` | 5173 | everything above |
+| Integrated web app | `frontend/` | 5180 | everything above |
 
 \* The lab's port is whatever `VITE_API_BASE_URL` in `services/lab/.env` points at.
 
@@ -89,8 +89,8 @@ installed driver) and plain `postgresql://...` for the lab's `LAB_DATABASE_URL`.
    cd services/assessment; uvicorn app.main:app --reload --port 8001
    cd services/planning;   uvicorn app.main:app --reload --port 8083
    cd services/tutor;      uvicorn app.main:app --reload --port 8002
-   cd services/lab; pnpm dev:api; pnpm dev:web   # the lab (services/lab/apps/README.md)
-   cd frontend; npm install; npm run dev   # http://localhost:5173
+   cd services/lab; pnpm dev:api; pnpm dev:web --base /lab-app/   # the lab (services/lab/apps/README.md)
+   cd frontend; npm install; npm run dev   # http://localhost:5180
    ```
 
    On Windows, `start-all.cmd` in this folder does step 3 for you: one window per

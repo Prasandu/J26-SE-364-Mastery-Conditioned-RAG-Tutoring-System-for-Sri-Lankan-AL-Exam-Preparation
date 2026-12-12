@@ -1,4 +1,5 @@
 import { useSpeechSynthesis } from "../../hooks/useSpeechSynthesis";
+import { SpeakerIcon, StopIcon } from "../icons";
 
 interface SpeakButtonProps {
   text: string;
@@ -23,11 +24,12 @@ export function SpeakButton({ text, language }: SpeakButtonProps) {
             : "Listen"
           : "No English voice found on this device — will use default voice"
       }
-      className={`rounded px-2 py-1 text-xs ${
-        isSpeaking ? "bg-red-100 text-red-700" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition ${
+        isSpeaking ? "bg-rose-100 text-rose-700" : "bg-brand-50 text-brand-600 hover:bg-brand-100"
       }`}
     >
-      {isSpeaking ? "⏹ Stop" : "🔊 Listen"}
+      {isSpeaking ? <StopIcon className="size-3.5" /> : <SpeakerIcon className="size-3.5" />}
+      {isSpeaking ? "Stop" : "Listen"}
     </button>
   );
 }

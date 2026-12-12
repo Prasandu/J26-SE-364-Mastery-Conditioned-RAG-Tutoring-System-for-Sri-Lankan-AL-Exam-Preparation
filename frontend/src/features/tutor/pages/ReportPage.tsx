@@ -1,4 +1,5 @@
 import { Button } from "@/components/Button";
+import { Hero } from "@/components/Hero";
 import { useEffect, useRef, useState } from "react";
 import html2canvas from "html2canvas-pro";
 import { jsPDF } from "jspdf";
@@ -10,7 +11,7 @@ import type { WivaranaReport } from "../types/report";
 const STATUS_STYLE: Record<string, string> = {
   independent: "text-emerald-700 bg-emerald-50 border-emerald-200",
   assisted: "text-amber-700 bg-amber-50 border-amber-200",
-  struggling: "text-red-700 bg-red-50 border-red-200",
+  struggling: "text-rose-700 bg-rose-50 border-rose-200",
 };
 
 const STATUS_LABEL: Record<string, string> = {
@@ -82,26 +83,26 @@ export function ReportPage() {
   }, [studentId]);
 
   return (
-    <div className="h-full overflow-y-auto bg-slate-50 p-6">
-      <div className="mx-auto max-w-2xl">
-        <div className="mb-4 flex items-center justify-between print:hidden">
-          <h1 className="text-lg font-semibold">Wivarana Report</h1>
-          {report && (
-            <button
-              type="button"
-              onClick={downloadPdf}
-              disabled={downloading}
-              className="text-sm text-brand-800 underline disabled:opacity-50"
-            >
-              {downloading ? "Preparing PDF..." : "Download PDF"}
-            </button>
-          )}
-        </div>
+    <div className="space-y-5">
+      <div className="print:hidden">
+        <Hero
+          eyebrow="AI tutor"
+          title="Wivarana report"
+          actions={
+            report && (
+              <Button variant="light" onClick={downloadPdf} disabled={downloading}>
+                {downloading ? "Preparing PDF..." : "Download PDF"}
+              </Button>
+            )
+          }
+        />
+      </div>
 
+      <div className="mx-auto max-w-2xl">
         {loading && <p className="text-slate-400">Generating report...</p>}
         {error && (
-          <div className="rounded border border-red-200 bg-red-50 p-4">
-            <p className="text-sm text-red-700">Could not load report: {error}</p>
+          <div className="rounded-xl border border-rose-200 bg-rose-50 p-4">
+            <p className="text-sm text-rose-700">Could not load report: {error}</p>
             <Button
               variant="danger"
               size="sm"
@@ -114,7 +115,10 @@ export function ReportPage() {
         )}
 
         {report && (
-          <div ref={reportRef} className="rounded-lg border bg-white p-6">
+          <div
+            ref={reportRef}
+            className="rounded-3xl border border-white/80 bg-white shadow-glass p-6"
+          >
             <p className="text-xs text-slate-400">
               Generated {new Date(report.generated_at).toLocaleString()}
             </p>
@@ -135,7 +139,7 @@ export function ReportPage() {
                   {report.question_evidence.map((e) => (
                     <li
                       key={e.question_code}
-                      className={`rounded border p-2 text-sm ${STATUS_STYLE[e.status] ?? ""}`}
+                      className={`rounded-xl border p-2 text-sm ${STATUS_STYLE[e.status] ?? ""}`}
                     >
                       <span className="font-medium">
                         {e.question_code} (Unit {e.unit}) — {STATUS_LABEL[e.status] ?? e.status}
@@ -156,11 +160,11 @@ export function ReportPage() {
                 </h2>
                 <div className="mt-2 space-y-4">
                   {report.corrected_answers.map((c) => (
-                    <div key={c.question_code} className="rounded border border-red-200 p-3">
+                    <div key={c.question_code} className="rounded-xl border border-rose-200 p-3">
                       <p className="text-sm font-medium text-slate-800">
                         {c.question_code}: {c.question_text}
                       </p>
-                      <p className="mt-1 text-sm text-red-700">
+                      <p className="mt-1 text-sm text-rose-700">
                         Your answer{c.wrong_answers.length > 1 ? "s" : ""}:{" "}
                         {c.wrong_answers.join(", ")}
                       </p>

@@ -82,10 +82,10 @@ export function ScriptMarker({ script, onBack, onDecided }: Readonly<Props>) {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <button type="button" onClick={onBack} className="text-sm text-brand-700 hover:underline">
-            &larr; AI review scripts
-          </button>
-          <h2 className="mt-1 font-medium">
+          <Button variant="secondary" size="sm" onClick={onBack}>
+            AI review scripts
+          </Button>
+          <h2 className="mt-3 text-lg font-medium tracking-tight">
             {script.student_ref}{" "}
             <span className="font-normal text-slate-500">{script.paper_title}</span>
           </h2>

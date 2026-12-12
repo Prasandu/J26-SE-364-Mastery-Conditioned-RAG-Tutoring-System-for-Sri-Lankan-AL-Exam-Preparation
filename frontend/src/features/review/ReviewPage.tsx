@@ -6,6 +6,7 @@ import { agreement, decidePoint, reviewQueue, reviewScripts } from "@/api/review
 import type { Agreement, ReviewItem, ReviewScript } from "@/api/types";
 import { Card } from "@/components/Card";
 import { ErrorBox } from "@/components/ErrorBox";
+import { Hero } from "@/components/Hero";
 import { Spinner } from "@/components/Spinner";
 import { useAuth } from "@/hooks/useAuth";
 import { readTeacherRef } from "@/lib/teacher";
@@ -124,15 +125,12 @@ export function ReviewPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Teacher review</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Signed in as {user?.name ?? "teacher"}.{" "}
-          <span className="font-medium text-slate-700">
-            {decided.length} decided in this session, {items.length} still waiting.
-          </span>
-        </p>
-      </div>
+      <Hero eyebrow="For teachers" title="Teacher review">
+        Signed in as {user?.name ?? "teacher"}.{" "}
+        <span className="font-medium text-white">
+          {decided.length} decided in this session, {items.length} still waiting.
+        </span>
+      </Hero>
 
       {error && <ErrorBox message={error} />}
 
@@ -151,7 +149,7 @@ export function ReviewPage() {
         />
       ) : (
         <>
-          <div className="flex gap-2 border-b border-slate-200">
+          <div className="flex w-fit max-w-full flex-wrap gap-1 rounded-3xl border border-white/80 bg-white/75 p-1.5 shadow-glass backdrop-blur-xl">
             <TabButton now={tab} name="scripts" onPick={setTab}>
               AI review points by script ({scripts.length})
             </TabButton>
@@ -183,10 +181,11 @@ function TabButton({
     <button
       type="button"
       onClick={() => onPick(name)}
-      className={`-mb-px border-b-2 px-4 py-2 text-sm transition ${
+      aria-pressed={active}
+      className={`rounded-full px-4 py-2 text-sm font-medium transition ${
         active
-          ? "border-brand-600 font-medium text-brand-700"
-          : "border-transparent text-slate-500 hover:text-slate-700"
+          ? "bg-linear-to-b from-brand-500 to-brand-700 text-white shadow-md shadow-brand-600/30"
+          : "text-slate-600 hover:bg-brand-50 hover:text-brand-700"
       }`}
     >
       {children}

@@ -1,10 +1,11 @@
 import { useCallback } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 
 import { getPaper } from "@/api/papers";
 import { Badge } from "@/components/Badge";
 import { Card } from "@/components/Card";
 import { ErrorBox } from "@/components/ErrorBox";
+import { Hero } from "@/components/Hero";
 import { Spinner } from "@/components/Spinner";
 import { StartAttempt } from "@/features/attempt/StartAttempt";
 import { useApi } from "@/hooks/useApi";
@@ -35,13 +36,9 @@ export function PaperDetail() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <Link to="/papers" className="text-sm text-brand-700 hover:underline">
-          &larr; All papers
-        </Link>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">{paper.title}</h1>
-        <p className="mt-1 text-sm text-slate-500">{paperSubtitle(paper)}</p>
-      </div>
+      <Hero eyebrow="Paper" title={paper.title}>
+        {paperSubtitle(paper)}
+      </Hero>
 
       {made?.dropped && (
         <DroppedNote kept={made.kept} dropped={made.dropped} keptDespite={made.keptDespite} />

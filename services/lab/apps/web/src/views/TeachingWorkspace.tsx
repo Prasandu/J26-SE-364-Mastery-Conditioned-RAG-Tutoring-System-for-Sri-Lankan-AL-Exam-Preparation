@@ -78,7 +78,7 @@ function TrialResult({ trial }: { trial: TeachingTrial }) {
             y = 260 - ((p.logRate - minY) / (maxY - minY || 1)) * 220;
           return (
             <g key={p.concentration}>
-              <circle cx={x} cy={y} r="6" fill="#2563b8" />
+              <circle cx={x} cy={y} r="6" fill="#02457a" />
               <text x={x} y={y - 13} textAnchor="middle" fontSize="13">
                 {p.concentration}
               </text>

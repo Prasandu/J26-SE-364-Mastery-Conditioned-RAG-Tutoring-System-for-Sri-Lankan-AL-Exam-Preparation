@@ -23,16 +23,16 @@ if /i "%MODE%"=="min" goto frontend
 call :python_service "Planner 8083" "services\planning" 8083
 call :python_service "Tutor 8002" "services\tutor" 8002
 call :python_service "Lab API 8000" "services\lab\apps\api" 8000
-call :node_service "Lab web 5174" "services\lab" 5174 "pnpm dev:web"
+call :node_service "Lab web 5174" "services\lab" 5174 "pnpm dev:web --base /lab-app/"
 
 :frontend
-call :node_service "Frontend 5173" "frontend" 5173 "npm run dev"
+call :node_service "Frontend 5180" "frontend" 5180 "npm run dev"
 
 if /i "%MODE%"=="check" exit /b 0
 echo.
-echo The web app opens at http://localhost:5173 in a few seconds.
+echo The web app opens at http://localhost:5180 in a few seconds.
 timeout /t 6 /nobreak >nul
-start "" "http://localhost:5173"
+start "" "http://localhost:5180"
 exit /b 0
 
 

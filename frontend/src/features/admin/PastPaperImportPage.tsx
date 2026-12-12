@@ -8,6 +8,7 @@ import { Button } from "@/components/Button";
 import { Card, SectionHeading } from "@/components/Card";
 import { ErrorBox } from "@/components/ErrorBox";
 import { FileField } from "@/components/FileField";
+import { Hero } from "@/components/Hero";
 
 /**
  * Create a past paper from its own PDF, shown to students as-is, instead of
@@ -45,13 +46,10 @@ export function PastPaperImportPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold text-slate-900">Past paper (PDF)</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Upload the real exam PDF - students see it directly, not a transcription. Add its questions
-          and a marking scheme afterward, from the paper&apos;s own page.
-        </p>
-      </div>
+      <Hero eyebrow="Admin" title="Past paper (PDF)">
+        Upload the real exam PDF - students see it directly, not a transcription. Add its questions
+        and a marking scheme afterward, from the paper&apos;s own page.
+      </Hero>
 
       <Card>
         <form onSubmit={submit} className="space-y-4">
@@ -67,7 +65,7 @@ export function PastPaperImportPage() {
                 id="pp-answer-mode"
                 value={answerMode}
                 onChange={(event) => setAnswerMode(event.target.value as AnswerMode)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+                className="field w-full px-3 py-2 text-sm"
               >
                 <option value="mcq">MCQ</option>
                 <option value="structured">Structured</option>
@@ -115,7 +113,7 @@ function LabelledInput({
         required={required}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+        className="field w-full px-3 py-2 text-sm"
       />
     </div>
   );

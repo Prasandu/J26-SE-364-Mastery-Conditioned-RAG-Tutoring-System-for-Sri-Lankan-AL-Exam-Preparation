@@ -10,8 +10,9 @@ import { ApiError } from "@/api/client";
 import type { EdgeStatus, TopicEdge } from "@/api/types";
 import { Badge } from "@/components/Badge";
 import { Button } from "@/components/Button";
-import { Card, SectionHeading } from "@/components/Card";
+import { Card } from "@/components/Card";
 import { EmptyState, ErrorBox } from "@/components/ErrorBox";
+import { Hero } from "@/components/Hero";
 import { Spinner } from "@/components/Spinner";
 import { useApi } from "@/hooks/useApi";
 import { readAdminRef, saveAdminRef } from "@/lib/teacher";
@@ -115,22 +116,22 @@ export function TopicGraphPage() {
 
   return (
     <div className="space-y-5">
-      <Card>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <SectionHeading>Syllabus graph</SectionHeading>
-            <p className="mt-1 max-w-2xl text-sm text-slate-600">
-              Which topics a topic needs first, and which belong together. Approved edges are
-              used to retrieve the right material when a practice paper is written, and to tell a
-              student which weak topic is holding others back. Nothing is used until you approve it.
-            </p>
-          </div>
-          <Button onClick={() => void runDerivation()} disabled={deriving} variant="secondary">
+      <Hero
+        eyebrow="Admin"
+        title="Syllabus graph"
+        actions={
+          <Button onClick={() => void runDerivation()} disabled={deriving} variant="light">
             {deriving ? "Reading the syllabus..." : "Propose edges from the syllabus"}
           </Button>
-        </div>
+        }
+      >
+        Which topics a topic needs first, and which belong together. Approved edges are used to
+        retrieve the right material when a practice paper is written, and to tell a student which
+        weak topic is holding others back. Nothing is used until you approve it.
+      </Hero>
 
-        <div className="mt-4 flex flex-wrap items-center gap-3">
+      <Card>
+        <div className="flex flex-wrap items-center gap-3">
           <label htmlFor="decided-by" className="text-sm text-slate-600">
             Decided by
           </label>
@@ -139,7 +140,7 @@ export function TopicGraphPage() {
             value={decidedBy}
             onChange={(event) => setDecidedBy(event.target.value)}
             placeholder="your name or email"
-            className="w-64 rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-brand-500 focus:outline-none"
+            className="field w-64 px-3 py-1.5 text-sm"
           />
         </div>
 

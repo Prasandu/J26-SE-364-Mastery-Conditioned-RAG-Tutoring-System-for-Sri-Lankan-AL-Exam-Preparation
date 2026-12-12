@@ -701,10 +701,10 @@ export default function PlanningPage() {
         title="Your study sessions"
       />
       {!currentPlan ? (
-        <div className="mt-6 rounded-3xl border border-slate-100 bg-white shadow-card p-6">
+        <div className="mt-6 rounded-3xl border border-white/80 bg-white/80 shadow-glass backdrop-blur-xl p-6">
           <p className="text-slate-600">You have not set up a study plan yet.</p>
           <Link
-            className="mt-4 inline-flex rounded-full bg-brand-600 px-4 py-2.5 font-semibold text-white hover:bg-brand-700"
+            className="mt-4 inline-flex rounded-full bg-linear-to-b from-brand-500 to-brand-700 px-4 py-2.5 font-semibold text-white shadow-lg shadow-brand-600/30 inset-shadow-sm inset-shadow-white/25 transition hover:-translate-y-0.5 hover:shadow-xl"
             to="/planning/setup"
           >
             Set up a plan
@@ -736,7 +736,7 @@ export default function PlanningPage() {
               </select>
             </label>
           ) : null}
-          <div className="mt-6 flex flex-col gap-4 rounded-3xl border border-slate-100 bg-white shadow-card p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-6 flex flex-col gap-4 rounded-3xl border border-white/80 bg-white/80 shadow-glass backdrop-blur-xl p-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="font-semibold text-slate-900">
                 {currentPlan.mode === "predicted" ? "Adaptive study plan" : "Custom study plan"}
@@ -796,7 +796,7 @@ export default function PlanningPage() {
             </div>
           ) : null}
           {scheduleLoading ? (
-            <p className="mt-6 rounded-3xl border border-slate-100 bg-white shadow-card p-5 text-slate-600">
+            <p className="mt-6 rounded-3xl border border-white/80 bg-white/80 shadow-glass backdrop-blur-xl p-5 text-slate-600">
               Loading saved study sessions...
             </p>
           ) : null}
@@ -850,7 +850,7 @@ export default function PlanningPage() {
                 </p>
               ) : null}
               {tasks.length === 0 ? (
-                <p className="mt-3 rounded-3xl border border-slate-100 bg-white shadow-card p-5 text-slate-600">
+                <p className="mt-3 rounded-3xl border border-white/80 bg-white/80 shadow-glass backdrop-blur-xl p-5 text-slate-600">
                   No study sessions are saved for this plan yet.
                 </p>
               ) : viewMode === "list" ? (
@@ -889,7 +889,7 @@ export default function PlanningPage() {
                     .map(([day, dayTasks]) => (
                       <section
                         aria-label={`Sessions for ${day}`}
-                        className="min-w-0 rounded-3xl border border-slate-100 bg-white shadow-card p-3"
+                        className="min-w-0 rounded-3xl border border-white/80 bg-white/80 shadow-glass backdrop-blur-xl p-3"
                         key={day}
                       >
                         <h4 className="mb-3 font-semibold text-slate-900">{day}</h4>

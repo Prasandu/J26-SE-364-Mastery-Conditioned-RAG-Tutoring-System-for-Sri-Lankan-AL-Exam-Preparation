@@ -38,7 +38,7 @@ export default function ConfirmDialog({
         </button>
         <button
           autoFocus
-          className="rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
+          className="rounded-full bg-linear-to-b from-brand-500 to-brand-700 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-600/30 transition hover:-translate-y-0.5 disabled:translate-y-0 disabled:opacity-50"
           disabled={busy}
           onClick={onConfirm}
           type="button"

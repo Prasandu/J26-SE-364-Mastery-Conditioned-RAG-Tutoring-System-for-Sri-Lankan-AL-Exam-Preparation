@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import type { Topic } from "@/api/types";
+import { buttonClass } from "@/components/buttonStyle";
 
 interface Props {
   readonly topics: Topic[];
@@ -98,7 +99,7 @@ function SubtopicPopup({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
@@ -106,7 +107,7 @@ function SubtopicPopup({
         aria-modal="true"
         aria-label={`Narrow down ${unit.name}`}
         onClick={(event) => event.stopPropagation()}
-        className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl"
+        className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl"
       >
         <div className="mb-3 flex items-start justify-between gap-3">
           <div>
@@ -144,11 +145,7 @@ function SubtopicPopup({
           })}
         </div>
 
-        <button
-          type="button"
-          onClick={onClose}
-          className="mt-4 w-full rounded-lg bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-700"
-        >
+        <button type="button" onClick={onClose} className={`mt-4 w-full ${buttonClass()}`}>
           Done
         </button>
       </div>

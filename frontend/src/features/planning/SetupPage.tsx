@@ -364,7 +364,8 @@ export default function PlanningSetupPage() {
   }
 
   return (
-    <section className="mx-auto max-w-4xl">
+    // The banner is as wide as on every other page; only the form is kept narrow.
+    <section>
       <PageHeader
         description="Choose your target and regular study windows. Adaptive plans use your saved mastery data to prioritize topics."
         eyebrow="Planning setup"
@@ -379,13 +380,13 @@ export default function PlanningSetupPage() {
       </PageHeader>
 
       {error ? (
-        <div className="mt-6">
+        <div className="mx-auto mt-6 max-w-4xl">
           <ErrorState message={error} />
         </div>
       ) : null}
 
       <form
-        className="mt-6 space-y-6 rounded-3xl border border-slate-100 bg-white shadow-card p-4 sm:p-7"
+        className="mx-auto mt-6 max-w-4xl space-y-6 rounded-3xl border border-white/80 bg-white/80 shadow-glass backdrop-blur-xl p-4 sm:p-7"
         noValidate
         onSubmit={submit}
       >

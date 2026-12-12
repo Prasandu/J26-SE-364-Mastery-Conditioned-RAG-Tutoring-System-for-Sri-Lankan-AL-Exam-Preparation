@@ -12,6 +12,7 @@ import { Badge } from "@/components/Badge";
 import { Button } from "@/components/Button";
 import { Card, SectionHeading } from "@/components/Card";
 import { EmptyState, ErrorBox } from "@/components/ErrorBox";
+import { Hero } from "@/components/Hero";
 import { Spinner } from "@/components/Spinner";
 import { useApi } from "@/hooks/useApi";
 import { readAdminRef, saveAdminRef } from "@/lib/teacher";
@@ -50,17 +51,17 @@ export function SuggestionsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight">Topic suggestions</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            {suggestions ? `${suggestions.length} waiting for review` : "Loading..."}
-          </p>
-        </div>
-        <Button disabled={classifying} onClick={() => void runClassifier()}>
-          {classifying ? "Asking the model..." : "Classify untagged questions"}
-        </Button>
-      </div>
+      <Hero
+        eyebrow="Admin"
+        title="Topic suggestions"
+        actions={
+          <Button variant="light" disabled={classifying} onClick={() => void runClassifier()}>
+            {classifying ? "Asking the model..." : "Classify untagged questions"}
+          </Button>
+        }
+      >
+        {suggestions ? `${suggestions.length} waiting for review` : "Loading..."}
+      </Hero>
 
       {classifyError && <ErrorBox message={classifyError} />}
       {error && <ErrorBox message={error} />}
@@ -169,7 +170,7 @@ function SuggestionCard({
           onChange={(event) => setName(event.target.value)}
           placeholder="Your name"
           aria-label="Decided by"
-          className="w-32 rounded-lg border border-slate-300 px-2 py-1.5 text-sm focus:border-brand-500 focus:outline-none"
+          className="field w-32 px-2 py-1.5 text-sm"
         />
         <Button disabled={busy !== null || !name.trim()} onClick={() => void decide("approve")}>
           {busy === "approve" ? "Approving..." : `Approve (${kept.size})`}

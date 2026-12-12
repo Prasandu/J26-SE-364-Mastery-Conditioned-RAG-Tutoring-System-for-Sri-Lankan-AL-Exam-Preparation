@@ -8,6 +8,7 @@ import { Button } from "@/components/Button";
 import { Card, SectionHeading } from "@/components/Card";
 import { ErrorBox } from "@/components/ErrorBox";
 import { FileField } from "@/components/FileField";
+import { Hero } from "@/components/Hero";
 import { Spinner } from "@/components/Spinner";
 import { useApi } from "@/hooks/useApi";
 
@@ -24,13 +25,10 @@ export function ResourcesPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold text-slate-900">Resource books</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Reference material question generation can ground itself in - not past papers or marking
-          schemes, those are entered directly (see Import a PDF).
-        </p>
-      </div>
+      <Hero eyebrow="Admin" title="Resource books">
+        Reference material question generation can ground itself in - not past papers or marking
+        schemes, those are entered directly (see Import a PDF).
+      </Hero>
 
       <UploadCard onUploaded={resources.reload} />
 
@@ -104,7 +102,7 @@ function UploadCard({ onUploaded }: { readonly onUploaded: () => void }) {
             pattern="^[a-z0-9][a-z0-9-]{0,62}[a-z0-9]$"
             value={code}
             onChange={(event) => setCode(event.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+            className="field w-full px-3 py-2 text-sm"
           />
         </Field>
 
@@ -115,7 +113,7 @@ function UploadCard({ onUploaded }: { readonly onUploaded: () => void }) {
             maxLength={300}
             value={title}
             onChange={(event) => setTitle(event.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+            className="field w-full px-3 py-2 text-sm"
           />
         </Field>
 
@@ -125,7 +123,7 @@ function UploadCard({ onUploaded }: { readonly onUploaded: () => void }) {
             maxLength={30}
             value={topicCode}
             onChange={(event) => setTopicCode(event.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+            className="field w-full px-3 py-2 text-sm"
           />
         </Field>
 
@@ -226,7 +224,7 @@ function ResourceRow({
               id={`resource-edit-title-${resource.id}`}
               value={title}
               onChange={(event) => setTitle(event.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+              className="field w-full px-3 py-2 text-sm"
             />
           </Field>
           <Field id={`resource-edit-topic-${resource.id}`} label="Topic code">
@@ -234,7 +232,7 @@ function ResourceRow({
               id={`resource-edit-topic-${resource.id}`}
               value={topicCode}
               onChange={(event) => setTopicCode(event.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+              className="field w-full px-3 py-2 text-sm"
             />
           </Field>
         </div>

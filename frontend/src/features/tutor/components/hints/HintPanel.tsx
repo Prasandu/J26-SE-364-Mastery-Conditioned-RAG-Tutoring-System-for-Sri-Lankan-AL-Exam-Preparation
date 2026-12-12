@@ -7,7 +7,7 @@ export function HintPanel({ hints }: { hints: HintResponse[] }) {
   return (
     <div className="mt-3 space-y-2">
       {hints.map((h, i) => (
-        <div key={i} className="rounded border border-amber-200 bg-amber-50 p-3">
+        <div key={i} className="rounded-xl border border-amber-200 bg-amber-50 p-3">
           <p className="text-xs font-semibold text-amber-700">
             Level {h.level} — {h.level_name}
           </p>

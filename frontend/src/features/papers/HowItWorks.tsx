@@ -58,7 +58,7 @@ export function HowItWorks() {
         {STEPS.map((step, index) => (
           <li
             key={step.title}
-            className="rounded-3xl border border-white/70 bg-white/70 p-6 text-center shadow-lg shadow-brand-900/5 backdrop-blur-xl transition hover:-translate-y-1 hover:bg-white"
+            className="rounded-3xl border border-white/80 bg-white/80 p-6 text-center shadow-glass backdrop-blur-xl transition hover:-translate-y-1 hover:bg-white"
           >
             <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
               <svg viewBox="0 0 24 24" fill="none" className="size-6" aria-hidden="true">

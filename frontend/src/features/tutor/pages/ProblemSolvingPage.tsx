@@ -1,4 +1,5 @@
 import { Button } from "@/components/Button";
+import { Hero } from "@/components/Hero";
 import { useEffect, useState } from "react";
 import { HintPanel } from "../components/hints/HintPanel";
 import { InterventionPanel } from "../components/learning_state/InterventionPanel";
@@ -222,214 +223,228 @@ export function ProblemSolvingPage() {
   }
 
   return (
-    <div className="flex h-full bg-slate-50">
-      <aside className="w-64 overflow-y-auto border-r bg-white p-3">
-        {mode === "questions" && (
-          <>
-            <h2 className="mb-2 text-sm font-semibold text-slate-500">Questions</h2>
-            {questions.map((q) => (
-              <button
-                key={q.question_code}
-                onClick={() => selectQuestion(q)}
-                className={`mb-1 block w-full rounded px-2 py-2 text-left text-sm ${
-                  selected?.question_code === q.question_code
-                    ? "bg-brand-100 text-brand-800"
-                    : "hover:bg-slate-100"
-                }`}
+    <div className="space-y-5">
+      <Hero eyebrow="AI tutor" title="Review your mistakes">
+        <p>Try the questions you got wrong again. Ask for a hint when you are stuck.</p>
+      </Hero>
+
+      <div className="flex min-h-[30rem] flex-col overflow-hidden rounded-3xl border border-white/80 bg-white/80 shadow-glass backdrop-blur-xl md:flex-row">
+        <aside className="max-h-52 shrink-0 overflow-y-auto border-b border-slate-200/70 p-3 md:max-h-[70svh] md:w-64 md:border-b-0 md:border-r">
+          {mode === "questions" && (
+            <>
+              <h2 className="mb-2 px-1 text-xs font-semibold uppercase tracking-widest text-slate-500">
+                Questions
+              </h2>
+              {questions.map((q) => (
+                <button
+                  key={q.question_code}
+                  onClick={() => selectQuestion(q)}
+                  className={`mb-1 block w-full rounded-xl px-3 py-2 text-left text-sm transition ${
+                    selected?.question_code === q.question_code
+                      ? "bg-brand-600 font-medium text-white shadow-sm shadow-brand-600/30"
+                      : "hover:bg-slate-100"
+                  }`}
+                >
+                  {q.question_code} ({q.difficulty})
+                </button>
+              ))}
+
+              <Button
+                size="sm"
+                className="mt-4 w-full"
+                onClick={handleCheckProgress}
+                disabled={checkingProgress}
               >
-                {q.question_code} ({q.difficulty})
-              </button>
-            ))}
+                {checkingProgress ? "Checking..." : "How am I doing?"}
+              </Button>
 
-            <Button
-              size="sm"
-              className="mt-4 w-full"
-              onClick={handleCheckProgress}
-              disabled={checkingProgress}
-            >
-              {checkingProgress ? "Checking..." : "How am I doing?"}
-            </Button>
-
-            {interventions !== null && (
-              <div className="mt-3">
-                <InterventionPanel interventions={interventions} />
-              </div>
-            )}
-          </>
-        )}
-
-        {mode === "mistakes" && (
-          <>
-            <h2 className="mb-2 text-sm font-semibold text-slate-500">Questions you got wrong</h2>
-            {flaggedLoading && <p className="text-xs text-slate-400">Loading...</p>}
-            {flaggedQuestions.length === 0 && !flaggedLoading && (
-              <p className="text-xs text-slate-400">Nothing to review right now — nice work!</p>
-            )}
-            {flaggedQuestions.map((f) => (
-              <button
-                key={f.id}
-                onClick={() => selectFlagged(f)}
-                className={`mb-1 block w-full rounded px-2 py-2 text-left text-sm ${
-                  selectedFlagged?.id === f.id
-                    ? "bg-brand-100 text-brand-800"
-                    : "hover:bg-slate-100"
-                }`}
-              >
-                <span className="block font-medium">{f.topic}</span>
-                {f.sub_topic && <span className="block text-xs text-slate-500">{f.sub_topic}</span>}
-              </button>
-            ))}
-          </>
-        )}
-      </aside>
-
-      <main className="flex-1 overflow-y-auto p-6">
-        {mode === "questions" && questionsLoading && (
-          <p className="text-slate-400">Loading questions...</p>
-        )}
-        {mode === "questions" && questionsError && (
-          <div className="rounded border border-red-200 bg-red-50 p-4">
-            <p className="text-sm text-red-700">Could not load questions: {questionsError}</p>
-            <Button variant="danger" size="sm" className="mt-2" onClick={loadQuestions}>
-              Retry
-            </Button>
-          </div>
-        )}
-        {mode === "questions" && !questionsLoading && !questionsError && !selected && (
-          <p className="text-slate-400">No questions available.</p>
-        )}
-
-        {mode === "mistakes" && flaggedError && (
-          <div className="rounded border border-red-200 bg-red-50 p-4">
-            <p className="text-sm text-red-700">Could not load: {flaggedError}</p>
-            <Button variant="danger" size="sm" className="mt-2" onClick={loadReviewQueue}>
-              Retry
-            </Button>
-          </div>
-        )}
-        {mode === "mistakes" && !flaggedLoading && flaggedQuestions.length === 0 && (
-          <p className="text-slate-400">No wrong answers to review right now.</p>
-        )}
-
-        {mode === "mistakes" && selectedFlagged && (
-          <div className="mx-auto max-w-2xl">
-            <h1 className="text-lg font-semibold">
-              {selectedFlagged.topic}
-              {selectedFlagged.sub_topic && (
-                <span className="text-slate-500"> — {selectedFlagged.sub_topic}</span>
+              {interventions !== null && (
+                <div className="mt-3">
+                  <InterventionPanel interventions={interventions} />
+                </div>
               )}
-            </h1>
-            <p className="mt-2 text-slate-800">{selectedFlagged.question_text}</p>
+            </>
+          )}
 
-            <div className="mt-3 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm">
-              <span className="font-medium text-red-700">What you answered before: </span>
-              <span className="text-red-700">{selectedFlagged.submitted_answer}</span>
-            </div>
+          {mode === "mistakes" && (
+            <>
+              <h2 className="mb-2 px-1 text-xs font-semibold uppercase tracking-widest text-slate-500">
+                Questions you got wrong
+              </h2>
+              {flaggedLoading && <p className="text-xs text-slate-400">Loading...</p>}
+              {flaggedQuestions.map((f) => (
+                <button
+                  key={f.id}
+                  onClick={() => selectFlagged(f)}
+                  className={`mb-1 block w-full rounded-xl px-3 py-2 text-left text-sm transition ${
+                    selectedFlagged?.id === f.id
+                      ? "bg-brand-600 font-medium text-white shadow-sm shadow-brand-600/30"
+                      : "hover:bg-slate-100"
+                  }`}
+                >
+                  <span className="block font-medium">{f.topic}</span>
+                  {f.sub_topic && <span className="block text-xs opacity-75">{f.sub_topic}</span>}
+                </button>
+              ))}
+            </>
+          )}
+        </aside>
 
-            <div className="mt-4 flex gap-2">
-              <input
-                className="flex-1 rounded border px-3 py-2 text-sm"
-                placeholder="Your answer..."
-                value={flaggedAnswer}
-                onChange={(e) => setFlaggedAnswer(e.target.value)}
-              />
-              <Button
-                variant="success"
-                onClick={handleFlaggedSubmit}
-                disabled={flaggedActionLoading || !flaggedAnswer.trim()}
-              >
-                Submit
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6">
+          {mode === "questions" && questionsLoading && (
+            <p className="text-slate-400">Loading questions...</p>
+          )}
+          {mode === "questions" && questionsError && (
+            <div className="rounded-xl border border-rose-200 bg-rose-50 p-4">
+              <p className="text-sm text-rose-700">Could not load questions: {questionsError}</p>
+              <Button variant="danger" size="sm" className="mt-2" onClick={loadQuestions}>
+                Retry
               </Button>
             </div>
+          )}
+          {mode === "questions" && !questionsLoading && !questionsError && !selected && (
+            <p className="text-slate-400">No questions available.</p>
+          )}
 
-            {flaggedFeedback === "correct" && (
-              <p className="mt-2 text-sm font-medium text-emerald-700">Correct! Nice work.</p>
-            )}
-            {flaggedFeedback === "incorrect" && (
-              <p className="mt-2 text-sm font-medium text-red-600">
-                Not quite — try again, or ask for a hint.
-              </p>
-            )}
-            {flaggedError && (
-              <p className="mt-2 text-sm font-medium text-red-600">Error: {flaggedError}</p>
-            )}
-
-            <div className="mt-4 flex gap-2">
-              <Button
-                variant="warning"
-                size="sm"
-                onClick={() => handleFlaggedGetHint(false)}
-                disabled={flaggedActionLoading || flaggedHasFinalSolution}
-              >
-                Get Hint
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => handleFlaggedGetHint(true)}
-                disabled={flaggedActionLoading || flaggedHasFinalSolution}
-              >
-                Show Full Solution
+          {mode === "mistakes" && flaggedError && (
+            <div className="rounded-xl border border-rose-200 bg-rose-50 p-4">
+              <p className="text-sm text-rose-700">Could not load: {flaggedError}</p>
+              <Button variant="danger" size="sm" className="mt-2" onClick={loadReviewQueue}>
+                Retry
               </Button>
             </div>
+          )}
+          {mode === "mistakes" && !flaggedLoading && flaggedQuestions.length === 0 && (
+            <p className="text-slate-400">No wrong answers to review right now.</p>
+          )}
 
-            <HintPanel hints={flaggedHints} />
-          </div>
-        )}
+          {mode === "mistakes" && selectedFlagged && (
+            <div className="mx-auto max-w-2xl">
+              <h2 className="text-xl font-semibold tracking-tight text-slate-900">
+                {selectedFlagged.topic}
+                {selectedFlagged.sub_topic && (
+                  <span className="text-slate-500"> — {selectedFlagged.sub_topic}</span>
+                )}
+              </h2>
+              <p className="mt-2 text-slate-800">{selectedFlagged.question_text}</p>
 
-        {mode === "questions" && selected && (
-          <div className="mx-auto max-w-2xl">
-            <p className="mb-2 text-xs text-slate-400">Practicing as: {studentId}</p>
-            <h1 className="text-lg font-semibold">{selected.question_code}</h1>
-            <p className="mt-2 text-slate-800">{selected.question_text}</p>
+              <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm">
+                <span className="font-medium text-rose-700">What you answered before: </span>
+                <span className="text-rose-700">{selectedFlagged.submitted_answer}</span>
+              </div>
 
-            <div className="mt-4 flex gap-2">
-              <input
-                className="flex-1 rounded border px-3 py-2 text-sm"
-                placeholder="Your answer..."
-                value={answer}
-                onChange={(e) => setAnswer(e.target.value)}
-              />
-              <Button variant="success" onClick={handleSubmit} disabled={loading || !answer.trim()}>
-                Submit
-              </Button>
+              <div className="mt-4 flex gap-2">
+                <input
+                  className="flex-1 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm shadow-inner shadow-slate-900/5 transition focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-400/15"
+                  placeholder="Your answer..."
+                  value={flaggedAnswer}
+                  onChange={(e) => setFlaggedAnswer(e.target.value)}
+                />
+                <Button
+                  variant="success"
+                  onClick={handleFlaggedSubmit}
+                  disabled={flaggedActionLoading || !flaggedAnswer.trim()}
+                >
+                  Submit
+                </Button>
+              </div>
+
+              {flaggedFeedback === "correct" && (
+                <p className="mt-2 text-sm font-medium text-emerald-700">Correct! Nice work.</p>
+              )}
+              {flaggedFeedback === "incorrect" && (
+                <p className="mt-2 text-sm font-medium text-rose-600">
+                  Not quite — try again, or ask for a hint.
+                </p>
+              )}
+              {flaggedError && (
+                <p className="mt-2 text-sm font-medium text-rose-600">Error: {flaggedError}</p>
+              )}
+
+              <div className="mt-4 flex gap-2">
+                <Button
+                  variant="warning"
+                  size="sm"
+                  onClick={() => handleFlaggedGetHint(false)}
+                  disabled={flaggedActionLoading || flaggedHasFinalSolution}
+                >
+                  Get Hint
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => handleFlaggedGetHint(true)}
+                  disabled={flaggedActionLoading || flaggedHasFinalSolution}
+                >
+                  Show Full Solution
+                </Button>
+              </div>
+
+              <HintPanel hints={flaggedHints} />
             </div>
+          )}
 
-            {feedback === "correct" && (
-              <p className="mt-2 text-sm font-medium text-emerald-700">
-                Correct! {hints.length === 0 ? "Solved independently." : "Solved with assistance."}
-              </p>
-            )}
-            {feedback === "incorrect" && (
-              <p className="mt-2 text-sm font-medium text-red-600">
-                Not quite — try again, or ask for a hint.
-              </p>
-            )}
-            {error && <p className="mt-2 text-sm font-medium text-red-600">Error: {error}</p>}
+          {mode === "questions" && selected && (
+            <div className="mx-auto max-w-2xl">
+              <p className="mb-2 text-xs text-slate-400">Practicing as: {studentId}</p>
+              <h2 className="text-xl font-semibold tracking-tight text-slate-900">
+                {selected.question_code}
+              </h2>
+              <p className="mt-2 text-slate-800">{selected.question_text}</p>
 
-            <div className="mt-4 flex gap-2">
-              <Button
-                variant="warning"
-                size="sm"
-                onClick={() => handleGetHint(false)}
-                disabled={loading || hasFinalSolution}
-              >
-                Get Hint
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => handleGetHint(true)}
-                disabled={loading || hasFinalSolution}
-              >
-                Show Full Solution
-              </Button>
+              <div className="mt-4 flex gap-2">
+                <input
+                  className="flex-1 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm shadow-inner shadow-slate-900/5 transition focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-400/15"
+                  placeholder="Your answer..."
+                  value={answer}
+                  onChange={(e) => setAnswer(e.target.value)}
+                />
+                <Button
+                  variant="success"
+                  onClick={handleSubmit}
+                  disabled={loading || !answer.trim()}
+                >
+                  Submit
+                </Button>
+              </div>
+
+              {feedback === "correct" && (
+                <p className="mt-2 text-sm font-medium text-emerald-700">
+                  Correct!{" "}
+                  {hints.length === 0 ? "Solved independently." : "Solved with assistance."}
+                </p>
+              )}
+              {feedback === "incorrect" && (
+                <p className="mt-2 text-sm font-medium text-rose-600">
+                  Not quite — try again, or ask for a hint.
+                </p>
+              )}
+              {error && <p className="mt-2 text-sm font-medium text-rose-600">Error: {error}</p>}
+
+              <div className="mt-4 flex gap-2">
+                <Button
+                  variant="warning"
+                  size="sm"
+                  onClick={() => handleGetHint(false)}
+                  disabled={loading || hasFinalSolution}
+                >
+                  Get Hint
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => handleGetHint(true)}
+                  disabled={loading || hasFinalSolution}
+                >
+                  Show Full Solution
+                </Button>
+              </div>
+
+              <HintPanel hints={hints} />
             </div>
-
-            <HintPanel hints={hints} />
-          </div>
-        )}
-      </main>
+          )}
+        </main>
+      </div>
     </div>
   );
 }

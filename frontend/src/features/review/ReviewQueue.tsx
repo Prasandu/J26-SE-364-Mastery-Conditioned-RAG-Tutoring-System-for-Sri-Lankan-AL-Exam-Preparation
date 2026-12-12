@@ -94,7 +94,7 @@ export function ReviewQueue({ items, deciding, onDecide }: Props) {
             disabled={option !== "all" && counts[option] === 0}
             className={`rounded-full border px-3 py-1.5 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-40 ${
               filter === option
-                ? "border-brand-600 bg-brand-600 text-white"
+                ? "border-transparent bg-linear-to-b from-brand-500 to-brand-700 text-white shadow-md shadow-brand-600/30"
                 : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
             }`}
           >
@@ -111,7 +111,7 @@ export function ReviewQueue({ items, deciding, onDecide }: Props) {
         <details
           key={student.studentRef}
           open
-          className="overflow-hidden rounded-3xl border border-white/70 bg-white/80 shadow-lg shadow-brand-900/5 backdrop-blur-xl"
+          className="overflow-hidden rounded-3xl border border-white/80 bg-white/80 shadow-glass backdrop-blur-xl"
         >
           <summary className="flex cursor-pointer list-none items-center gap-3 p-5 sm:p-6">
             <span className="font-medium text-slate-800">{student.studentRef}</span>

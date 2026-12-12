@@ -3,7 +3,8 @@
   position: sticky;
   top: 0;
   z-index: 30;
-  background: var(--surface);
+  background: rgb(255 255 255 / 88%);
+  backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--line);
   box-shadow: var(--shadow-sm);
   overflow-x: hidden;
@@ -32,6 +33,11 @@
   text-align: left;
   color: inherit;
   cursor: pointer;
+}
+
+/* Inside the platform's page the site menu above already says where the student is. */
+.is-embedded .app-header__brand {
+  display: none;
 }
 
 .app-header__logo {

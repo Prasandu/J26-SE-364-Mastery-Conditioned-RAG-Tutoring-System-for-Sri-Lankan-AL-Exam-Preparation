@@ -3,7 +3,6 @@ import { Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 
 import { Backdrop } from "./Backdrop";
-import { BackButton } from "./BackButton";
 import { Footer } from "./Footer";
 import { NavBar } from "./NavBar";
 
@@ -21,13 +20,15 @@ export function Layout() {
   // The welcome page has its own 3D picture, and a paper being answered needs calm.
   const welcome = pathname === "/" && user?.role !== "student";
   const answering = pathname.startsWith("/attempts/");
+  // The lab draws its own 3D scene: two at once would be heavy.
+  const inLab = pathname === "/lab";
   // Sign in and sign up fill the window on their own: the form sits in the middle,
-  // with no Back button or footer to push it out of sight.
+  // with no footer to push it out of sight.
   const signingIn = SIGN_IN_PAGES.has(pathname);
 
   return (
     <div className="relative flex min-h-screen flex-col overflow-x-clip text-slate-900">
-      <Backdrop moving={!welcome && !answering} />
+      <Backdrop moving={!welcome && !answering && !inLab} />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:shadow"
@@ -41,9 +42,9 @@ export function Layout() {
           signingIn ? "flex flex-col justify-center py-4" : "py-8 sm:py-10"
         }`}
       >
-        {/* A new key per section, so each one rises into place when it opens. */}
+        {/* A new key per section, so each one rises into place when it opens. There is
+            no Back button: the menu reaches every part, and the browser has its own. */}
         <div key={sectionOf(pathname)} className="animate-page">
-          {!signingIn && pathname !== "/practice" && <BackButton />}
           <Outlet />
         </div>
       </main>

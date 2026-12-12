@@ -255,7 +255,7 @@ function DashboardContent({ dashboard }: { dashboard: DashboardResponse }) {
       <MotivationCard />
 
       <div className="mt-6 grid gap-4 lg:grid-cols-3">
-        <article className="rounded-3xl border border-slate-100 bg-white shadow-card p-5">
+        <article className="rounded-3xl border border-white/80 bg-white/80 shadow-glass backdrop-blur-xl p-5">
           <p className="text-sm font-semibold text-slate-600">Exam countdown</p>
           {dashboard.has_exam_plan ? (
             <p className="mt-3 text-4xl font-bold text-slate-900">
@@ -275,7 +275,7 @@ function DashboardContent({ dashboard }: { dashboard: DashboardResponse }) {
           )}
         </article>
 
-        <article className="rounded-3xl border border-slate-100 bg-white shadow-card p-5">
+        <article className="rounded-3xl border border-white/80 bg-white/80 shadow-glass backdrop-blur-xl p-5">
           <h3 className="text-sm font-semibold text-slate-600">Study adherence</h3>
           {dashboard.has_adherence_data ? (
             <>
@@ -291,7 +291,7 @@ function DashboardContent({ dashboard }: { dashboard: DashboardResponse }) {
           )}
         </article>
 
-        <article className="rounded-3xl border border-slate-100 bg-white shadow-card p-5">
+        <article className="rounded-3xl border border-white/80 bg-white/80 shadow-glass backdrop-blur-xl p-5">
           <h3 className="text-sm font-semibold text-slate-600">Predicted vs target grade</h3>
           {dashboard.has_prediction ? (
             <GradeGauge
@@ -333,7 +333,7 @@ function DashboardContent({ dashboard }: { dashboard: DashboardResponse }) {
       )}
 
       <div className="mt-6 grid gap-6">
-        <section className="rounded-3xl border border-slate-100 bg-white shadow-card p-5">
+        <section className="rounded-3xl border border-white/80 bg-white/80 shadow-glass backdrop-blur-xl p-5">
           <h3 className="text-lg font-semibold text-slate-900">Mastery trend</h3>
           <p className="mb-4 mt-1 text-sm text-slate-600">
             Weekly mastery calculated from assessment evidence
@@ -348,7 +348,7 @@ function DashboardContent({ dashboard }: { dashboard: DashboardResponse }) {
           )}
         </section>
 
-        <section className="rounded-3xl border border-slate-100 bg-white shadow-card p-5">
+        <section className="rounded-3xl border border-white/80 bg-white/80 shadow-glass backdrop-blur-xl p-5">
           <h3 className="text-lg font-semibold text-slate-900">Mastery by unit</h3>
           <p className="mb-4 mt-1 text-sm text-slate-600">
             Weakest units first. Open a unit to see its sub-topics.
@@ -363,7 +363,7 @@ function DashboardContent({ dashboard }: { dashboard: DashboardResponse }) {
         </section>
       </div>
 
-      <section className="mt-6 rounded-3xl border border-slate-100 bg-white shadow-card p-5 sm:p-6">
+      <section className="mt-6 rounded-3xl border border-white/80 bg-white/80 shadow-glass backdrop-blur-xl p-5 sm:p-6">
         <h3 className="text-lg font-semibold text-slate-900">Topics to reinforce</h3>
         {dashboard.weak_topics.length === 0 ? (
           <div className="mt-3">
@@ -396,7 +396,7 @@ function DashboardContent({ dashboard }: { dashboard: DashboardResponse }) {
         )}
       </section>
 
-      <section className="mt-6 rounded-3xl border border-slate-100 bg-white shadow-card p-5 sm:p-6">
+      <section className="mt-6 rounded-3xl border border-white/80 bg-white/80 shadow-glass backdrop-blur-xl p-5 sm:p-6">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="text-lg font-semibold text-slate-900">What-if study estimate</h3>
           <span className="rounded-full bg-sky-100 px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-sky-900">

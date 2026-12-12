@@ -13,10 +13,13 @@ export function ChatMessageItem({
   const isUser = message.role === "user";
 
   return (
-    <div className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
+    <div className={`flex items-end gap-2 ${isUser ? "justify-end" : "justify-start"}`}>
+      {!isUser && <span aria-hidden="true" className="glass-ball mb-1 size-7 shrink-0" />}
       <div
-        className={`max-w-[80%] rounded-lg px-4 py-2 ${
-          isUser ? "bg-brand-800 text-white" : "bg-slate-100 text-slate-900"
+        className={`max-w-[85%] rounded-3xl px-4 py-3 shadow-sm sm:max-w-[75%] ${
+          isUser
+            ? "rounded-br-md bg-linear-to-b from-brand-500 to-brand-700 text-white shadow-brand-600/25"
+            : "rounded-bl-md border border-slate-200/80 bg-white text-slate-900"
         }`}
       >
         <p className="whitespace-pre-wrap">
@@ -44,13 +47,13 @@ export function ChatMessageItem({
         )}
 
         {!isUser && message.grounded === false && (
-          <p className="mt-2 text-xs text-amber-600">
+          <p className="mt-2 w-fit rounded-full bg-amber-50 px-2.5 py-1 text-xs text-amber-800">
             Not found in the textbook — this answer may be incomplete.
           </p>
         )}
 
         {!isUser && message.citations && message.citations.length > 0 && (
-          <div className="mt-2 border-t border-slate-300 pt-2 text-xs text-slate-500">
+          <div className="mt-3 border-t border-slate-200 pt-2 text-xs text-slate-500">
             <p className="font-semibold">Sources:</p>
             <ul className="list-disc list-inside">
               {message.citations.map((c, i) => (

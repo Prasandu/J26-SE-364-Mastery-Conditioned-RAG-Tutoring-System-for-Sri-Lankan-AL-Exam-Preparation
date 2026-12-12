@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 import {
   adminPaper,
@@ -17,6 +17,7 @@ import { Badge } from "@/components/Badge";
 import { Button } from "@/components/Button";
 import { Card, SectionHeading } from "@/components/Card";
 import { ErrorBox } from "@/components/ErrorBox";
+import { Hero } from "@/components/Hero";
 import { Spinner } from "@/components/Spinner";
 import { useApi } from "@/hooks/useApi";
 import { when } from "@/lib/format";
@@ -134,14 +135,11 @@ export function PaperDetailPage() {
 
   return (
     <div className="space-y-5">
-      <Link to="/admin/papers" className="text-sm text-brand-700 hover:underline">
-        &larr; All papers
-      </Link>
+      <Hero eyebrow="Paper" title={paper.title}>
+        {`${paper.kind}${paper.year ? ` - ${paper.year}` : ""}`}
+      </Hero>
 
       <Card>
-        <SectionHeading hint={`${paper.kind}${paper.year ? ` - ${paper.year}` : ""}`}>
-          {paper.title}
-        </SectionHeading>
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <Badge tone={STATUS_TONE[paper.status]}>{paper.status}</Badge>
           {paper.created_by && <Badge>made by {paper.created_by}</Badge>}
@@ -297,7 +295,7 @@ function AddQuestionForm({
           value={label}
           onChange={(event) => setLabel(event.target.value)}
           placeholder='e.g. "1" or "(a)"'
-          className="w-28 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm focus:border-brand-500 focus:outline-none"
+          className="field w-28 px-2.5 py-1.5 text-sm"
         />
       </div>
       <div className="space-y-1">
@@ -309,7 +307,7 @@ function AddQuestionForm({
           type="number"
           value={maxMarks}
           onChange={(event) => setMaxMarks(event.target.value)}
-          className="w-24 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm focus:border-brand-500 focus:outline-none"
+          className="field w-24 px-2.5 py-1.5 text-sm"
         />
       </div>
       {hasPdf && (
@@ -322,7 +320,7 @@ function AddQuestionForm({
             type="number"
             value={startPage}
             onChange={(event) => setStartPage(event.target.value)}
-            className="w-28 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm focus:border-brand-500 focus:outline-none"
+            className="field w-28 px-2.5 py-1.5 text-sm"
           />
         </div>
       )}

@@ -1,4 +1,5 @@
 import { Button } from "@/components/Button";
+import { Hero } from "@/components/Hero";
 import { useEffect, useState } from "react";
 import { FormattedText } from "../components/tutor/FormattedText";
 import { useAuth } from "../contexts/AuthContext";
@@ -27,17 +28,16 @@ export function ConsultationPage() {
   }, [studentId]);
 
   return (
-    <div className="h-full overflow-y-auto bg-slate-50 p-6">
-      <div className="mx-auto max-w-2xl">
-        <div className="mb-4">
-          <h1 className="text-lg font-semibold text-brand-900">How are you doing?</h1>
-          <p className="text-sm text-slate-500">A quick check-in based on your recent practice.</p>
-        </div>
+    <div className="space-y-5">
+      <Hero eyebrow="AI tutor" title="How are you doing?">
+        <p>A quick check-in based on your recent practice.</p>
+      </Hero>
 
+      <div className="mx-auto max-w-2xl">
         {loading && <p className="text-slate-400">Thinking about how to best support you...</p>}
         {error && (
-          <div className="rounded border border-red-200 bg-red-50 p-4">
-            <p className="text-sm text-red-700">Could not load consultation: {error}</p>
+          <div className="rounded-xl border border-rose-200 bg-rose-50 p-4">
+            <p className="text-sm text-rose-700">Could not load consultation: {error}</p>
             <Button
               variant="danger"
               size="sm"
@@ -52,20 +52,20 @@ export function ConsultationPage() {
         {consultation && (
           <>
             {!consultation.has_data && (
-              <div className="rounded border border-brand-200 bg-brand-50 p-4 text-sm text-brand-900">
+              <div className="rounded-xl border border-brand-200 bg-brand-50 p-4 text-sm text-brand-900">
                 {consultation.revision_plan}
               </div>
             )}
 
             {consultation.has_data && (
               <>
-                <div className="rounded-lg border border-brand-200 bg-brand-50 p-5">
+                <div className="rounded-2xl border border-brand-200 bg-brand-50 p-5">
                   <p className="whitespace-pre-wrap text-sm leading-relaxed text-brand-900">
                     <FormattedText text={consultation.revision_plan} />
                   </p>
                 </div>
 
-                <details className="mt-4 rounded-lg border bg-white p-4">
+                <details className="mt-4 rounded-3xl border border-white/80 bg-white/80 shadow-glass backdrop-blur-xl p-4">
                   <summary className="cursor-pointer text-sm font-semibold text-slate-700">
                     What's behind this (questions you've been finding tricky)
                   </summary>
@@ -87,7 +87,7 @@ export function ConsultationPage() {
               </>
             )}
 
-            <div className="mt-4 rounded-lg border bg-white p-4">
+            <div className="mt-4 rounded-3xl border border-white/80 bg-white/80 shadow-glass backdrop-blur-xl p-4">
               <h2 className="mb-2 text-sm font-semibold text-slate-700">
                 A few general wellbeing tips
               </h2>

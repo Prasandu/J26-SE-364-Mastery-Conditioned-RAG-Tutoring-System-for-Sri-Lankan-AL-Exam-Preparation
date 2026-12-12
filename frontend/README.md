@@ -24,6 +24,6 @@ section per component:
 ```powershell
 copy .env.example .env   # Supabase URL + anon key, and each service's URL
 npm install
-npm run dev              # http://localhost:5173 - the origin every backend's CORS allows
+npm run dev              # http://localhost:5180 - an origin every backend's CORS must allow
 npm run check            # lint, type-check, tests, build, audit
 ```

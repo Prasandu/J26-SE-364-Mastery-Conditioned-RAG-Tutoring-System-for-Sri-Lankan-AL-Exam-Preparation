@@ -8,6 +8,7 @@ import { Button } from "@/components/Button";
 import { Card, SectionHeading } from "@/components/Card";
 import { ErrorBox } from "@/components/ErrorBox";
 import { FileField } from "@/components/FileField";
+import { Hero } from "@/components/Hero";
 import { PdfViewer } from "@/components/PdfViewer";
 
 /**
@@ -44,13 +45,10 @@ export function ImportPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold text-slate-900">Import a marking scheme</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          A scanned marking scheme, read by the vision model into a draft you check before anything
-          is created - nothing is saved until you submit the reviewed draft below.
-        </p>
-      </div>
+      <Hero eyebrow="Admin" title="Import a marking scheme">
+        A scanned marking scheme, read by the vision model into a draft you check before anything
+        is created - nothing is saved until you submit the reviewed draft below.
+      </Hero>
 
       {!result && <ExtractForm onExtracted={onExtracted} />}
 
@@ -147,7 +145,7 @@ function ExtractForm({ onExtracted }: { readonly onExtracted: (result: ExtractRe
               value={pages}
               onChange={(event) => setPages(event.target.value)}
               placeholder="1-4"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+              className="field w-full px-3 py-2 text-sm"
             />
           </div>
           <div className="space-y-1">
@@ -158,7 +156,7 @@ function ExtractForm({ onExtracted }: { readonly onExtracted: (result: ExtractRe
               id="import-hint"
               value={hint}
               onChange={(event) => setHint(event.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+              className="field w-full px-3 py-2 text-sm"
             />
           </div>
         </div>
@@ -284,7 +282,7 @@ function ReviewAndSubmit({
             onChange={(event) => onQuestionsChange(event.target.value)}
             rows={14}
             spellCheck={false}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs focus:border-brand-500 focus:outline-none"
+            className="field w-full px-3 py-2 font-mono text-xs"
           />
         </div>
       )}
@@ -300,7 +298,7 @@ function ReviewAndSubmit({
             onChange={(event) => onMcqAnswersChange(event.target.value)}
             rows={6}
             spellCheck={false}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs focus:border-brand-500 focus:outline-none"
+            className="field w-full px-3 py-2 font-mono text-xs"
           />
         </div>
       )}
@@ -467,7 +465,7 @@ function CreateSchemeForm({
               id="scheme-source"
               value={source}
               onChange={(event) => setSource(event.target.value as SchemeSource)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+              className="field w-full px-3 py-2 text-sm"
             >
               <option value="official">Official</option>
               <option value="teacher">Teacher-written</option>
@@ -514,7 +512,7 @@ function LabelledInput({
         required={required}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+        className="field w-full px-3 py-2 text-sm"
       />
     </div>
   );

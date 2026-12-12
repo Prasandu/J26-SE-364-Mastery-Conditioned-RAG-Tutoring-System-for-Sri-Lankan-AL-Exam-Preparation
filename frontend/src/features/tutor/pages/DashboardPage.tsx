@@ -1,4 +1,5 @@
 import { Button } from "@/components/Button";
+import { Hero } from "@/components/Hero";
 import { useEffect, useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import { getDashboard, getInterventionHistory } from "../services/studentsApi";
@@ -20,7 +21,7 @@ function StatTile({
   }[accent];
 
   return (
-    <div className="rounded-lg border bg-white p-4">
+    <div className="rounded-3xl border border-white/80 bg-white/80 shadow-glass backdrop-blur-xl p-4">
       <p className="text-xs font-medium text-slate-500">{label}</p>
       <p className={`mt-1 text-2xl font-semibold ${accentClass}`}>{value}</p>
     </div>
@@ -55,16 +56,14 @@ export function DashboardPage() {
   const independentPercent = dashboard ? Math.round(dashboard.independent_rate * 100) : 0;
 
   return (
-    <div className="h-full overflow-y-auto bg-slate-50 p-6">
-      <div className="mx-auto max-w-3xl">
-        <div className="mb-4">
-          <h1 className="text-lg font-semibold">Your Progress</h1>
-        </div>
+    <div className="space-y-5">
+      <Hero eyebrow="AI tutor" title="Your progress" />
 
+      <div className="mx-auto max-w-3xl">
         {loading && <p className="text-slate-400">Loading...</p>}
         {error && (
-          <div className="rounded border border-red-200 bg-red-50 p-4">
-            <p className="text-sm text-red-700">Could not load dashboard: {error}</p>
+          <div className="rounded-xl border border-rose-200 bg-rose-50 p-4">
+            <p className="text-sm text-rose-700">Could not load dashboard: {error}</p>
             <Button
               variant="danger"
               size="sm"
@@ -85,7 +84,7 @@ export function DashboardPage() {
               <StatTile label="Assisted" value={dashboard.total_assisted} accent="amber" />
             </div>
 
-            <div className="mt-4 rounded-lg border bg-white p-4">
+            <div className="mt-4 rounded-3xl border border-white/80 bg-white/80 shadow-glass backdrop-blur-xl p-4">
               <div className="flex items-center justify-between text-sm">
                 <span className="font-medium text-slate-700">Independent mastery rate</span>
                 <span className="font-semibold text-emerald-700">{independentPercent}%</span>
@@ -102,7 +101,7 @@ export function DashboardPage() {
               </p>
             </div>
 
-            <div className="mt-4 overflow-hidden rounded-lg border bg-white">
+            <div className="mt-4 overflow-hidden rounded-3xl border border-white/80 bg-white/80 shadow-glass backdrop-blur-xl">
               <table className="w-full text-left text-sm">
                 <thead className="bg-slate-50 text-xs uppercase text-slate-500">
                   <tr>
@@ -136,7 +135,7 @@ export function DashboardPage() {
               </table>
             </div>
 
-            <div className="mt-4 rounded-lg border bg-white p-4">
+            <div className="mt-4 rounded-3xl border border-white/80 bg-white/80 shadow-glass backdrop-blur-xl p-4">
               <h2 className="mb-2 text-sm font-semibold text-slate-700">Intervention History</h2>
               {history.length === 0 && (
                 <p className="text-sm text-slate-400">No interventions triggered yet.</p>

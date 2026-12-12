@@ -1,5 +1,5 @@
 import { Card, SectionHeading } from "@/components/Card";
-import { Hero } from "@/components/Hero";
+import { PageTitle } from "@/components/PageTitle";
 
 const MARKERS = [
   {
@@ -27,12 +27,12 @@ const MARKERS = [
 export function About() {
   return (
     <div className="space-y-8">
-      <Hero eyebrow="J26-SE-364" title="How this system marks">
+      <PageTitle eyebrow="J26-SE-364" title="How this system marks">
         <p>
           A final year research project at SLIIT, testing whether A/L Chemistry answers can be
           marked point by point, accurately enough to be useful, with a teacher kept in the loop.
         </p>
-      </Hero>
+      </PageTitle>
 
       <Card>
         <SectionHeading>Four markers, one answer</SectionHeading>

@@ -3,7 +3,7 @@ services:
   assessment-feed:
     build: ../../../services/planning
     command: ["python", "-m", "scripts.pull_assessment_marks", "--loop"]
-    env_file: ../../../services/planning/.env   # git-ignored; see .env.example for names
+    env_file: ../../../.env   # the project's one .env: git-ignored; see .env.example for names
     environment:
       ASSESSMENT_FEED_INTERVAL_SECONDS: "300"
       ASSESSMENT_FEED_JITTER_SECONDS: "30"

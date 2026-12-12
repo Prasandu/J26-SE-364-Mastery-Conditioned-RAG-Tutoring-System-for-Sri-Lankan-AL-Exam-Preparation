@@ -6,7 +6,7 @@ import { ApiError } from "@/api/client";
 import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
 import { ErrorBox } from "@/components/ErrorBox";
-import { Hero } from "@/components/Hero";
+import { PageTitle } from "@/components/PageTitle";
 import { useAuth } from "@/hooks/useAuth";
 
 /** Gated by RequireAuth in App.tsx (no role needed - any signed-in account). */
@@ -18,9 +18,9 @@ export function ProfilePage() {
 
   return (
     <div className="space-y-5">
-      <Hero eyebrow="Account" title="Your profile">
+      <PageTitle eyebrow="Account" title="Your profile">
         <p>Change your name or your password.</p>
-      </Hero>
+      </PageTitle>
 
       <div className="grid gap-5 lg:grid-cols-2">
         <NameCard name={user.name} email={user.email} role={user.role} />

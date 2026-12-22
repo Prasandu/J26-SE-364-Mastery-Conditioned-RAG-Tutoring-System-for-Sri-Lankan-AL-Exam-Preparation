@@ -47,6 +47,14 @@ MCQ_KEY_CODE = "K"
 POINT_TYPES = {t.value for t in PointType}
 DEFAULT_ATTEMPTS = 2
 MOST_ATTEMPTS = 5
+# HTTP 413: the request alone is over the provider's limit (e.g. Groq's free tokens per
+# minute), so trying again unchanged can never work.
+TOO_LARGE = 413
+BUSY = "The question writer is busy right now. Try again in a moment, or ask for fewer questions."
+TOO_MUCH = (
+    "The chosen topics bring in more reading than the AI's free plan allows in one go. "
+    "Choose fewer topics and try again."
+)
 
 
 @dataclass
@@ -192,9 +200,7 @@ def _write_round(
         # The provider's own message can carry request internals, so it is logged
         # here and the caller gets a fixed, safe one it can act on.
         logger.exception("Question author failed for section %s", plan.title)
-        raise ProviderError(
-            "The question writer is busy right now. Try again in a moment, or ask for fewer questions."
-        ) from error
+        raise ProviderError(TOO_MUCH if _too_large(error) else BUSY) from error
 
     accepted = []
     for question in written.questions[:wanted]:
@@ -229,6 +235,11 @@ def _write_round(
         accepted.append(question)
         asked.append(question.text[:120])
     return accepted
+
+
+def _too_large(error: Exception) -> bool:
+    """True when the provider refused the request for its size (OpenAI-style or Gemini)."""
+    return TOO_LARGE in (getattr(error, "status_code", None), getattr(error, "code", None))
 
 
 def _unusable(question: WrittenQuestion, plan: SectionPlan) -> str | None:

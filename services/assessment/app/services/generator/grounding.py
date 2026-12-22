@@ -52,6 +52,12 @@ MOST_POINTS_SHOWN = 6
 # with. Matches the default in app.config.Settings.resource_min_similarity; a caller
 # that reads settings passes that value through instead of this fallback.
 DEFAULT_MIN_SIMILARITY = 0.5
+# Matches the default in app.config.Settings.resource_passages_per_topic.
+DEFAULT_PASSAGES_PER_TOPIC = 2
+# Passages in one brief, whatever the number of topics and prerequisites. A passage is
+# up to ~450 tokens, and a free provider can refuse a whole request above ~8000 tokens
+# a minute, so more topics must not mean a bigger brief.
+MOST_PASSAGES = 6
 
 
 @dataclass(frozen=True)
@@ -156,8 +162,12 @@ def resource_passages(
     *,
     limit_per_topic: int = DEFAULT_LIMIT,
     min_similarity: float = DEFAULT_MIN_SIMILARITY,
+    most: int = MOST_PASSAGES,
 ) -> tuple[list[str], list[SourceRef]]:
     """Resource passages relevant to the chosen topics, and the record of what was used.
+
+    Topics are searched in the order given and retrieval stops at `most` passages, so
+    the topics listed first (the chosen ones, before their prerequisites) come first.
 
     There is no literal user query at generation time, so each topic's own name and
     syllabus content stand in for one: it is what the question is meant to be about.
@@ -173,6 +183,8 @@ def resource_passages(
     seen_chunks: set[int] = set()
 
     for topic in topics:
+        if len(lines) >= most:
+            break
         query = topic.name if not topic.content else f"{topic.name}\n{topic.content}"
         result = search_resources(
             db,
@@ -183,6 +195,8 @@ def resource_passages(
             min_similarity=min_similarity,
         )
         for passage in result.passages:
+            if len(lines) >= most:
+                break
             if passage.chunk_id in seen_chunks:
                 continue
             seen_chunks.add(passage.chunk_id)
@@ -202,7 +216,14 @@ def resource_passages(
 
 
 def material_for(
-    db: Session, codes: list[str], blueprint, known: dict, embedder: EmbeddingModel | None = None
+    db: Session,
+    codes: list[str],
+    blueprint,
+    known: dict,
+    embedder: EmbeddingModel | None = None,
+    *,
+    passages_per_topic: int = DEFAULT_PASSAGES_PER_TOPIC,
+    min_similarity: float = DEFAULT_MIN_SIMILARITY,
 ) -> tuple:
     """Everything the model should be grounded in, ready for generate().
 
@@ -217,7 +238,13 @@ def material_for(
     """
     topics = [known[code] for code in codes]
     background = [known[reached.code] for reached in prerequisites(db, codes) if reached.code in known]
-    passages, sources = resource_passages(db, embedder, [*topics, *background])
+    passages, sources = resource_passages(
+        db,
+        embedder,
+        [*topics, *background],
+        limit_per_topic=passages_per_topic,
+        min_similarity=min_similarity,
+    )
     examples = {
         section.answer_mode: example_questions(db, section.answer_mode) for section in blueprint.sections
     }

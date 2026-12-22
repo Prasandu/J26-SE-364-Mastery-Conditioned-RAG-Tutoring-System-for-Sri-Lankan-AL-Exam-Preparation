@@ -27,7 +27,11 @@ from app.services.generator.blueprint import (
     problems,
 )
 from app.services.generator.build import DEFAULT_ATTEMPTS, generate
-from app.services.generator.grounding import material_for
+from app.services.generator.grounding import (
+    DEFAULT_MIN_SIMILARITY,
+    DEFAULT_PASSAGES_PER_TOPIC,
+    material_for,
+)
 from app.services.papers import create_paper
 from app.services.schemes import create_scheme, validate_scheme
 from app.services.topics import topics_by_code
@@ -69,10 +73,20 @@ def write(
     if found := problems(blueprint):
         raise ContentValidationError("The paper cannot be generated", found)
 
+    per_topic = settings.resource_passages_per_topic if settings else DEFAULT_PASSAGES_PER_TOPIC
+    similarity = settings.resource_min_similarity if settings else DEFAULT_MIN_SIMILARITY
     written = generate(
         blueprint,
         author,
-        *material_for(db, data.topic_codes, blueprint, known, embedder),
+        *material_for(
+            db,
+            data.topic_codes,
+            blueprint,
+            known,
+            embedder,
+            passages_per_topic=per_topic,
+            min_similarity=similarity,
+        ),
         critic=critic,
         attempts=settings.generate_max_attempts if settings else DEFAULT_ATTEMPTS,
     )

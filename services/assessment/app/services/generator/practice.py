@@ -95,7 +95,15 @@ def make_practice_paper(
     written = generate(
         blueprint,
         author,
-        *material_for(db, data.topic_codes, blueprint, known, embedder),
+        *material_for(
+            db,
+            data.topic_codes,
+            blueprint,
+            known,
+            embedder,
+            passages_per_topic=settings.resource_passages_per_topic,
+            min_similarity=settings.resource_min_similarity,
+        ),
         critic=critic,
         attempts=settings.generate_max_attempts,
         keep_rejected=settings.generate_keep_rejected,

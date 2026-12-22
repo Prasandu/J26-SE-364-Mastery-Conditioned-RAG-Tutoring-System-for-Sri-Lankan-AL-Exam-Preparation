@@ -1,161 +1,117 @@
-# Intelligent Virtual Chemistry Laboratory (M1)
+# Mastery Conditioned RAG Tutoring System for Sri Lankan A/L Exam Preparation
 
-Research prototype for the Mastery-Conditioned RAG Tutoring System for Sri Lankan G.C.E. A/L Chemistry.
-M1 is one bilingual (English/Sinhala) vertical slice for NIE Practical Handbook Experiment 4,
-"Preparation of standard solutions". Project rules: [CLAUDE.md](CLAUDE.md). Progress: [docs/STATUS.md](docs/STATUS.md).
+SLIIT final year research project **J26-SE-364**. Supervisor: Ms. Suriyaa Kumari.
 
-> AI assistance in this prototype is not laboratory safety certification or a substitute for supervised practical work.
+An A/L Chemistry tutoring system with four parts: students practise in a virtual lab,
+answer real past papers and get them marked point by point, receive a study plan built
+from what they have mastered, and get tutoring help when they are stuck. All four appear
+in one web app, with one sign-in, on one shared database.
 
-> **Do not deploy the API publicly.** M1 has no real authentication (development principal only) and
-> its default repository is in memory: all sessions disappear when the API process stops.
+## Components
 
-## Prerequisites
+| Component | Folder | Service (port) | In the web app |
+|---|---|---|---|
+| 1. Intelligent Virtual Chemistry Lab | `services/lab/` | `services/lab/apps/api` (8000*) + its own 3D app `services/lab/apps/web` (5174) | `/lab` (shows `services/lab/apps/web`, passed through at `/lab-app/`) |
+| 2. Intelligent Assessment & Automated Evaluation | `services/assessment/` | 8001 | `/papers`, `/practice`, `/my-results`, `/review`, `/admin` |
+| 3. Adaptive Study Planning | `services/planning/` | 8083 | `/planning` |
+| 4. Cognitive Support & Tutoring | `services/tutor/` | 8002 | `/tutor` |
+| Integrated web app | `frontend/` | 5180 | everything above |
 
-| Tool    | Version | Install                                                                                         |
-| ------- | ------- | ----------------------------------------------------------------------------------------------- |
-| Node.js | ≥ 22.12 | https://nodejs.org                                                                              |
-| pnpm    | 10.x    | `corepack enable pnpm` (or `npm i -g pnpm@10` if Corepack fails; see DECISIONS D4)              |
-| uv      | ≥ 0.13  | `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 \| iex"` (Windows) |
-| Python  | 3.12    | managed by uv (`apps/api/.python-version`); no system install needed                            |
-| Docker  | any     | optional, only for `pnpm db:smoke`                                                              |
+\* The lab's port is whatever `LAB_VITE_API_BASE_URL` in the project's `.env` points at.
 
-## Quick start (offline, default)
+The tutor's pages live in `frontend/src/features/tutor/` (its old stand-alone UI was removed).
+Each service has its own `README.md`; the lab's is
+[services/lab/apps/README.md](services/lab/apps/README.md).
 
-```sh
-pnpm install                         # JS workspace
-cd apps/api && uv sync && cd ../..   # Python env (creates apps/api/.venv)
-cp .env.example .env                 # optional: defaults run fully offline
-pnpm dev:web                         # http://localhost:5173 (engine runs in the browser)
-```
-
-## API-backed mode
-
-```sh
-pnpm --filter @vlab/simulation-core build   # bundles the verifier CLI to packages/simulation-core/dist/verifier.mjs
-pnpm dev:api                                # http://localhost:8000/health
-# in .env: VITE_ENGINE_ADAPTER=api and VITE_API_BASE_URL=http://localhost:8000
-pnpm dev:web
-```
-
-In API mode every action is replayed and verified on the server by the same TypeScript engine; the
-browser only displays the server's public projection. The adapter never falls back to offline mode
-silently.
-
-## Grounded assistant (optional, local)
-
-The assistant answers only from the approved NIE pages and cites them. Generation is `disabled` by
-default. `fake` is an extractive stand-in for tests and local development. `openai` (Responses API;
-initial candidate model `gpt-6.1-sol`) must be selected explicitly and needs `OPENAI_API_KEY` in
-the server environment or the untracked `.env`; never commit or paste the key anywhere else.
-
-`groq` (GroqCloud, `qwen/qwen3.8-27b`) can be selected alone, and `failover` uses Groq first to
-minimise cost with OpenAI as a paid technical fallback (429, outage or timeout only; refusals and
-validation failures never fail over). Failover needs both `GROQ_API_KEY` and `OPENAI_API_KEY`;
-keep `LAB_OPENAI_FALLBACK_DAILY_REQUEST_LIMIT` low and set a budget with spending alerts on the
-OpenAI Platform project. The Groq free tier is not a guaranteed production SLA.
-
-The assistant is advisory: it never grades students or decides competency without teacher review.
-Any real use by students under 18 needs parent/guardian consent and institutional/ethics approval.
-
-```sh
-# One-time: short-path environment for the local model (Windows long-path limit, see D24)
-UV_PROJECT_ENVIRONMENT=C:/Users/<you>/.venvs/vlab-rag uv sync --project apps/api --group rag
-# Build the private knowledge base from the approved pages (PDFs in research-sources/)
-UV_PROJECT_ENVIRONMENT=C:/Users/<you>/.venvs/vlab-rag uv run --project apps/api --group rag \
-  python scripts/ingest/build_knowledge.py
-# Retrieval evaluation on the gold set (writes data/eval/, prints the tables in docs/RAG_EVALUATION.md)
-UV_PROJECT_ENVIRONMENT=C:/Users/<you>/.venvs/vlab-rag HF_HUB_OFFLINE=1 uv run --project apps/api --group rag \
-  python scripts/ingest/evaluate_retrieval.py
-# Serve with the local model and the fake generator (development only)
-LAB_EMBEDDING_PROVIDER=e5_local LAB_LLM_PROVIDER=fake HF_HUB_OFFLINE=1 \
-  UV_PROJECT_ENVIRONMENT=C:/Users/<you>/.venvs/vlab-rag uv run --project apps/api --group rag \
-  uvicorn app.main:app --app-dir apps/api --port 8000
-# Serve with the OpenAI provider (key in the server environment; no fallback between models)
-LAB_EMBEDDING_PROVIDER=e5_local LAB_LLM_PROVIDER=openai LAB_LLM_MODEL=gpt-6.1-sol HF_HUB_OFFLINE=1 \
-  UV_PROJECT_ENVIRONMENT=C:/Users/<you>/.venvs/vlab-rag uv run --project apps/api --group rag \
-  uvicorn app.main:app --app-dir apps/api --port 8000
-# Failover: Groq primary, OpenAI paid fallback (both keys in the server environment)
-LAB_EMBEDDING_PROVIDER=e5_local LAB_LLM_PROVIDER=failover LAB_GROQ_MODEL=qwen/qwen3.8-27b \
-  LAB_LLM_MODEL=gpt-6.1-sol HF_HUB_OFFLINE=1 UV_PROJECT_ENVIRONMENT=C:/Users/<you>/.venvs/vlab-rag \
-  uv run --project apps/api --group rag uvicorn app.main:app --app-dir apps/api --port 8000
-# Connectivity check: exactly one Groq and one OpenAI request (opt-in)
-uv run --project apps/api python scripts/ingest/check_providers.py --confirm-live
-# M2 dry run: Groq-only controlled subset, no requests and no key required
-UV_PROJECT_ENVIRONMENT=C:/Users/<you>/.venvs/vlab-rag HF_HUB_OFFLINE=1 uv run --project apps/api --group rag \
-  python scripts/ingest/evaluate_generation.py --provider groq --subset m2-groq --runs 2 --track both
-# M2 live run (only after separate approval; direct Groq, no OpenAI fallback)
-UV_PROJECT_ENVIRONMENT=C:/Users/<you>/.venvs/vlab-rag HF_HUB_OFFLINE=1 uv run --project apps/api --group rag \
-  python scripts/ingest/evaluate_generation.py --provider groq --subset m2-groq --runs 2 --track both \
-  --confirm-live
-# Full evaluation is opt-in and substantially larger; it does not change the M2 subset
-UV_PROJECT_ENVIRONMENT=C:/Users/<you>/.venvs/vlab-rag HF_HUB_OFFLINE=1 uv run --project apps/api --group rag \
-  python scripts/ingest/evaluate_generation.py --provider groq --subset full --runs 2 --track both \
-  --confirm-live
-```
-
-The M2 subset contains 10 cases and, with the default two runs and two tracks, permits at most
-44 provider requests per model: 4 smoke requests plus 40 track requests. Injection-screened
-cases do not make provider requests. The dry run prints the conservative input-token estimate
-and output ceiling (`44 × LAB_LLM_MAX_OUTPUT_TOKENS`, currently 22,528 tokens at the default
-512-token limit). It pauses on a rate limit (exit 3), aborts on a critical smoke/quality failure,
-and resumes from the provider/model/track/run/case checkpoint without recording the rate-limited
-request. Use `--fresh` only when intentionally starting a new private checkpoint.
-
-The live command is Groq-only and bypasses the failover router; it never enables OpenAI fallback.
-Generated answers remain in gitignored private rows only. Aggregate summaries retain metrics and
-sanitized diagnostic categories, while excluding questions, answers, credentials, headers, and
-raw provider responses. Sinhala cases remain `teacher_review_pending` until reviewed.
-
-`data/` (chunk text, embeddings, evaluation output) is private derived research data: it is
-gitignored and must never be committed, served or deployed.
-
-## Development admin (local only, optional)
-
-Imports practical PDFs into private drafts for review. It never publishes and never changes the
-student library. Disabled by default; see D31 in `docs/DECISIONS.md`.
-
-```bash
-# apps/api, development only, bound to loopback with no proxy in front
-LAB_ENVIRONMENT=development LAB_ADMIN_MODE=development uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
-# apps/web in API mode (VITE_ENGINE_ADAPTER=api), then open "Admin (development)"
-```
-
-Uploads and drafts are stored in gitignored `data/admin/` (or PostgreSQL with
-`LAB_ADMIN_REPOSITORY=postgres`). Requests that are not local (a foreign `Host` or `Origin`, or
-proxy headers) get 404. The console covers imports, review, duplicates, the knowledge-base feed,
-users, translations, the audit log and settings. See `docs/SETUP.md` for keys, the local LLM
-(Ollama), embeddings and the database.
-
-## Quality gate
-
-| Command             | Runs                                                                                                              |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `pnpm format`       | Prettier (TS/JSON/MD) + ruff format (Python)                                                                      |
-| `pnpm format:check` | Same, check only                                                                                                  |
-| `pnpm lint`         | ESLint + ruff check                                                                                               |
-| `pnpm typecheck`    | `tsc` per package + mypy (strict)                                                                                 |
-| `pnpm test`         | Vitest per package + Pytest (builds the verifier first)                                                           |
-| `pnpm build`        | Content validation, verifier bundle, production web build                                                         |
-| `pnpm check`        | All of the above in order (CI entry point)                                                                        |
-| `pnpm test:e2e`     | Playwright browser checks on the installed Chrome (2D/3D lab, 1440/834/390 px; not part of `check`)               |
-| `pnpm db:smoke`     | Applies `supabase/migrations` to a disposable pgvector/PostgreSQL 16 container and tests the knowledge repository |
-
-Regenerate generated files with `pnpm --filter @vlab/contracts schemas:write` (JSON Schemas) and
-`pnpm --filter @vlab/simulation-core fixtures:write` (cross-implementation fixtures).
-
-## Layout
+## Folder layout
 
 ```text
-apps/web/                  React + Vite UI; engine/ holds the local and API adapters
-apps/api/                  FastAPI service, verifier adapter, repositories (uv project)
-packages/contracts/        Zod schemas, exported JSON Schemas (schema/), shared fixtures (fixtures/)
-packages/simulation-core/  Pure engine (src/) and verifier CLI (cli/ -> dist/verifier.mjs)
-content/                   Experiment definition, assessment parameters, locales, source registry
-supabase/migrations/       Versioned PostgreSQL schema with RLS
-scripts/db/                Disposable-container migration smoke test
-research-sources/          Private NIE PDFs: gitignored, never served or deployed
-docs/                      SOURCE_MAP, ARCHITECTURE, DECISIONS, STATUS
+services/
+  lab/          Component 1: apps/ (api, web), packages/, content/, supabase/, scripts/, docs/
+  assessment/   Component 2
+  planning/     Component 3
+  tutor/        Component 4
+frontend/       the one web app all four components appear in
+shared/         contracts used by more than one component
+infra/          docker-compose.yml and deploy/ examples
+scripts/        platform checks that span services: db/, e2e/, security/
+docs/           engineering/ (cross-component), prompts/
 ```
 
-Source PDFs are not in Git. Place them in `research-sources/` under the filenames listed in
-[docs/SOURCE_MAP.md](docs/SOURCE_MAP.md) and verify their SHA-256 checksums.
+One folder per component, and each component keeps its own docs and tests inside it. The lab
+is a pnpm workspace: run every `pnpm` command from `services/lab/`.
+
+## One sign-in: Supabase Auth
+
+Everyone signs in through Supabase Auth in `frontend/`. Every backend verifies the same
+access token against the project's public signing keys (JWKS), so no service holds a
+shared signing secret:
+
+- **Planning** and **support** use the token's `sub` (the Supabase user id) as the student id.
+- **Assessment** links the Supabase user to a `users` row (`users.supabase_user_id`), made as a
+  student on first sign-in. Roles stay in assessment; it never links by email to an existing
+  account. Make the first admin by signing in once, then running
+  `python -m app.set_role --email you@school.lk --role admin` in `services/assessment/`.
+- **The lab** still runs with its development learner; Supabase sign-in for the lab is the
+  next step (its M1 scope excludes production authentication, see `services/lab/CLAUDE.md`).
+
+## One database: the shared Supabase project
+
+All four services point at the same Supabase PostgreSQL database (session pooler). Each owns
+its own tables, so they never collide:
+
+| Component | Schema | Migrations | Migration history table |
+|---|---|---|---|
+| Virtual lab | `public` (`sessions`, `experiments`, `knowledge_chunks`, ...) | `services/lab/supabase/migrations/*.sql` | Supabase CLI |
+| Assessment | `public` (`users`, `papers`, `attempts`, `resource_chunks`, ...) | `services/assessment/migrations` | `public.alembic_version` |
+| Planning | `planning` | `services/planning/migrations` | `planning.alembic_version` |
+| Support | `support` | `services/tutor/migrations` | `support.alembic_version` |
+
+Use `postgresql+psycopg://...` for the Python services' `DATABASE_URL` (psycopg 3 is the
+installed driver) and plain `postgresql://...` for the lab's `LAB_DATABASE_URL`.
+
+## Running everything locally
+
+1. Copy `.env.example` (in this folder) to `.env` and fill in the shared database URL, the
+   Supabase URL, and the keys. The web app and all four services read that one file; no
+   service has its own `.env`. A plain name in it is shared; a name with `ASSESSMENT_`,
+   `PLANNING_`, `TUTOR_` or `LAB_` in front belongs to that one service. Never commit `.env`.
+2. Create the tables (once per database):
+
+   ```powershell
+   cd services/assessment; alembic upgrade head; cd ../..
+   cd services/planning;   alembic upgrade head; cd ../..
+   cd services/tutor;      alembic upgrade head; cd ../..
+   # lab: apply services/lab/supabase/migrations/*.sql (Supabase CLI or the SQL editor)
+   ```
+
+3. Start the services, each in its own terminal:
+
+   ```powershell
+   cd services/assessment; uvicorn app.main:app --reload --port 8001
+   cd services/planning;   uvicorn app.main:app --reload --port 8083
+   cd services/tutor;      uvicorn app.main:app --reload --port 8002
+   cd services/lab; pnpm dev:api; pnpm dev:web --base /lab-app/   # the lab (services/lab/apps/README.md)
+   cd frontend; npm install; npm run dev   # http://localhost:5180
+   ```
+
+   On Windows, `start-all.cmd` in this folder does step 3 for you: one window per
+   service. `start-all.cmd min` starts only the assessment service and the web app;
+   `start-all.cmd check` starts nothing and says what is ready.
+
+## Between components
+
+- Endpoints the planner offers to the others: [services/planning/docs/api-contract.md](services/planning/docs/api-contract.md).
+- Contracts shared by components: [shared/contracts/](shared/contracts/) and [docs/engineering/INTEGRATION_CONTRACTS.md](docs/engineering/INTEGRATION_CONTRACTS.md).
+- Assessment's read-only `/integration` API (key per component, header `X-Integration-Key`)
+  accepts a student's Supabase user id.
+- **Open:** planning's pull adapter (`services/planning/app/adapters/evidence_sources.py`) still
+  calls `/api/v1/assessment-events` with `X-API-Key`, which assessment does not serve, and the
+  two use different topic ids (`chem-u3-...` vs `U03_...`). Wiring it needs an agreed topic
+  crosswalk between the planning and assessment owners.
+
+## Rules that apply to everyone
+
+- `.env` and API keys are never committed. Commit `.env.example` instead.
+- Student answer scripts and anything with a student name or index number stay out of git.
+- `main` stays working; merge through pull requests only.

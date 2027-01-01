@@ -94,7 +94,7 @@ function LandingHero({ signedOut }: { readonly signedOut: boolean }) {
               </Button>
             </Link>
             <Link to="/practice">
-              <Button variant="glass" size="lg">
+              <Button size="lg" className="ring-4 ring-brand-300/40">
                 Make a practice paper
               </Button>
             </Link>

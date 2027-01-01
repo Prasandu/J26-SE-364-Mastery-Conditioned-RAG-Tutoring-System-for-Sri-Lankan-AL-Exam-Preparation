@@ -153,6 +153,11 @@ class Paper(Base):
         back_populates="paper", order_by="MarkingScheme.version", cascade=CASCADE_ALL
     )
 
+    @property
+    def is_practice(self) -> bool:
+        """A paper a student made for themselves, rather than one shared with everyone."""
+        return self.created_by is not None
+
     def iter_questions(self) -> Iterator["Question"]:
         """Every question and sub-question, in paper order: 1, 1(a), 1(b), 2, ..."""
         for section in self.sections:

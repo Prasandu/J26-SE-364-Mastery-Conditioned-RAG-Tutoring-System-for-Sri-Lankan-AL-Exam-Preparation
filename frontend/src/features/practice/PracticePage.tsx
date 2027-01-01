@@ -1,8 +1,8 @@
 import { useCallback, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
-import { ApiError, request } from "@/api/client";
-import { makePractice, practiceLimits, practiceRates } from "@/api/practice";
+import { ApiError } from "@/api/client";
+import { makePractice, practiceLimits, practiceRates, practiceTopics } from "@/api/practice";
 import type { Counts, Topic } from "@/api/types";
 import { Button } from "@/components/Button";
 import { Card, SectionHeading } from "@/components/Card";
@@ -21,8 +21,6 @@ import { TopicWizard } from "./TopicWizard";
 
 const NO_COUNTS: Counts = { mcq: 0, structured: 0, essay: 0 };
 
-const topicList = (signal: AbortSignal) => request<Topic[]>("/papers/practice/topics", { signal });
-
 /**
  * A student making a paper for themselves.
  *
@@ -38,7 +36,7 @@ const topicList = (signal: AbortSignal) => request<Topic[]>("/papers/practice/to
  */
 export function PracticePage() {
   const navigate = useNavigate();
-  const topics = useApi(topicList, []);
+  const topics = useApi(practiceTopics, []);
   const rates = useApi(practiceRates, []);
   const limits = useApi(practiceLimits, []);
 
@@ -81,6 +79,8 @@ export function PracticePage() {
   const left = limits.data ? limits.data.per_day - limits.data.made_today : null;
   const tooMany = limits.data ? shape.questions > limits.data.questions_at_once : false;
   const ready = chosen.size > 0 && shape.questions > 0 && !tooMany && left !== 0;
+
+  const missing = stillNeeded(chosen.size, shape.questions);
 
   async function make() {
     setBusy(true);
@@ -153,9 +153,18 @@ export function PracticePage() {
           </Card>
 
           <Card className="p-4">
-            <Button disabled={!ready || busy} onClick={() => void make()} className="w-full">
+            <Button
+              size="lg"
+              disabled={!ready || busy}
+              onClick={() => void make()}
+              className={`w-full ${ready && !busy ? "ring-4 ring-brand-200/70" : ""}`}
+            >
               {busy ? "Writing..." : "Make my paper"}
             </Button>
+
+            {left !== 0 && missing && (
+              <p className="mt-2 text-center text-sm text-slate-600">{missing}</p>
+            )}
 
             {left === 0 && (
               <p className="mt-2 text-center text-xs text-slate-500">
@@ -209,6 +218,16 @@ function CountField({
       />
     </div>
   );
+}
+
+/** What to do before the paper can be made, or null when nothing is missing. */
+function stillNeeded(topics: number, questions: number): string | null {
+  if (topics === 0) {
+    return questions === 0
+      ? "Choose a topic and add at least one question."
+      : "Choose at least one topic.";
+  }
+  return questions === 0 ? "Add at least one question." : null;
 }
 
 function title(chosen: Set<string>, topics: Topic[]): string {

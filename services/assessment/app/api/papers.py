@@ -101,6 +101,21 @@ def make_practice(
     )
 
 
+@router.delete("/practice/{paper_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_practice(
+    paper_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_role(UserRole.STUDENT)),  # noqa: B008
+):
+    """Throw away one of the signed-in student's own practice papers.
+
+    The owner is the signed-in account, never a ref the caller supplies, so nobody
+    can delete someone else's paper. A paper that has been answered is kept with its
+    results (409), and someone else's looks exactly like a missing one (404).
+    """
+    practice.delete_practice_paper(db, paper_id, user.email)
+
+
 @router.get("/{paper_id}", response_model=PaperDetail)
 def get_paper(
     paper_id: int,

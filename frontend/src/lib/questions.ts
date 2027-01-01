@@ -64,3 +64,53 @@ export function optionLabels(paper: PaperDetail): string[] {
 export function hasMcq(paper: PaperDetail): boolean {
   return paper.sections.some((section) => section.answer_mode === "mcq");
 }
+
+/** A question's marks: its own, or what its parts add up to when it has none. */
+export function marksOf(question: Question): number {
+  if (question.max_marks !== null) {
+    return question.max_marks;
+  }
+  return question.sub_questions.reduce((total, part) => total + marksOf(part), 0);
+}
+
+export interface PaperSize {
+  questions: number; // whole questions, as numbered on the paper
+  marks: number;
+}
+
+/**
+ * How big the paper is. A section that says "answer any 2" counts only those 2,
+ * since that is all a student can be marked on.
+ */
+export function paperSize(paper: PaperDetail): PaperSize {
+  let questions = 0;
+  let marks = 0;
+  for (const section of paper.sections) {
+    const counted = section.choose_count
+      ? section.questions.slice(0, section.choose_count)
+      : section.questions;
+    questions += counted.length;
+    marks += counted.reduce((total, question) => total + marksOf(question), 0);
+  }
+  return { questions, marks };
+}
+
+const MODE_NAMES: Record<AnswerMode, string> = {
+  mcq: "Multiple choice",
+  structured: "Structured essay",
+  essay: "Essay",
+};
+
+/** "mcq" -> "Multiple choice": the kind of question, in the paper's own words. */
+export function modeName(mode: AnswerMode): string {
+  return MODE_NAMES[mode];
+}
+
+/** "II-A" -> "Paper II - Part A", the way the real paper names it. */
+export function sectionName(code: string): string {
+  const known = /^(I{1,2})(?:-([A-D]))?$/.exec(code.trim());
+  if (!known) {
+    return `Section ${code}`;
+  }
+  return known[2] ? `Paper ${known[1]} - Part ${known[2]}` : `Paper ${known[1]}`;
+}

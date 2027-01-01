@@ -1,4 +1,5 @@
 import type { Question } from "@/api/types";
+import { ChemText } from "@/components/ChemText";
 
 interface Props {
   question: Question;
@@ -68,7 +69,9 @@ export function McqOptions({ question, chosen, disabled, fallbackLabels, onChoos
               className="mt-0.5 accent-brand-600"
             />
             <span className="font-mono text-slate-400">({option.label})</span>
-            <span className="text-slate-700">{option.text}</span>
+            <span className="text-slate-700">
+              <ChemText text={option.text} />
+            </span>
           </label>
         );
       })}

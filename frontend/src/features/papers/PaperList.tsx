@@ -1,93 +1,178 @@
-import { useCallback } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
-import { myPapers } from "@/api/practice";
-import type { PaperSummary } from "@/api/types";
-import { Badge } from "@/components/Badge";
+import { myAttempts } from "@/api/attempts";
+import { ApiError } from "@/api/client";
+import { deleteMyPractice, myPapers } from "@/api/practice";
+import type { Attempt, PaperSummary } from "@/api/types";
+import { buttonClass } from "@/components/buttonStyle";
+import ConfirmDialog from "@/components/ConfirmDialog";
 import { EmptyState, ErrorBox } from "@/components/ErrorBox";
-import { SectionTitle } from "@/components/Hero";
 import { PageTitle } from "@/components/PageTitle";
 import { CardSkeleton } from "@/components/Spinner";
-import { TiltCard } from "@/components/TiltCard";
 import { useApi } from "@/hooks/useApi";
 import { useAuth } from "@/hooks/useAuth";
-import { paperSubtitle } from "@/lib/format";
+import type { PaperGroup, PaperSort } from "@/lib/paperList";
+import { inGroup, latestAttempts, searchPapers, sortPapers } from "@/lib/paperList";
+
+import { PaperCard } from "./PaperCard";
+import { PaperFilters } from "./PaperFilters";
+
+const NO_ATTEMPTS = () => Promise.resolve<Attempt[]>([]);
 
 /** The published papers, plus a signed-in student's own practice papers. */
 export function PaperList() {
   // A signed-in student's own practice papers appear alongside the shared ones -
   // the request's Authorization token decides that, see api/practice.ts.
   const { user } = useAuth();
-  const load = useCallback((signal: AbortSignal) => myPapers(signal), []);
-  // [user]: reload when login state changes, even though load() itself does not
+  const isStudent = user?.role === "student";
+  // [user]: reload when login state changes, even though the call itself does not
   // reference user directly - the token it sends comes from storage, not a prop.
-  const { data: papers, error, loading } = useApi(load, [user]);
+  const { data: papers, error, loading, reload } = useApi(myPapers, [user]);
+  const attempts = useApi(isStudent ? myAttempts : NO_ATTEMPTS, [user]);
+  const latest = useMemo(() => latestAttempts(attempts.data ?? []), [attempts.data]);
+  // Without the attempts there is no telling which papers were answered, so no
+  // status is claimed and no delete button is offered.
+  const knowsProgress = isStudent && attempts.data !== null;
+
+  const [group, setGroup] = useState<PaperGroup>("all");
+  const [typed, setTyped] = useState("");
+  const [sort, setSort] = useState<PaperSort>("newest");
+  const [doomed, setDoomed] = useState<PaperSummary | null>(null);
+
+  const shown = sortPapers(searchPapers(inGroup(papers ?? [], group), typed), sort);
 
   return (
-    <div className="space-y-8">
-      <PageTitle eyebrow="Papers" title="Choose a paper">
+    <div className="space-y-6">
+      <PageTitle
+        eyebrow="Papers"
+        title="Choose a paper"
+        actions={
+          isStudent && (
+            <Link
+              to="/practice"
+              className={`${buttonClass("primary", "lg")} w-full ring-4 ring-brand-200/70 sm:w-auto`}
+            >
+              <svg viewBox="0 0 20 20" className="size-5" fill="none" aria-hidden="true">
+                <path
+                  d="M10 4v12M4 10h12"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                />
+              </svg>
+              Make a practice paper
+            </Link>
+          )
+        }
+      >
         <p>Answer on screen, or photograph your written answers and your MCQ sheet.</p>
       </PageTitle>
 
-      <section>
-        <SectionTitle lead={papers ? `${papers.length} published` : undefined}>
-          Available papers
-        </SectionTitle>
+      {loading && <CardSkeleton />}
 
-        {loading && <CardSkeleton />}
+      {error && (
+        <ErrorBox
+          message={error}
+          hint="Start the service with: uvicorn app.main:app --reload --port 8001"
+        />
+      )}
 
-        {error && (
-          <ErrorBox
-            message={error}
-            hint="Start the service with: uvicorn app.main:app --reload --port 8001"
+      {papers?.length === 0 && (
+        <EmptyState title="No published papers yet">
+          Papers appear here once a teacher publishes them. You can also make your own practice
+          paper.
+        </EmptyState>
+      )}
+
+      {papers && papers.length > 0 && (
+        <>
+          <PaperFilters
+            papers={papers}
+            group={group}
+            typed={typed}
+            sort={sort}
+            onGroup={setGroup}
+            onType={setTyped}
+            onSort={setSort}
           />
-        )}
 
-        {papers?.length === 0 && (
-          <EmptyState title="No published papers yet">
-            Publish a paper from the admin API, then refresh this page.
-          </EmptyState>
-        )}
+          {shown.length === 0 ? (
+            <EmptyState title="No papers match">
+              Try another tab, or clear the search box.
+            </EmptyState>
+          ) : (
+            <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {shown.map((paper) => {
+                const attempt = latest.get(paper.id);
+                const canDelete = knowsProgress && paper.is_practice && !attempt;
+                return (
+                  <li key={paper.id}>
+                    <PaperCard
+                      paper={paper}
+                      attempt={attempt}
+                      showProgress={knowsProgress}
+                      onDelete={canDelete ? () => setDoomed(paper) : undefined}
+                    />
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </>
+      )}
 
-        {papers && papers.length > 0 && (
-          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {papers.map((paper) => (
-              <li key={paper.id}>
-                <PaperCard paper={paper} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      {doomed && (
+        <DeleteDialog
+          paper={doomed}
+          onClose={() => setDoomed(null)}
+          onDeleted={() => {
+            setDoomed(null);
+            reload();
+          }}
+        />
+      )}
     </div>
   );
 }
 
-function PaperCard({ paper }: { readonly paper: PaperSummary }) {
+function DeleteDialog({
+  paper,
+  onClose,
+  onDeleted,
+}: {
+  readonly paper: PaperSummary;
+  readonly onClose: () => void;
+  readonly onDeleted: () => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  async function remove() {
+    setBusy(true);
+    setProblem(null);
+    try {
+      await deleteMyPractice(paper.id);
+      onDeleted();
+    } catch (cause) {
+      setProblem(cause instanceof ApiError ? cause.message : String(cause));
+      setBusy(false);
+    }
+  }
+
   return (
-    <Link to={`/papers/${paper.id}`} className="group block h-full">
-      <TiltCard className="rounded-3xl">
-        <article className="relative flex h-full flex-col overflow-hidden rounded-3xl border border-white/80 bg-white/80 shadow-glass backdrop-blur-xl transition group-hover:bg-white group-hover:shadow-2xl group-hover:shadow-brand-900/20">
-          <div className="h-1.5 bg-linear-to-r from-brand-600 via-brand-400 to-brand-200" />
-
-          <div className="flex flex-1 flex-col p-6">
-            <div className="flex items-start justify-between gap-3">
-              <h3 className="font-medium leading-snug text-slate-900">{paper.title}</h3>
-              <Badge tone={paper.kind === "past" ? "neutral" : "good"}>
-                {paper.kind === "model" ? "practice" : paper.kind}
-              </Badge>
-            </div>
-            <p className="mt-2 text-sm text-slate-500">{paperSubtitle(paper)}</p>
-
-            <span className="mt-auto inline-flex w-fit items-center gap-1.5 rounded-full bg-brand-50 px-4 py-2 pt-2 text-sm font-medium text-brand-600 transition group-hover:bg-brand-600 group-hover:text-white">
-              Open paper
-              <span aria-hidden="true" className="transition group-hover:translate-x-0.5">
-                &rarr;
-              </span>
-            </span>
-          </div>
-        </article>
-      </TiltCard>
-    </Link>
+    <ConfirmDialog
+      id="delete-practice-paper"
+      title="Delete this practice paper?"
+      confirmLabel={busy ? "Deleting..." : "Delete paper"}
+      cancelLabel="Keep it"
+      busy={busy}
+      onConfirm={() => void remove()}
+      onCancel={onClose}
+    >
+      <p>{paper.title}</p>
+      <p>You have not answered it yet, so no marks are lost. This cannot be undone.</p>
+      {problem && <ErrorBox message={problem} />}
+    </ConfirmDialog>
   );
 }

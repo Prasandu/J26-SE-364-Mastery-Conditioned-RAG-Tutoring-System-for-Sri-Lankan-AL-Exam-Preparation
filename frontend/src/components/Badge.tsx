@@ -9,9 +9,16 @@ const TONES = {
 
 export type BadgeTone = keyof typeof TONES;
 
-export function Badge({ tone = "neutral", children }: { tone?: BadgeTone; children: ReactNode }) {
+interface Props {
+  readonly tone?: BadgeTone;
+  readonly title?: string; // shown on hover, e.g. the code behind a name
+  readonly children: ReactNode;
+}
+
+export function Badge({ tone = "neutral", title, children }: Props) {
   return (
     <span
+      title={title}
       className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${TONES[tone]}`}
     >
       {children}

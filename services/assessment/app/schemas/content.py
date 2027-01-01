@@ -34,6 +34,11 @@ class PaperSummary(_FromORM):
     kind: PaperKind
     year: int | None
     status: ContentStatus
+    # A student's own practice paper. Only its owner is ever sent one (see
+    # services/papers.list_papers), so true also means "yours". The owner's ref
+    # itself is not sent.
+    is_practice: bool = False
+    created_at: datetime | None = None
 
 
 class SchemeSummary(_FromORM):
@@ -102,6 +107,9 @@ class PaperDetail(PaperSummary):
     # empty for model papers and past papers imported before this existed.
     has_pdf: bool
     page_count: int | None
+    # The time an attempt at this paper is given (services/timing.attempt_minutes),
+    # so the page can say it before the student starts.
+    duration_minutes: float
 
 
 class AdminPaperDetail(PaperDetail):

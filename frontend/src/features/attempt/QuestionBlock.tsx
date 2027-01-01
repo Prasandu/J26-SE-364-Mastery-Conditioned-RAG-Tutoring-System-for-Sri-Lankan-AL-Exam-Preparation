@@ -1,6 +1,7 @@
 import type { AnswerOut } from "@/api/types";
 import { Badge } from "@/components/Badge";
 import { DataTable } from "@/components/DataTable";
+import { QuestionText } from "@/components/QuestionText";
 import type { Answerable } from "@/lib/questions";
 import { isMcq } from "@/lib/questions";
 import { marks } from "@/lib/format";
@@ -46,7 +47,7 @@ export function QuestionBlock({
       <div className="flex gap-3">
         <span className="mt-0.5 w-12 shrink-0 font-mono text-sm text-brand-700">{label}</span>
         <div className="min-w-0 flex-1">
-          {question.text && <p className="whitespace-pre-wrap text-sm text-slate-800">{question.text}</p>}
+          {question.text && <QuestionText text={question.text} />}
           {question.table && (
             <div className="overflow-x-auto">
               <DataTable table={question.table} />

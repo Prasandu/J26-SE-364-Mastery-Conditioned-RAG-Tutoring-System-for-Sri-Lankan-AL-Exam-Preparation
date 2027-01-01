@@ -10,6 +10,7 @@ import type {
   PracticeLimits,
   Rates,
   Shape,
+  Topic,
   TopicMastery,
 } from "./types";
 
@@ -17,6 +18,11 @@ interface PracticeBody {
   title: string;
   topic_codes: string[];
   counts: Counts;
+}
+
+/** The syllabus topics, units and their parts. Open to everyone. */
+export function practiceTopics(signal?: AbortSignal): Promise<Topic[]> {
+  return request<Topic[]>("/papers/practice/topics", { signal });
 }
 
 export function practiceRates(signal?: AbortSignal): Promise<Rates> {
@@ -43,4 +49,9 @@ export function makePractice(body: PracticeBody): Promise<GeneratedPaper> {
 /** Papers to show: the shared ones, plus the signed-in student's own practice papers. */
 export function myPapers(signal?: AbortSignal): Promise<PaperSummary[]> {
   return request<PaperSummary[]>("/papers", { signal });
+}
+
+/** Throw away one of the student's own practice papers. Refused once it has been answered. */
+export function deleteMyPractice(paperId: number): Promise<void> {
+  return request<void>(`/papers/practice/${paperId}`, { method: "DELETE" });
 }

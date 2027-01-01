@@ -26,6 +26,7 @@ from app.schemas.admin import PaperIn, PastPaperShellIn, QuestionIn
 from app.schemas.content import AdminPaperDetail, PaperDetail, PaperSummary, QuestionOut, SectionOut
 from app.services.pdf import page_count_bytes
 from app.services.storage import PDF_CONTENT_TYPE, FileStore
+from app.services.timing import attempt_minutes
 from app.services.topics import topics_by_code
 from app.services.validation import check_new_questions, check_paper, check_paper_ready
 
@@ -377,6 +378,7 @@ def to_paper_detail(paper: Paper) -> PaperDetail:
         **PaperSummary.model_validate(paper).model_dump(),
         has_pdf=paper.file_key is not None,
         page_count=paper.page_count,
+        duration_minutes=attempt_minutes(paper),
         sections=[
             SectionOut(
                 id=section.id,
@@ -398,7 +400,6 @@ def to_admin_paper_detail(paper: Paper) -> AdminPaperDetail:
     detail = to_paper_detail(paper)
     return AdminPaperDetail(
         **detail.model_dump(),
-        created_at=paper.created_at,
         published_at=paper.published_at,
         created_by=paper.created_by,
         grounded_in=paper.grounded_in,

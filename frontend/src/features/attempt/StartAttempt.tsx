@@ -19,7 +19,7 @@ export function StartAttempt({ paperId }: { readonly paperId: number }) {
     return (
       <Link
         to={`/login?next=${encodeURIComponent(`/papers/${paperId}`)}`}
-        className={buttonClass()}
+        className={`${buttonClass()} w-full`}
       >
         Sign in to start this attempt
       </Link>
@@ -40,7 +40,7 @@ export function StartAttempt({ paperId }: { readonly paperId: number }) {
 
   return (
     <div className="space-y-3">
-      <Button onClick={() => void start()} disabled={starting}>
+      <Button onClick={() => void start()} disabled={starting} className="w-full">
         {starting ? "Starting..." : "Start this attempt"}
       </Button>
       {error && <ErrorBox message={error} />}

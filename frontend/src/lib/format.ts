@@ -10,8 +10,20 @@ export function marks(value: number | null): string {
   return `${rounded} ${value === 1 ? "mark" : "marks"}`;
 }
 
+/** What kind of paper this is, in the words a student uses. */
+export function paperKind(paper: PaperSummary): string {
+  if (paper.is_practice) {
+    return "Practice paper";
+  }
+  return paper.kind === "past" ? "Past paper" : "Model paper";
+}
+
 export function paperSubtitle(paper: PaperSummary): string {
-  const kind = paper.kind === "past" ? "Past paper" : "Model paper";
+  const kind = paperKind(paper);
+  // A practice paper is known by when it was made, not by an exam year.
+  if (paper.is_practice) {
+    return paper.created_at ? `${kind} - made ${when(paper.created_at)}` : kind;
+  }
   return paper.year ? `${kind} - ${paper.year}` : kind;
 }
 

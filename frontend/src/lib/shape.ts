@@ -36,10 +36,11 @@ export function shapeFrom(counts: Counts, rates: Rates): Shape {
   // 2.4 minutes, and rounding that to five would hand out twice the time.
   const step = rates.round_to_seconds || 1;
   const rounded = (Math.ceil((minutes * 60) / step) * step) / 60;
-  return { questions, marks, minutes: rounded, duration: spell(rounded) };
+  return { questions, marks, minutes: rounded, duration: spellMinutes(rounded) };
 }
 
-function spell(minutes: number): string {
+/** 150 -> "2 hours 30 minutes", 2.5 -> "2 minutes 30 seconds". */
+export function spellMinutes(minutes: number): string {
   const total = Math.round(minutes * 60);
   const hours = Math.floor(total / 3600);
   const whole = Math.floor((total % 3600) / 60);
@@ -55,4 +56,12 @@ function spell(minutes: number): string {
     parts.push(`${seconds} second${seconds === 1 ? "" : "s"}`);
   }
   return parts.join(" ");
+}
+
+/** The same, for a small space: 150 -> "2 h 30 min", 47.5 -> "47 min 30 s". */
+export function shortMinutes(minutes: number): string {
+  return spellMinutes(minutes)
+    .replace(/ hours?/, " h")
+    .replace(/ minutes?/, " min")
+    .replace(/ seconds?/, " s");
 }

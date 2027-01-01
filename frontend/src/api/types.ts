@@ -12,6 +12,9 @@ export interface PaperSummary {
   kind: PaperKind;
   year: number | null;
   status: ContentStatus;
+  // True for a paper a student made for themselves. Only its owner is ever sent it.
+  is_practice: boolean;
+  created_at: string | null;
 }
 
 // The backend stores options as a plain string map, usually {label, text}.
@@ -55,6 +58,8 @@ export interface PaperDetail extends PaperSummary {
   // false/null for model papers and past papers imported before this existed.
   has_pdf: boolean;
   page_count: number | null;
+  // How long an attempt at this paper is given - the same rule the exam timer uses.
+  duration_minutes: number;
 }
 
 export interface Health {

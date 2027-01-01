@@ -12,13 +12,16 @@ A question that fails either is dropped with the reason, rather than quietly sav
 a section comes up short, the model is asked again for the shortfall, a bounded number
 of times, so a bad run ends with a clear error instead of looping.
 
+A paper of several sections can be asked for in one call first, so the instructions
+and the resource passages are sent once rather than once per section.
+
 The result is always a draft. An AI wrote the scheme, so a teacher approves it.
 """
 
 import logging
 from dataclasses import dataclass, field
 
-from app.ai.author import QuestionAuthor, WrittenQuestion, build_brief
+from app.ai.author import PaperPart, QuestionAuthor, WrittenQuestion, build_brief, build_paper_brief
 from app.ai.critic import QuestionCritic
 from app.errors import ContentValidationError, ProviderError
 from app.models import AnswerMode, PointType
@@ -50,6 +53,8 @@ MOST_ATTEMPTS = 5
 # HTTP 413: the request alone is over the provider's limit (e.g. Groq's free tokens per
 # minute), so trying again unchanged can never work.
 TOO_LARGE = 413
+# HTTP 429 after the client's own retries: the quota is used up for now.
+RATE_LIMITED = 429
 BUSY = "The question writer is busy right now. Try again in a moment, or ask for fewer questions."
 TOO_MUCH = (
     "The chosen topics bring in more reading than the AI's free plan allows in one go. "
@@ -93,48 +98,34 @@ def generate(
     critic: QuestionCritic | None = None,
     attempts: int = DEFAULT_ATTEMPTS,
     keep_rejected: bool = False,
+    at_once: bool = False,
 ) -> Generated:
     """Write every section of the paper, verify it, then assemble the draft.
+
+    With `at_once`, a paper of several sections is first asked for in one call, and
+    only a section that comes up short is asked for again on its own. That first call
+    counts as every section's first attempt.
 
     `sources` is not used while writing - it is carried straight through onto the
     result, so the caller's record of what was retrieved survives even though this
     function only needs `resource_lines`, the text of those same passages.
     """
     rounds = max(1, min(attempts, MOST_ATTEMPTS))
+    writer = _Writer(author, topic_lines, examples, resource_lines, critic, keep_rejected)
+    kept: dict[SectionPlan, list[WrittenQuestion]] = {plan: [] for plan in blueprint.sections}
+    first = 1 if at_once and writer.fill_at_once(blueprint.sections, kept) else 0
+    used = first
+
     sections: list[SectionIn] = []
     entries: list[QuestionSchemeIn] = []
-    dropped: list[str] = []
-    kept_despite: list[str] = []
-    findings: list[Finding] = []
-    asked: list[str] = []
-    checks = VerificationReport()
-    used = 0
-
     for plan in blueprint.sections:
-        kept: list[WrittenQuestion] = []
-        for attempt in range(rounds):
-            if len(kept) >= plan.count:
-                break
-            used = max(used, attempt + 1)
-            kept += _write_round(
-                plan,
-                author,
-                topic_lines,
-                examples,
-                resource_lines,
-                asked,
-                kept,
-                dropped,
-                kept_despite,
-                findings,
-                checks,
-                critic,
-                keep_rejected,
-            )
+        used = max(used, writer.top_up(plan, kept[plan], first, rounds))
+        chosen = kept[plan][: plan.count]
+        if chosen:
+            sections.append(_section(plan, chosen, blueprint.topic_codes, keep_rejected))
+            entries.extend(_scheme_entries(plan, chosen))
 
-        if kept:
-            sections.append(_section(plan, kept[: plan.count], blueprint.topic_codes, keep_rejected))
-            entries.extend(_scheme_entries(plan, kept[: plan.count]))
+    dropped = writer.dropped
 
     if not sections:
         # A paper needs at least one markable question. Saying why is more use than an
@@ -160,86 +151,166 @@ def generate(
         written_by=author.name,
         kept=sum(len(s.questions) for s in sections),
         dropped=dropped,
-        kept_despite=kept_despite,
-        findings=findings,
-        checked_by=checks.checks_run,
+        kept_despite=writer.kept_despite,
+        findings=writer.findings,
+        checked_by=writer.checks.checks_run,
         attempts=used or 1,
         sources=[source.as_dict() for source in (sources or [])],
     )
 
 
-def _write_round(
-    plan: SectionPlan,
-    author: QuestionAuthor,
-    topic_lines: list[str],
-    examples: dict[AnswerMode, list[str]] | None,
-    resource_lines: list[str] | None,
-    asked: list[str],
-    kept: list[WrittenQuestion],
-    dropped: list[str],
-    kept_despite: list[str],
-    findings: list[Finding],
-    checks: VerificationReport,
-    critic: QuestionCritic | None,
-    keep_rejected: bool,
-) -> list[WrittenQuestion]:
-    """Ask for the questions still missing from this section, and check what comes back."""
-    wanted = plan.count - len(kept)
-    brief = build_brief(
-        answer_mode=plan.answer_mode.value,
-        count=wanted,
-        marks_each=plan.marks / plan.count,
-        topics=topic_lines,
-        avoid=asked,
-        examples=(examples or {}).get(plan.answer_mode),
-        resources=resource_lines,
-    )
-    try:
-        written = author.write(brief)
-    except Exception as error:  # network, quota, a busy model, or a reply that is not valid JSON
-        # The provider's own message can carry request internals, so it is logged
-        # here and the caller gets a fixed, safe one it can act on.
-        logger.exception("Question author failed for section %s", plan.title)
-        raise ProviderError(TOO_MUCH if _too_large(error) else BUSY) from error
+class _Writer:
+    """Asks the model for questions and keeps a running record of what came back."""
 
-    accepted = []
-    for question in written.questions[:wanted]:
-        label = question.label or "?"
-        shape = _unusable(question, plan)
-        if shape:
-            dropped.append(f"{plan.title} {label}: {shape}")
-            continue
+    def __init__(
+        self,
+        author: QuestionAuthor,
+        topic_lines: list[str],
+        examples: dict[AnswerMode, list[str]] | None,
+        resource_lines: list[str] | None,
+        critic: QuestionCritic | None,
+        keep_rejected: bool,
+    ) -> None:
+        self.author = author
+        self.topic_lines = topic_lines
+        self.examples = examples or {}
+        self.resource_lines = resource_lines
+        self.critic = critic
+        self.keep_rejected = keep_rejected
+        self.asked: list[str] = []
+        self.dropped: list[str] = []
+        self.kept_despite: list[str] = []
+        self.findings: list[Finding] = []
+        self.checks = VerificationReport()
 
-        # The model was told what it had already asked, which it does not always
-        # honour. A repeat is dropped here rather than left to fail the saved scheme.
-        if repeated := duplicate_of(question.text, [q.text for q in [*kept, *accepted]]):
-            dropped.append(f"{plan.title} {label}: asks the same as '{repeated[:60]}'")
-            continue
+    def fill_at_once(self, plans: list[SectionPlan], kept: dict[SectionPlan, list[WrittenQuestion]]) -> bool:
+        """Write a paper of several sections in one call. False if it was not done."""
+        if len(plans) < 2:
+            return False
+        written = self.whole_paper(plans)
+        if written is None:
+            return False
+        for plan in plans:
+            kept[plan].extend(self.check(plan, written[plan.code], kept[plan]))
+        return True
 
-        facts = from_written(question, plan, len(kept) + len(accepted) + 1)
-        report = verify_question(facts, critic)
-        checks.merge(report)
-        if report.rejected:
-            reasons = "; ".join(finding.message for finding in report.errors)
-            if not keep_rejected:
-                dropped.append(f"{plan.title} {label}: {reasons}")
+    def top_up(self, plan: SectionPlan, kept: list[WrittenQuestion], first: int, rounds: int) -> int:
+        """Ask again for this section until it is full or out of attempts.
+
+        Adds to `kept` in place, and returns the last attempt used (0 for none).
+        """
+        used = 0
+        for attempt in range(first, rounds):
+            if len(kept) >= plan.count:
+                break
+            used = attempt + 1
+            kept.extend(self.section(plan, kept))
+        return used
+
+    def whole_paper(self, plans: list[SectionPlan]) -> dict[str, list[WrittenQuestion]] | None:
+        """Every section in one call, sorted by section code. None if that call failed.
+
+        A failure other than a rate limit is not the end: the caller goes on to ask
+        section by section, whose smaller requests and replies often succeed where one
+        large one did not (too large for the quota, or a reply cut off mid-way).
+        """
+        parts = [
+            PaperPart(
+                code=plan.code,
+                answer_mode=plan.answer_mode.value,
+                count=plan.count,
+                marks_each=plan.marks / plan.count,
+                examples=tuple(self.examples.get(plan.answer_mode) or ()),
+            )
+            for plan in plans
+        ]
+        brief = build_paper_brief(parts=parts, topics=self.topic_lines, resources=self.resource_lines)
+        try:
+            written = self.author.write(brief)
+        except Exception as error:  # network, quota, a busy model, or a reply that is not valid JSON
+            if _status(error) == RATE_LIMITED:
+                # Asking again at once, three times over, would only be refused again.
+                logger.exception("Question author was rate limited writing the whole paper")
+                raise ProviderError(BUSY) from error
+            logger.warning("Writing the whole paper at once failed; asking section by section", exc_info=True)
+            return None
+
+        codes = {plan.code.upper(): plan.code for plan in plans}
+        grouped: dict[str, list[WrittenQuestion]] = {plan.code: [] for plan in plans}
+        for question in written.questions:
+            code = codes.get(question.section.strip().upper().removeprefix("SECTION ").strip())
+            if code is None:
+                label = question.label or "?"
+                self.dropped.append(f"Question {label}: no section given, so it could not be placed")
                 continue
-            # Kept on purpose, so the paper is complete for a demonstration. The
-            # reasons travel with it rather than being lost, and its errors are
-            # raised for a teacher so nothing silently counts as marked correctly.
-            kept_despite.append(f"{plan.title} {label}: {reasons}")
-            findings.extend(report.errors)
+            grouped[code].append(question)
+        return grouped
 
-        findings.extend(report.for_teacher)
-        findings.extend(report.notes)
-        accepted.append(question)
-        asked.append(question.text[:120])
-    return accepted
+    def section(self, plan: SectionPlan, kept: list[WrittenQuestion]) -> list[WrittenQuestion]:
+        """Ask for the questions still missing from this section, and check what comes back."""
+        brief = build_brief(
+            answer_mode=plan.answer_mode.value,
+            count=plan.count - len(kept),
+            marks_each=plan.marks / plan.count,
+            topics=self.topic_lines,
+            avoid=self.asked,
+            examples=self.examples.get(plan.answer_mode),
+            resources=self.resource_lines,
+        )
+        try:
+            written = self.author.write(brief)
+        except Exception as error:  # network, quota, a busy model, or a reply that is not valid JSON
+            # The provider's own message can carry request internals, so it is logged
+            # here and the caller gets a fixed, safe one it can act on.
+            logger.exception("Question author failed for section %s", plan.title)
+            raise ProviderError(TOO_MUCH if _status(error) == TOO_LARGE else BUSY) from error
+        return self.check(plan, written.questions, kept)
+
+    def check(
+        self, plan: SectionPlan, questions: list[WrittenQuestion], kept: list[WrittenQuestion]
+    ) -> list[WrittenQuestion]:
+        """The questions worth keeping, up to the number this section still needs."""
+        accepted: list[WrittenQuestion] = []
+        for question in questions[: plan.count - len(kept)]:
+            label = question.label or "?"
+            shape = _unusable(question, plan)
+            if shape:
+                self.dropped.append(f"{plan.title} {label}: {shape}")
+                continue
+
+            # The model was told what it had already asked, which it does not always
+            # honour. A repeat is dropped here rather than left to fail the saved scheme.
+            if repeated := duplicate_of(question.text, [q.text for q in [*kept, *accepted]]):
+                self.dropped.append(f"{plan.title} {label}: asks the same as '{repeated[:60]}'")
+                continue
+
+            facts = from_written(question, plan, len(kept) + len(accepted) + 1)
+            report = verify_question(facts, self.critic)
+            self.checks.merge(report)
+            if report.rejected:
+                reasons = "; ".join(finding.message for finding in report.errors)
+                if not self.keep_rejected:
+                    self.dropped.append(f"{plan.title} {label}: {reasons}")
+                    continue
+                # Kept on purpose, so the paper is complete for a demonstration. The
+                # reasons travel with it rather than being lost, and its errors are
+                # raised for a teacher so nothing silently counts as marked correctly.
+                self.kept_despite.append(f"{plan.title} {label}: {reasons}")
+                self.findings.extend(report.errors)
+
+            self.findings.extend(report.for_teacher)
+            self.findings.extend(report.notes)
+            accepted.append(question)
+            self.asked.append(question.text[:120])
+        return accepted
 
 
-def _too_large(error: Exception) -> bool:
-    """True when the provider refused the request for its size (OpenAI-style or Gemini)."""
-    return TOO_LARGE in (getattr(error, "status_code", None), getattr(error, "code", None))
+def _status(error: Exception) -> int | None:
+    """The HTTP status a provider refused with (OpenAI-style or Gemini), if any."""
+    for status in (getattr(error, "status_code", None), getattr(error, "code", None)):
+        if isinstance(status, int):
+            return status
+    return None
 
 
 def _unusable(question: WrittenQuestion, plan: SectionPlan) -> str | None:

@@ -191,6 +191,10 @@ class Settings(BaseSettings):
     # How many times a section may be asked for again when questions are rejected.
     # Bounded on purpose: a bad run must end with a clear error, not a loop.
     generate_max_attempts: int = Field(default=2, ge=1, le=5)
+    # Ask for a paper of several sections in one call. The long instructions and the
+    # resource passages are then sent once, not once per section, which keeps a paper
+    # inside a small tokens-per-minute quota. false asks section by section.
+    generate_in_one_call: bool = True
     # Demonstration switch, off by default. On, a question the verification rejects is
     # kept in the paper instead of dropped, and its scheme is published although the
     # validators failed it. The scheme still records that it failed, and the result

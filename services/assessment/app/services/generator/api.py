@@ -89,6 +89,7 @@ def write(
         ),
         critic=critic,
         attempts=settings.generate_max_attempts if settings else DEFAULT_ATTEMPTS,
+        at_once=settings.generate_in_one_call if settings else False,
     )
 
     paper = create_paper(db, written.paper)

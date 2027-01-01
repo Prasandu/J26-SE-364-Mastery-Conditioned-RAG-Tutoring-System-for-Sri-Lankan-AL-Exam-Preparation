@@ -9,6 +9,7 @@ one, and it is never published without a teacher reading it first.
 """
 
 import json
+from dataclasses import dataclass
 from typing import Protocol
 
 import openai
@@ -88,6 +89,10 @@ class WrittenTable(BaseModel):
 
 class WrittenQuestion(BaseModel):
     label: str = Field(description='"1", "2" ... within the section')
+    section: str = Field(
+        default="",
+        description="When a whole paper is written at once: the code of the section this question is for",
+    )
     text: str
     topic_code: str = Field(description="The syllabus topic this question tests")
     options: list[WrittenOption] = Field(default_factory=list, description="Multiple choice only")
@@ -151,7 +156,51 @@ Rules:
    not name, quote, or refer to a source in the question, the answer, or any marking
    point. Nothing you write is checked against a source after the fact, so never claim
    a resource supports something it does not say.
+
+Layout of structured and essay questions, as in the real Paper II:
+15. Build the question from parts (a), (b), (c) (a structured question may add (d)). Each part
+   is split into sub-parts (i), (ii), (iii) ..., and a sub-part may be split again into
+   I., II., III. Put every part and every sub-part on its own line in the question text.
+16. End each part with its marks in brackets on its own line, e.g. (6 marks). The parts add up
+   to the question's total, and the marking points for a part add up to that part's marks.
+17. Structured (Part A): sub-parts are short, focused tasks such as stating whether statements
+   are true or false, identifying substances A, B, C from observations, completing a short
+   table, giving balanced equations, naming a process or a shape, or a short calculation.
+18. Essay (Parts B and C): each part opens with a short scenario or data - amounts, volumes,
+   concentrations, conditions, enthalpy or entropy values - and its sub-parts build on it:
+   calculate, then explain, predict or give equations, where a later sub-part may use the
+   answer to an earlier one. Industrial and environmental topics ask about named processes,
+   raw materials, steps, balanced equations and the reasons behind them. Never write a single
+   open "discuss" or "describe" question.
+19. Give every constant and relative atomic mass a calculation needs, the way the paper does,
+   e.g. (C = 12, O = 16, Fe = 56).
+20. Start each marking point's description with the sub-part it marks, e.g. "(b)(ii) ...".
 """
+
+
+KINDS = {
+    "mcq": "multiple choice questions, five options each, exactly one correct",
+    "structured": (
+        "structured essay questions in the Paper II Part A layout (see the layout rules): "
+        "parts (a), (b), (c), each split into short sub-parts (i), (ii), (iii)"
+    ),
+    "essay": (
+        "essay questions in the Paper II Part B/C layout (see the layout rules): parts (a), (b) "
+        "and usually (c), each opening with data or a scenario and then sub-parts (i), (ii), (iii) "
+        "that build on it - never one open 'discuss' question"
+    ),
+}
+
+
+@dataclass(frozen=True)
+class PaperPart:
+    """One section of a paper that is written in a single call."""
+
+    code: str
+    answer_mode: str
+    count: int
+    marks_each: float
+    examples: tuple[str, ...] = ()
 
 
 def build_brief(
@@ -165,25 +214,54 @@ def build_brief(
     resources: list[str] | None = None,
 ) -> str:
     """The instructions for one section of the paper."""
-    kinds = {
-        "mcq": "multiple choice questions, five options each, exactly one correct",
-        "structured": (
-            "structured questions. Each has parts (a), (b), (c) written into the question text, "
-            "and marking points covering every part"
-        ),
-        "essay": "essay questions that ask for explanation and reasoning, not recall alone",
-    }
-    sections = {
-        "WRITE": f"{count} {kinds[answer_mode]}",
+    asked = {
+        "WRITE": f"{count} {KINDS[answer_mode]}",
         "MARKS PER QUESTION": f"{marks_each:g}",
-        "SYLLABUS CONTENT (ask only about these)": "\n".join(topics),
     }
+    return _join(asked | _material(topics, examples, resources, avoid))
+
+
+def build_paper_brief(
+    *,
+    parts: list[PaperPart],
+    topics: list[str],
+    resources: list[str] | None = None,
+) -> str:
+    """The instructions for a whole paper in one call.
+
+    The instructions and the resource passages are sent once instead of once per
+    section, which is what keeps a paper inside a small tokens-per-minute quota.
+    """
+    wanted = [
+        f"Section {part.code}: {part.count} {KINDS[part.answer_mode]}, {part.marks_each:g} marks each"
+        for part in parts
+    ]
+    wanted.append(
+        "Put every question in the one questions list, and set each question's section "
+        "to the code of its section, e.g. " + " or ".join(part.code for part in parts) + "."
+    )
+    examples = [f"Section {part.code}:\n" + "\n\n".join(part.examples) for part in parts if part.examples]
+    return _join({"WRITE": "\n".join(wanted)} | _material(topics, examples, resources, []))
+
+
+def _material(
+    topics: list[str],
+    examples: list[str] | None,
+    resources: list[str] | None,
+    avoid: list[str],
+) -> dict[str, str]:
+    """The parts of a brief that do not depend on how many questions are asked for."""
+    sections = {"SYLLABUS CONTENT (ask only about these)": "\n".join(topics)}
     if examples:
         sections["REAL PAST QUESTIONS (match this style and mark structure)"] = "\n\n".join(examples)
     if resources:
         sections["RESOURCE PASSAGES (background only - do not name or quote)"] = "\n\n".join(resources)
     if avoid:
         sections["ALREADY ASKED (do not repeat)"] = "\n".join(f"- {text}" for text in avoid)
+    return sections
+
+
+def _join(sections: dict[str, str]) -> str:
     return "\n\n".join(f"## {title}\n{body}" for title, body in sections.items())
 
 

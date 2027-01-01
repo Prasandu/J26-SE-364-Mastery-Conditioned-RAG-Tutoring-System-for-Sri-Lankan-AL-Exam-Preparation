@@ -42,7 +42,11 @@ BEDROCK_MAX_OUTPUT_TOKENS = 16384
 
 
 def json_instruction(shape: type[BaseModel]) -> str:
-    """Gemini is told the reply shape through its API; other providers in the prompt."""
+    """Gemini is told the reply shape through its API; other providers in the prompt.
+
+    The schema is sent compact: indenting it costs hundreds of tokens on every call
+    and tells the model nothing more.
+    """
     return "Reply with JSON only, matching this JSON schema:\n" + json.dumps(
-        shape.model_json_schema(), indent=2
+        shape.model_json_schema(), separators=(",", ":")
     )

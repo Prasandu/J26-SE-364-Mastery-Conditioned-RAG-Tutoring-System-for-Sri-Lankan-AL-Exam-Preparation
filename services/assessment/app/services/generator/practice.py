@@ -107,6 +107,7 @@ def make_practice_paper(
         critic=critic,
         attempts=settings.generate_max_attempts,
         keep_rejected=settings.generate_keep_rejected,
+        at_once=settings.generate_in_one_call,
     )
 
     paper = create_paper(db, written.paper)

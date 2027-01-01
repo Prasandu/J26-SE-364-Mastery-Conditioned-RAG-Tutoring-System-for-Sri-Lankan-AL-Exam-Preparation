@@ -87,6 +87,9 @@ frontend/tests/
 # The assessment owner's own documents in the shared docs/ folder.
 docs/viva/
 docs/TEAM-STRUCTURE.md
+docs/
+
+services/tutor/knowledge/
 
 # Research proposal document
 IT23278530.pdf

@@ -78,7 +78,6 @@ secrets.json
 
 # Do not add blanket ignores for project folders (docs/, tests/, migrations/, infra/,
 # shared/): every component tracks files there, and a blanket rule silently keeps
-# new tests and migrations out of commits.
 # Exception, scoped to one owner: the assessment owner keeps these local for now.
 # Files already tracked in these folders stay tracked.
 services/assessment/tests/

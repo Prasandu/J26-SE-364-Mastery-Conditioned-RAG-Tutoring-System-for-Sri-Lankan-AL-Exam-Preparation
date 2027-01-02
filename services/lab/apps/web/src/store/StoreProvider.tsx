@@ -21,6 +21,13 @@ export function StoreProvider({
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
 
+/** The store itself, for code that subscribes outside rendering. */
+export function useSessionStore(): SessionStore {
+  const store = useContext(StoreContext);
+  if (!store) throw new Error('useSessionStore must be used inside <StoreProvider>');
+  return store;
+}
+
 export function useSession<T>(selector: (s: SessionStoreState) => T): T {
   const store = useContext(StoreContext);
   if (!store) throw new Error('useSession must be used inside <StoreProvider>');

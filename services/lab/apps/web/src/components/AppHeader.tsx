@@ -57,7 +57,6 @@ export function AppHeader() {
             {navItem('dashboard', 'ui.nav.dashboard', view === 'dashboard')}
             {navItem('library', 'ui.nav.library', view === 'library' || inExperiment)}
             {session && navItem('workbench', 'ui.nav.continue_lab', view === 'workbench')}
-            {!session && navItem('mode', 'ui.nav.manual_lab', view === 'mode')}
             {/* Development builds always list Admin (the page explains how to enable it);
                 production builds only when the server confirms local admin access. */}
             {(adminAvailable || import.meta.env.DEV) &&

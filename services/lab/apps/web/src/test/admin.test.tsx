@@ -412,6 +412,7 @@ describe('admin availability', () => {
     await user.keyboard('{Escape}');
     expect(explanation).not.toBeVisible();
     expect(toggle).toHaveFocus();
+    await user.click(screen.getByRole('button', { name: tx('admin.section.overview') }));
     const counts = await screen.findByRole('list', { name: tx('admin.counts') });
     expect(
       within(counts).getByText(tx('admin.count.validation_failures')).nextSibling,

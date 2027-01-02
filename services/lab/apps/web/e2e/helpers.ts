@@ -11,8 +11,8 @@ const locale = (lang: 'en' | 'si', file: string) =>
     readFileSync(join(here, '..', '..', '..', 'content', 'locales', lang, `${file}.json`), 'utf8'),
   ) as Record<string, string>;
 
-const EN = { ...locale('en', 'ui'), ...locale('en', 'exp04') };
-const SI = { ...locale('si', 'ui'), ...locale('si', 'exp04') };
+const EN = { ...locale('en', 'ui'), ...locale('en', 'exp04'), ...locale('en', 'practical') };
+const SI = { ...locale('si', 'ui'), ...locale('si', 'exp04'), ...locale('si', 'practical') };
 export const en = (key: string): string => EN[key] ?? key;
 export const si = (key: string): string => SI[key] ?? key;
 
@@ -30,6 +30,21 @@ export const viewShot = async (page: Page, name: string) => {
   await page.screenshot({ path: join(SCREENS, `${name}.png`) });
 };
 
+/** From a page that lists practical 4 to its detailed version (the full notebook flow). */
+export const openDetailed = async (page: Page, text = en) => {
+  await page
+    .getByRole('button', { name: text('practical.open_named').replace('{{number}}', '4'), exact: true })
+    .click();
+  await page.getByRole('button', { name: text('practical.detailed'), exact: true }).click();
+};
+
+/** From the dashboard to the mode page of the detailed version. */
+export const openDetailedMode = async (page: Page) => {
+  await openDetailed(page);
+  await page.getByRole('button', { name: en('ui.nav.to_prelab') }).first().click();
+  await page.getByRole('button', { name: en('ui.nav.to_mode') }).first().click();
+};
+
 /** Starts a session entirely through the UI (header → mode selection → safety → start). */
 export const startExperiment = async (
   page: Page,
@@ -37,7 +52,7 @@ export const startExperiment = async (
   level: 'beginner' | 'intermediate' | 'advanced' = 'beginner',
 ) => {
   await page.goto('/');
-  await page.getByRole('button', { name: en('ui.nav.manual_lab') }).click();
+  await openDetailedMode(page);
   await page.locator(`#mode-${mode}`).check();
   if (mode === 'guided') await page.locator(`#level-${level}`).check();
   for (const box of await page.locator('[id^="mode-ack-"]').all()) await box.check();

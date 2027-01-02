@@ -4,14 +4,16 @@ import {
   ApparatusKindSchema,
   TeachingColourSchema,
   TeachingDefinitionSchema,
+  TeachingEffectSchema,
+  TeachingVisualSchema,
   teachingIssues,
   type LocalText,
   type TeachingDefinition,
   type TeachingRecord,
 } from '@vlab/contracts';
-import { teachingPractice } from '../engine/localAdapter';
+import { LAST_BUNDLED_PRACTICAL, teachingPractice } from '../engine/localAdapter';
 import { useSession } from '../store/StoreProvider';
-import { TeachingSandbox } from '../views/TeachingWorkspace';
+import { PracticalPreview } from '../practical/PracticalView';
 import type { AdminClient } from './adminClient';
 
 type Panel = 'guide' | 'apparatus' | 'procedure' | 'outcomes' | 'review';
@@ -119,6 +121,7 @@ function TextList({
   );
 }
 function Preview({ definition, onClose }: { definition: TeachingDefinition; onClose: () => void }) {
+  const { t } = useTranslation();
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const element = dialog.current;
@@ -131,8 +134,9 @@ function Preview({ definition, onClose }: { definition: TeachingDefinition; onCl
   }, []);
   return (
     <dialog ref={dialog} className="simulation-author__preview" onCancel={onClose}>
-      <TeachingSandbox
+      <PracticalPreview
         definition={definition}
+        backLabel={t('teaching.back_editor')}
         onBack={() => {
           dialog.current?.close();
           onClose();
@@ -145,7 +149,7 @@ function Preview({ definition, onClose }: { definition: TeachingDefinition; onCl
 export function SimulationAuthor({ client }: { client: AdminClient }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language === 'si' ? 'si' : 'en';
-  const [draft, setDraft] = useState(() => copyTemplate(teachingPractice.bundled[0]!, 31));
+  const [draft, setDraft] = useState(() => copyTemplate(teachingPractice.bundled[0]!, LAST_BUNDLED_PRACTICAL + 1));
   const [baseline, setBaseline] = useState(() => JSON.stringify(draft));
   const [records, setRecords] = useState<TeachingRecord[]>([]),
     [record, setRecord] = useState<TeachingRecord | null>(null);
@@ -164,7 +168,7 @@ export function SimulationAuthor({ client }: { client: AdminClient }) {
     : parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.code}`);
   const issues = [
     ...structural,
-    ...(draft.experimentNumber <= 30 || draft.id.startsWith('handbook-')
+    ...(draft.experimentNumber <= LAST_BUNDLED_PRACTICAL || draft.id.startsWith('handbook-')
       ? ['reserved_practical']
       : []),
   ];
@@ -282,7 +286,7 @@ export function SimulationAuthor({ client }: { client: AdminClient }) {
           type="button"
           disabled={busy}
           onClick={() => {
-            const next = Math.max(30, ...records.map((r) => r.definition.experimentNumber)) + 1;
+            const next = Math.max(LAST_BUNDLED_PRACTICAL, ...records.map((r) => r.definition.experimentNumber)) + 1;
             load(
               null,
               copyTemplate(
@@ -349,7 +353,7 @@ export function SimulationAuthor({ client }: { client: AdminClient }) {
                 {t('teaching.author.number')}
                 <input
                   type="number"
-                  min="31"
+                  min={LAST_BUNDLED_PRACTICAL + 1}
                   max="99"
                   disabled={record !== null}
                   value={draft.experimentNumber || ''}
@@ -439,7 +443,7 @@ export function SimulationAuthor({ client }: { client: AdminClient }) {
                   })
                 }
               >
-                {(['test_tubes', 'gas_collection', 'ice_bath', 'inverted_tube'] as const).map(
+                {TeachingDefinitionSchema.shape.layout.options.map(
                   (id) => (
                     <option key={id} value={id}>
                       {t(`teaching.layout.${id}`)}
@@ -691,9 +695,7 @@ export function SimulationAuthor({ client }: { client: AdminClient }) {
                             })
                           }
                         >
-                          {(
-                            ['prepare', 'add', 'mix', 'heat', 'cool', 'observe', 'measure'] as const
-                          ).map((a) => (
+                          {TeachingEffectSchema.options.map((a) => (
                             <option key={a} value={a}>
                               {t(`teaching.effect.${a}`)}
                             </option>
@@ -759,7 +761,7 @@ export function SimulationAuthor({ client }: { client: AdminClient }) {
                                 })
                               }
                             >
-                              {(['none', 'bubbles', 'precipitate', 'silver_mirror'] as const).map(
+                              {TeachingVisualSchema.options.map(
                                 (v) => (
                                   <option key={v} value={v}>
                                     {t(`teaching.visual.${v}`)}
@@ -1000,7 +1002,7 @@ export function SimulationAuthor({ client }: { client: AdminClient }) {
                       })
                     }
                   >
-                    {(['none', 'bubbles', 'precipitate', 'silver_mirror'] as const).map((v) => (
+                    {TeachingVisualSchema.options.map((v) => (
                       <option key={v} value={v}>
                         {t(`teaching.visual.${v}`)}
                       </option>

@@ -1,45 +1,34 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CapabilityNote } from '../components/CapabilityNote';
-import { ExperimentCard } from '../components/ExperimentCard';
-import { HandbookPracticalCard } from '../components/HandbookPracticalCard';
 import handbook from '../../../../content/library/handbook-first20.v1.json';
 import { Icon } from '../components/ui/Icon';
 import { PageHeader } from '../components/ui/PageHeader';
 import { StatusMessage } from '../components/ui/StatusMessage';
 import { useSession } from '../store/StoreProvider';
-import { practicalCapabilities, teachingPractice } from '../engine/localAdapter';
+import { HandbookCard } from '../practical/HandbookCard';
+import { teachingPractical } from '../practical/practical';
+import { CardPaints, PracticalCard } from '../practical/PracticalCard';
+import { LAST_BUNDLED_PRACTICAL, teachingPractice } from '../engine/localAdapter';
 import type { TeachingDefinition } from '@vlab/contracts';
 
-function TeachingCard({ definition }: { definition: TeachingDefinition }) {
+function DefinitionCard({ definition }: { definition: TeachingDefinition }) {
   const { t, i18n } = useTranslation();
   const open = useSession((s) => s.openTeaching);
   const locale = i18n.language === 'si' ? 'si' : 'en';
+  const practical = useMemo(
+    () => teachingPractical(definition, t, locale),
+    [definition, t, locale],
+  );
   return (
-    <article className="card handbook-card teaching-card" aria-label={definition.title[locale]}>
-      <div className="experiment-card__top">
-        <p className="experiment-card__number">
-          {t('ui.card.experiment_number', { number: definition.experimentNumber })}
-        </p>
-        <span className="badge">{t('teaching.available')}</span>
-      </div>
-      <h2 className="experiment-card__title">{definition.title[locale]}</h2>
-      <p className="hint-text">{definition.unitTitle[locale]}</p>
-      <p>{definition.aims[0]?.[locale]}</p>
-      <details>
-        <summary>{t('teaching.scope')}</summary>
-        <p>{definition.limitations[locale]}</p>
-      </details>
-      <CapabilityNote capability={practicalCapabilities.forTeaching(definition)} />
-      <button
-        className="button button--primary"
-        type="button"
-        onClick={() => open(definition)}
-        aria-label={t('teaching.open_named', { number: definition.experimentNumber })}
-      >
-        {t('teaching.open')}
-      </button>
-    </article>
+    <PracticalCard
+      practical={practical}
+      onOpen={() => open(definition)}
+      footer={
+        definition.experimentNumber > LAST_BUNDLED_PRACTICAL ? (
+          <p className="hint-text">{t('practical.added_from_pdf')}</p>
+        ) : null
+      }
+    />
   );
 }
 
@@ -47,6 +36,7 @@ function TeachingCard({ definition }: { definition: TeachingDefinition }) {
 export function LibraryView() {
   const { t, i18n } = useTranslation();
   const catalog = useSession((s) => s.catalog);
+  const navigate = useSession((s) => s.navigate);
   const loadCatalog = useSession((s) => s.loadCatalog);
   const authored = useSession((s) => s.teaching.authored);
   const locale = i18n.language === 'si' ? 'si' : 'en';
@@ -60,21 +50,14 @@ export function LibraryView() {
       unitNumber: reference.unitNumber,
       title: t(reference.titleKey),
       unitTitle: t(reference.unitTitleKey),
-      card: catalog.items.find((e) => e.experimentNumber === reference.experimentNumber) ? (
-        <ExperimentCard
-          key={reference.experimentNumber}
-          entry={catalog.items.find((e) => e.experimentNumber === reference.experimentNumber)!}
-        />
-      ) : (
-        <HandbookPracticalCard key={reference.experimentNumber} entry={reference} />
-      ),
+      card: <HandbookCard key={reference.experimentNumber} number={reference.experimentNumber} />,
     })),
     ...definitions.map((d) => ({
       experimentNumber: d.experimentNumber,
       unitNumber: d.unitNumber,
       title: d.title[locale],
       unitTitle: d.unitTitle[locale],
-      card: <TeachingCard key={d.id} definition={d} />,
+      card: <DefinitionCard key={d.id} definition={d} />,
     })),
   ].sort((a, b) => a.experimentNumber - b.experimentNumber);
 
@@ -105,7 +88,18 @@ export function LibraryView() {
 
   return (
     <section className="view view--library" aria-labelledby="library-title">
+      <CardPaints />
       <PageHeader id="library-title" title={t('ui.library.title')} lead={t('ui.library.intro')} />
+
+      <section className="open-lab-card" aria-labelledby="open-lab-title">
+        <div>
+          <h2 id="open-lab-title">{t('open.title')}</h2>
+          <p>{t('open.card')}</p>
+        </div>
+        <button type="button" className="button" onClick={() => navigate('open_lab')}>
+          <Icon name="flask" size={18} /> {t('open.enter')}
+        </button>
+      </section>
 
       <div className="toolbar" role="search" aria-label={t('ui.library.search_region')}>
         <div className="toolbar__field toolbar__field--grow">
@@ -181,7 +175,7 @@ export function LibraryView() {
         />
       )}
       {catalog.status === 'ready' && visible.length > 0 && (
-        <div className="library-list">{visible.map((entry) => entry.card)}</div>
+        <div className="library-grid">{visible.map((entry) => entry.card)}</div>
       )}
       <p className="hint-text library-note">{t('ui.library.hidden_note')}</p>
     </section>

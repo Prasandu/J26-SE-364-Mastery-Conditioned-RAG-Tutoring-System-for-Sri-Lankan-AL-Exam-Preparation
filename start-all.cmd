@@ -7,9 +7,19 @@ rem   start-all.cmd check    start nothing, only say what is ready
 rem
 rem Close a window to stop that service.
 rem Settings for everything come from .env in this folder (copy .env.example).
+rem
+rem Python environments: a service uses %J26_VENVS%\j26-<name> when it exists
+rem (default %USERPROFILE%\.venvs), otherwise the .venv inside its own folder.
+rem A deep project folder can push files inside .venv past Windows' 260-character
+rem limit. Turning on long paths fixes most of that, but not DLLs such as RDKit's
+rem (assessment), which Windows still refuses to load from a long path. Then make
+rem the environment at the short path instead, for example:
+rem   uv venv --python 3.13 %USERPROFILE%\.venvs\j26-assessment
+rem   uv pip install --python %USERPROFILE%\.venvs\j26-assessment\Scripts\python.exe -r services\assessment\requirements.txt
 
 setlocal
 set "ROOT=%~dp0"
+if not defined J26_VENVS set "J26_VENVS=%USERPROFILE%\.venvs"
 set "MODE=%~1"
 if "%MODE%"=="" set "MODE=all"
 if /i "%MODE%"=="all" goto run
@@ -30,11 +40,16 @@ for %%F in (frontend services\assessment services\planning services\tutor servic
   if exist "%ROOT%%%F\.env" echo [note]  %%F\.env is no longer read - move its settings into the main .env, then delete it
 )
 
-call :python_service "Assessment 8001" "services\assessment" 8001
+rem Packages inside .venv can exceed 260 characters in a deep folder like this one.
+set "LONGPATHS="
+for /f "tokens=3" %%V in ('reg query "HKLM\SYSTEM\CurrentControlSet\Control\FileSystem" /v LongPathsEnabled 2^>nul ^| findstr /i LongPathsEnabled') do set "LONGPATHS=%%V"
+if /i not "%LONGPATHS%"=="0x1" echo [note]  Windows long paths are off - a service may fail to import its packages. See the top of this file.
+
+call :python_service "Assessment 8001" "services\assessment" 8001 assessment
 if /i "%MODE%"=="min" goto frontend
-call :python_service "Planner 8083" "services\planning" 8083
-call :python_service "Tutor 8002" "services\tutor" 8002
-call :python_service "Lab API 8000" "services\lab\apps\api" 8000
+call :python_service "Planner 8083" "services\planning" 8083 planning
+call :python_service "Tutor 8002" "services\tutor" 8002 tutor
+call :python_service "Lab API 8000" "services\lab\apps\api" 8000 lab-api
 call :node_service "Lab web 5174" "services\lab" 5174 "pnpm dev:web --base /lab-app/"
 
 :frontend
@@ -48,14 +63,28 @@ start "" "http://localhost:5180"
 exit /b 0
 
 
-rem A Python service: %1 window title, %2 folder, %3 port.
+rem A Python service: %1 window title, %2 folder, %3 port, %4 short name.
+rem Uses %J26_VENVS%\j26-<short name> when it exists, else <folder>\.venv.
 :python_service
-if not exist "%ROOT%%~2\.venv\Scripts\python.exe" goto no_venv
+set "PY="
+set "PYFROM="
+if exist "%J26_VENVS%\j26-%~4\Scripts\python.exe" (
+  set "PY=%J26_VENVS%\j26-%~4\Scripts\python.exe"
+  set "PYFROM=%J26_VENVS%\j26-%~4"
+)
+if not defined PY if exist "%ROOT%%~2\.venv\Scripts\python.exe" (
+  set "PY=.venv\Scripts\python.exe"
+  set "PYFROM=%~2\.venv"
+)
+if not defined PY goto no_venv
 call :port_in_use %3
 if not errorlevel 1 goto in_use
-if /i "%MODE%"=="check" goto ready
-start "%~1" /D "%ROOT%%~2" cmd /k ".venv\Scripts\python.exe -m uvicorn app.main:app --reload --port %3"
-echo [start] %~1
+if /i "%MODE%"=="check" (
+  echo [ready] %~1 - Python from %PYFROM%
+  exit /b 0
+)
+start "%~1" /D "%ROOT%%~2" cmd /k ""%PY%" -m uvicorn app.main:app --reload --port %3"
+echo [start] %~1 - Python from %PYFROM%
 exit /b 0
 
 
@@ -75,7 +104,7 @@ echo [ready] %~1
 exit /b 0
 
 :no_venv
-echo [skip]  %~1 - no .venv in %~2
+echo [skip]  %~1 - no Python environment: neither %J26_VENVS%\j26-%~4 nor %~2\.venv
 exit /b 0
 
 :no_modules

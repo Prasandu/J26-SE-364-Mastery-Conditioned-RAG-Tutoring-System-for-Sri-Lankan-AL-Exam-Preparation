@@ -43,6 +43,12 @@ test('admin records: real counts, combined filters and responsive bilingual row 
 
   await page.goto('/');
   await page.getByRole('button', { name: EN['admin.nav']!, exact: true }).click();
+  const menu = page.getByRole('button', { name: EN['admin.navigation.open']!, exact: true });
+  if (await menu.isVisible()) await menu.click();
+  await page
+    .getByRole('button', { name: EN['admin.section.overview']!, exact: true })
+    .filter({ visible: true })
+    .click();
   const overview = page.locator('.admin-overview');
   await expect(overview).toBeVisible();
   const values = await overview.locator('.stat__value').allTextContents();

@@ -15,6 +15,7 @@ import {
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import {
   handbookPractice,
+  LAST_BUNDLED_PRACTICAL,
   teachingPractice,
   type TeachingRun,
   type TeachingAction,
@@ -43,7 +44,8 @@ export type View =
   | 'report'
   | 'admin'
   | 'handbook_lab'
-  | 'teaching_lab';
+  | 'teaching_lab'
+  | 'open_lab';
 
 /** The practical runs as one continuous full-screen flow: pre-lab, the lab itself, the notebook
  * write-up, post-lab reflection and the final report, in this order. Mode selection sits between
@@ -112,6 +114,12 @@ export type WorkbenchTab =
 
 export type NotebookStatus = 'pristine' | 'unsaved' | 'saving' | 'saved' | 'error' | 'conflict';
 
+/** What the engine said about one practice action; `error` is a locale key. */
+export interface PracticeOutcome {
+  accepted: boolean;
+  error: string | null;
+}
+
 export interface SessionStoreState {
   practiceJourneys: Record<string, PracticeJourneyState>;
   updatePracticeJourney(id: string, patch: Partial<PracticeJourneyState>): void;
@@ -153,8 +161,8 @@ export interface SessionStoreState {
   };
   setAuthoredTeaching(definitions: TeachingDefinition[]): void;
   openTeaching(definition: TeachingDefinition): void;
-  actTeaching(action: TeachingAction): boolean;
-  actHandbookLab(action: HandbookAction): boolean;
+  actTeaching(action: TeachingAction): PracticeOutcome;
+  actHandbookLab(action: HandbookAction): PracticeOutcome;
   ui: {
     pendingApparatus: string[];
     focusedItem: string | null;
@@ -206,6 +214,8 @@ const KIND: Record<Feedback['severity'], LogKind> = {
   warning: 'procedural',
   info: 'guidance',
 };
+
+const NO_RUN: PracticeOutcome = { accepted: false, error: null };
 
 export type SessionStore = StoreApi<SessionStoreState>;
 
@@ -398,7 +408,9 @@ export const createSessionStore = (deps: StoreDeps): SessionStore => {
       setAuthoredTeaching: (definitions) => {
         const parsed = definitions.map((d) => teachingPractice.parse(d));
         const allowed = parsed.filter(
-          (d) => d.experimentNumber > 30 && !teachingPractice.bundled.some((b) => b.id === d.id),
+          (d) =>
+            d.experimentNumber > LAST_BUNDLED_PRACTICAL &&
+            !teachingPractice.bundled.some((b) => b.id === d.id),
         );
         set((s) => ({ teaching: { ...s.teaching, authored: allowed } }));
       },
@@ -421,10 +433,10 @@ export const createSessionStore = (deps: StoreDeps): SessionStore => {
       actTeaching: (action) => {
         const current = get().teaching;
         const d = current.active;
-        if (!d) return false;
+        if (!d) return NO_RUN;
         const key = `${d.id}@${d.revision}`;
         const run = current.runs[key];
-        if (!run) return false;
+        if (!run) return NO_RUN;
         const outcome = teachingPractice.dispatch(d, run, action, run.sequence);
         set({
           teaching: {
@@ -433,7 +445,10 @@ export const createSessionStore = (deps: StoreDeps): SessionStore => {
             runs: { ...current.runs, [key]: outcome.state },
           },
         });
-        return outcome.accepted;
+        return {
+          accepted: outcome.accepted,
+          error: outcome.error ? `teaching.error.${outcome.error}` : null,
+        };
       },
       openHandbookLab: (number) => {
         if (!handbookPractice.models.has(number)) return;
@@ -452,7 +467,7 @@ export const createSessionStore = (deps: StoreDeps): SessionStore => {
       actHandbookLab: (action) => {
         const lab = get().handbookLab;
         const run = lab.active === null ? undefined : lab.runs[lab.active];
-        if (!run) return false;
+        if (!run) return NO_RUN;
         const outcome = handbookPractice.dispatch(run, action, run.sequence);
         set({
           handbookLab: {
@@ -461,7 +476,10 @@ export const createSessionStore = (deps: StoreDeps): SessionStore => {
             runs: { ...lab.runs, [run.number]: outcome.state },
           },
         });
-        return outcome.accepted;
+        return {
+          accepted: outcome.accepted,
+          error: outcome.accepted ? null : `labs.error.${outcome.error}`,
+        };
       },
       ui: { pendingApparatus: [], focusedItem: null, pending: null, busy: false },
 

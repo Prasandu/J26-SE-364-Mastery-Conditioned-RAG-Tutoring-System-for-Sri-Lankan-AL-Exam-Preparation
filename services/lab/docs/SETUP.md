@@ -182,6 +182,22 @@ If you'd rather browse the student app without running the API (no admin, no kno
 assistant, in-browser engine only), set `LAB_VITE_ENGINE_ADAPTER=local` in `.env` instead; switch it
 back to `api` when you need Admin again.
 
+### Adding practicals from a PDF
+
+Open **Admin → Add practicals (PDF)**, choose a PDF with selectable text, then choose **Preview**.
+Answer the questions if something is unclear, try the practical, and choose **Add to library**.
+**Teach the assistant this PDF** lets the assistant answer from it (needs the local embeddings of
+step 4, no cost).
+
+```env
+LAB_ADMIN_REPOSITORY=file                 # private files on this computer
+LAB_PRACTICAL_READERS=["gemini","groq"]   # [] = no AI; you are asked what is observed
+```
+
+The readers use the Gemini and Groq keys and models already in `.env`. They send the text of the
+chosen practical's pages to those services and use your quota. Do not use them for a PDF you are
+not allowed to share.
+
 ## 7. Decisions and approvals only you can give
 
 - Approval for the first live Groq/OpenAI evaluation (and a spending limit for OpenAI).

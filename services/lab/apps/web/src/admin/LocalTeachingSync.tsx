@@ -2,35 +2,33 @@ import { useEffect } from 'react';
 import { useSession } from '../store/StoreProvider';
 import { useAdmin } from './AdminContext';
 
-/** Load only through the guarded development API; never a public publishing shortcut. */
+/** Sent when a practical has been added or changed on this page. */
+export const PRACTICALS_CHANGED = 'vlab:practicals-changed';
+
+/** Brings practicals added from PDFs into every student's library (read-only public route). */
 export function LocalTeachingSync() {
-  const { client, available } = useAdmin();
+  const { client } = useAdmin();
   const set = useSession((s) => s.setAuthoredTeaching);
   useEffect(() => {
+    const load = client?.publishedPracticals;
+    if (!load) return;
     let active = true;
     const reload = async () => {
-      if (!available || !client?.simulationModels) {
-        set([]);
-        return;
-      }
       try {
-        const records = await client.simulationModels();
-        if (active)
-          set(
-            records
-              .filter((r) => r.status === 'local_active' && r.review !== null)
-              .map((r) => r.definition),
-          );
+        const found = await load();
+        if (active) set(found);
       } catch {
-        if (active) set([]);
+        // Keep what is already shown; the 45 handbook practicals never depend on this request.
       }
     };
     void reload();
     window.addEventListener('focus', reload);
+    window.addEventListener(PRACTICALS_CHANGED, reload);
     return () => {
       active = false;
       window.removeEventListener('focus', reload);
+      window.removeEventListener(PRACTICALS_CHANGED, reload);
     };
-  }, [client, available, set]);
+  }, [client, set]);
   return null;
 }

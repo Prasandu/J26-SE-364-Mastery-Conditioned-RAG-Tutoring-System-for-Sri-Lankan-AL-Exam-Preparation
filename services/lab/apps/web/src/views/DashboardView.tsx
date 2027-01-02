@@ -1,10 +1,11 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ExperimentCard } from '../components/ExperimentCard';
 import { Icon } from '../components/ui/Icon';
 import { PageHeader } from '../components/ui/PageHeader';
 import { LabIllustration } from '../workbench/lab2d/LabIllustration';
 import { StatusMessage } from '../components/ui/StatusMessage';
+import { HandbookCard } from '../practical/HandbookCard';
+import { CardPaints } from '../practical/PracticalCard';
 import { useSession } from '../store/StoreProvider';
 
 /**
@@ -43,11 +44,6 @@ export function DashboardView() {
         lead={t('ui.dashboard.lead')}
         media={<LabIllustration />}
         actions={
-          // Each button on this page needs its own accessible name. "Start a practical" belongs to
-          // the header nav (it goes to mode selection) and "Open experiment" to the catalog card
-          // below (it opens the practical), so the hero takes the third, distinct action: the
-          // catalog itself. Reusing either name here would give one page two identically-named
-          // buttons leading to different places.
           <button
             type="button"
             className="button button--primary button--lg"
@@ -114,15 +110,16 @@ export function DashboardView() {
             <p>{t('ui.library.error_text')}</p>
           </StatusMessage>
         ) : catalog.status === 'ready' ? (
-          // Same horizontal card treatment as the library, so one practical still fills the row
-          // instead of sitting as a narrow column beside a wide empty gap.
-          <ul className="library-list" aria-label={t('ui.library.title')}>
-            {catalog.items.map((entry) => (
-              <li key={entry.experimentId}>
-                <ExperimentCard entry={entry} />
-              </li>
-            ))}
-          </ul>
+          <>
+            <CardPaints />
+            <ul className="library-grid" aria-label={t('ui.library.title')}>
+              {catalog.items.map((entry) => (
+                <li key={entry.experimentId}>
+                  <HandbookCard number={entry.experimentNumber} />
+                </li>
+              ))}
+            </ul>
+          </>
         ) : (
           <p className="hint-text">{t('ui.library.loading')}</p>
         )}

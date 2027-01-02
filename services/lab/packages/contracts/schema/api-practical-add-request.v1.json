@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "documentId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "index": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 199
+    }
+  },
+  "required": [
+    "documentId",
+    "index"
+  ],
+  "additionalProperties": false
+}

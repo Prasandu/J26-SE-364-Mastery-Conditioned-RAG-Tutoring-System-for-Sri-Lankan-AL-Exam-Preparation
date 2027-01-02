@@ -17,10 +17,8 @@ describe('student flow', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: tx('ui.library.title') }),
     ).toBeInTheDocument();
-    expect(
-      await screen.findByText(tx('ui.card.experiment_number').replace('{{number}}', '4')),
-    ).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: tx('ui.card.start') }));
+    await user.click(await screen.findByRole('button', { name: 'Open practical 4' }));
+    await user.click(await screen.findByRole('button', { name: tx('practical.detailed') }));
 
     expect(screen.getByRole('heading', { level: 1, name: tx('exp04.title') })).toBeInTheDocument();
     expect(screen.getByText(tx('exp04.calc.mass'))).toBeInTheDocument();
@@ -269,20 +267,21 @@ describe('keyboard operation', () => {
     await user.keyboard('{Enter}');
     expect(store.getState().view).toBe('library');
     expect(libraryNav).toHaveAttribute('aria-current', 'page');
-    await user.tab(); // Start a practical
     await user.tab(); // Admin (always listed in development builds)
     await user.tab(); // English
     await user.tab(); // Sinhala
+    await user.tab(); // open laboratory
+    expect(screen.getByRole('button', { name: tx('open.enter') })).toHaveFocus();
     await user.tab(); // search
     expect(screen.getByLabelText(tx('ui.library.search_label'))).toHaveFocus();
     await user.tab(); // unit filter
     expect(screen.getByLabelText(tx('ui.library.unit_filter'))).toHaveFocus();
-    const start = await screen.findByRole('button', { name: tx('ui.card.start') });
+    const start = await screen.findByRole('button', { name: 'Open practical 4' });
     // Entries 1–3 precede Experiment 4 and have reference summaries and guided-practice buttons.
     for (let i = 0; i < 10 && document.activeElement !== start; i++) await user.tab();
     expect(start).toHaveFocus();
     await user.keyboard('{Enter}');
-    expect(store.getState().view).toBe('overview');
+    expect(store.getState().view).toBe('handbook_lab');
   });
 
   it('equipment checkboxes and action buttons work from the keyboard', async () => {

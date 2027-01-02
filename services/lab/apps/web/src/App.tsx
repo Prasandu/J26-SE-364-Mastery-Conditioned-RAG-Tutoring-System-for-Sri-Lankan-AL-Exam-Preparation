@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { AdminProvider, defaultAdminClient } from './admin/AdminContext';
 import { AuthGate } from './auth/AuthGate';
 import { createLabAuthFromEnv, type LabAuth } from './auth/labAuth';
@@ -12,6 +12,7 @@ import { SimulationFlowShell } from './components/SimulationFlowShell';
 import { createI18n } from './i18n';
 import { LocaleSync } from './i18n/LocaleSync';
 import { isFlowView, type SessionStore } from './store/sessionStore';
+import { PracticeKeeper } from './store/PracticeKeeper';
 import { StoreProvider, useSession } from './store/StoreProvider';
 import { DashboardView } from './views/DashboardView';
 import { LibraryView } from './views/LibraryView';
@@ -26,8 +27,8 @@ import { Lab2DDefs } from './workbench/lab2d/Lab2DDefs';
 
 /** Development-only admin tools: a separate chunk, loaded only when opened. */
 const AdminView = lazy(() => import('./admin/AdminView'));
-const HandbookSimulationView = lazy(() => import('./views/HandbookSimulationView'));
-const TeachingView = lazy(() => import('./views/TeachingWorkspace'));
+const PracticalView = lazy(() => import('./practical/PracticalView'));
+const OpenLabView = lazy(() => import('./practical/OpenLabView'));
 /**
  * R1 advanced-simulation-graphics prototype (chemistry-lab-advanced-sim-r1): an isolated,
  * dev-only proof-of-quality page at `/?r1=1`, never built into production bundles and never
@@ -48,15 +49,16 @@ function CurrentView() {
     case 'library':
       return <LibraryView />;
     case 'handbook_lab':
-      return (
-        <Suspense fallback={<p className="hint-text">…</p>}>
-          <HandbookSimulationView />
-        </Suspense>
-      );
     case 'teaching_lab':
       return (
         <Suspense fallback={<p className="hint-text">…</p>}>
-          <TeachingView />
+          <PracticalView />
+        </Suspense>
+      );
+    case 'open_lab':
+      return (
+        <Suspense fallback={<p className="hint-text">…</p>}>
+          <OpenLabView />
         </Suspense>
       );
     case 'overview':
@@ -89,7 +91,14 @@ function CurrentView() {
  */
 function AppBody() {
   const view = useSession((s) => s.view);
-  if (view === 'handbook_lab' || view === 'teaching_lab') return <CurrentView />;
+  const fullScreen = view === 'handbook_lab' || view === 'teaching_lab' || view === 'open_lab';
+  const practical = fullScreen || isFlowView(view);
+  // Inside the main site's frame, a practical asks for the whole screen. Nothing else is sent.
+  useEffect(() => {
+    if (window.parent !== window)
+      window.parent.postMessage({ type: 'virtual-lab:full-screen', on: practical }, '*');
+  }, [practical]);
+  if (fullScreen) return <CurrentView />;
   if (isFlowView(view)) {
     return (
       <SimulationFlowShell>
@@ -136,6 +145,7 @@ export function App({
             <LocaleSync />
             <LocalTeachingSync />
             <AuthGate auth={auth}>
+              <PracticeKeeper auth={auth} />
               <AppBody />
             </AuthGate>
             <ConfirmDialog />

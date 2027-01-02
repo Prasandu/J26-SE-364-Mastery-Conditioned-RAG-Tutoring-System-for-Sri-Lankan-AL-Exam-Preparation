@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { en, noHorizontalOverflow, shot } from './helpers';
+import { en, noHorizontalOverflow, shot, openDetailed } from './helpers';
 
 // Every student page before the laboratory, at each viewport: usable, no horizontal overflow.
 test('student pages: dashboard → library → overview → pre-lab → mode', async ({ page }, info) => {
@@ -10,11 +10,11 @@ test('student pages: dashboard → library → overview → pre-lab → mode', a
   await shot(page, `${p}-page-1-dashboard`);
 
   await page.getByRole('button', { name: en('ui.dashboard.browse') }).click();
-  await expect(page.getByRole('button', { name: en('ui.card.start') })).toBeVisible();
+  await expect(page.getByRole('button', { name: en('practical.open_named').replace('{{number}}', '4'), exact: true })).toBeVisible();
   await noHorizontalOverflow(page);
   await shot(page, `${p}-page-2-library`);
 
-  await page.getByRole('button', { name: en('ui.card.start') }).click();
+  await openDetailed(page);
   await noHorizontalOverflow(page);
   await shot(page, `${p}-page-3-overview`);
 

@@ -1,25 +1,31 @@
 import { describe, expect, it } from 'vitest';
-import raw from '../../../content/experiments/teaching/handbook21-30.v1.json';
+import handbook21to30 from '../../../content/experiments/teaching/handbook21-30.v1.json';
+import handbook31to45 from '../../../content/experiments/teaching/handbook31-45.v1.json';
 import {
   initialTeachingRun,
   parseTeachingDefinition,
   projectTeaching,
   transitionTeaching,
   calculateKinetics,
+  calculateTeachingResults,
+  simulatedReading,
+  simulatedTimes,
+  teachingConcentrations,
+  teachingReadings,
   type TeachingAction,
   type TeachingRun,
 } from '../src/teaching';
-const definitions = raw.map(parseTeachingDefinition);
+const definitions = [...handbook21to30, ...handbook31to45].map(parseTeachingDefinition);
 const apply = (d: (typeof definitions)[number], s: TeachingRun, a: TeachingAction) => {
   const result = transitionTeaching(d, s, a, s.sequence);
   if (!result.accepted) throw new Error(String(result.error));
   return result.state;
 };
-describe('declarative simulations 21–30', () => {
+describe('declarative simulations 21–45', () => {
   it('validates every definition and exact source page identity', () => {
-    expect(definitions.map((d) => d.experimentNumber)).toEqual([
-      21, 22, 23, 24, 25, 26, 27, 28, 29, 30,
-    ]);
+    expect(definitions.map((d) => d.experimentNumber)).toEqual(
+      Array.from({ length: 25 }, (_, i) => i + 21),
+    );
     for (const d of definitions) {
       expect(d.sources[0]!.pdfPages.length).toBeGreaterThan(0);
       expect(d.sources[0]!.sha256).toBe(
@@ -37,9 +43,18 @@ describe('declarative simulations 21–30', () => {
           let s = initialTeachingRun(d);
           s = apply(d, s, { type: 'safety', value: true });
           s = apply(d, s, { type: 'select', sampleId: sample.id, testId: test.id });
-          if (test.temperatureRangeC) s = apply(d, s, { type: 'temperature', value: 2 });
-          for (const c of d.concentrationsMolDm3)
+          if (test.temperatureRangeC)
+            s = apply(d, s, { type: 'temperature', value: test.temperatureRangeC[0] });
+          for (const c of d.template === 'fixed_volume_kinetics'
+            ? teachingConcentrations(d, test.id)
+            : [])
             s = apply(d, s, { type: 'measurement', concentration: c, time: 100 / c });
+          for (const reading of teachingReadings(d, test.id))
+            s = apply(d, s, {
+              type: 'reading',
+              id: reading.id,
+              value: simulatedReading(d, s, reading.id)!,
+            });
           for (const step of test.steps)
             s = apply(d, s, { type: 'step', stepId: step.id, apparatusId: step.apparatusId });
           const p = projectTeaching(d, s);
@@ -115,5 +130,84 @@ describe('declarative simulations 21–30', () => {
     expect(() =>
       parseTeachingDefinition({ ...d, apparatus: [{ ...d.apparatus[0], kind: 'unknown' }] }),
     ).toThrow();
+  });
+});
+
+describe('instrument readings and calculated results', () => {
+  const byNumber = (n: number) => definitions.find((d) => d.experimentNumber === n)!;
+  const titration = byNumber(36);
+
+  it('refuses a step until its readings are entered, and readings outside the scale', () => {
+    let s = apply(titration, initialTeachingRun(titration), { type: 'safety', value: true });
+    const needed = titration.readings!.find((r) => r.stepId === titration.tests[0]!.steps.find(
+      (step) => titration.readings!.some((x) => x.stepId === step.id),
+    )!.id)!;
+    while (projectTeaching(titration, s).nextStep!.id !== needed.stepId) {
+      const step = projectTeaching(titration, s).nextStep!;
+      s = apply(titration, s, { type: 'step', stepId: step.id, apparatusId: step.apparatusId });
+    }
+    const step = projectTeaching(titration, s).nextStep!;
+    const act = { type: 'step', stepId: step.id, apparatusId: step.apparatusId } as const;
+    expect(transitionTeaching(titration, s, act, s.sequence).error).toBe('reading');
+    expect(
+      transitionTeaching(
+        titration,
+        s,
+        { type: 'reading', id: needed.id, value: needed.max + 1 },
+        s.sequence,
+      ).error,
+    ).toBe('reading');
+    expect(
+      transitionTeaching(titration, s, { type: 'reading', id: 'nope', value: 1 }, s.sequence).error,
+    ).toBe('reading');
+  });
+
+  it('gives every result of every practical a finite value from its simulated readings', () => {
+    for (const d of definitions)
+      for (const sample of d.samples) {
+        const readings = Object.fromEntries(
+          (d.readings ?? []).map((r) => [
+            r.id,
+            simulatedReading(d, { sampleId: sample.id, trials: [] }, r.id)!,
+          ]),
+        );
+        const expected = (d.results ?? []).filter(
+          (r) => !r.sampleIds || r.sampleIds.includes(sample.id),
+        );
+        const got = calculateTeachingResults(d, sample.id, readings);
+        expect(got.map((r) => r.id), `${d.id}/${sample.id}`).toEqual(expected.map((r) => r.id));
+      }
+  });
+
+  it('varies repeat trials by one scale division and replays the same numbers', () => {
+    const r = titration.readings!.find((x) => x.simulated[0]!.value !== 0)!;
+    const sampleId = titration.samples[0]!.id;
+    const trial = { sampleId } as TeachingRun['trials'][number];
+    const first = simulatedReading(titration, { sampleId, trials: [] }, r.id)!;
+    const second = simulatedReading(titration, { sampleId, trials: [trial] }, r.id)!;
+    expect(Math.abs(second - first)).toBeCloseTo(10 ** -r.decimals, 6);
+    expect(simulatedReading(titration, { sampleId, trials: [trial] }, r.id)).toBe(second);
+  });
+
+  it('reproduces the documented order of each simulated kinetics series', () => {
+    const orders = Object.fromEntries(
+      definitions.flatMap((d) =>
+        d.tests.flatMap((t) => {
+          const times = simulatedTimes(d, t.id);
+          return times
+            ? [[`${d.experimentNumber}/${t.id}`, calculateKinetics(teachingConcentrations(d, t.id), times)!.order]]
+            : [];
+        }),
+      ),
+    );
+    expect(orders).toMatchInlineSnapshot(`
+      {
+        "30/fixed_volume": 0.9894546449150855,
+        "31/vary_acid": 0.0751713877858964,
+        "31/vary_thiosulfate": 0.9900399800202323,
+        "32/vary_iodide": 2.003177670042957,
+        "32/vary_iron": 0.9901054691128633,
+      }
+    `);
   });
 });

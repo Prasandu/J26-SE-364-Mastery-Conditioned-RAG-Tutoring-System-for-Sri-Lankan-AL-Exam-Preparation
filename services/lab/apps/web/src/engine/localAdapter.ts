@@ -18,27 +18,57 @@ import {
   initialTeachingRun,
   transitionTeaching,
   projectTeaching,
+  teachingConcentrations,
+  teachingReadings,
+  simulatedReading,
+  simulatedTimes,
   buildCapabilityRegistry,
   capabilityFor,
   capabilityForTeaching,
+  actVessel,
+  BUBBLE_GASES,
+  CAPACITY,
+  emptyVessel,
+  GAS_TESTS,
+  lookNow,
+  prettyFormula,
+  reagentById,
+  REAGENTS,
+  replayVessel,
+  solidsIn,
+  solutionKit,
+  sourceOf,
   type OperationError,
+  type HandbookAction,
+  type HandbookModel,
+  type HandbookRun,
   type PracticalCapability,
   type SimulationContext,
 } from '@vlab/simulation-core';
 import { EngineError, type EngineAdapter, type SubmitRequest } from './adapter';
 import { bundledCatalogEntry } from './catalog';
 import { assessment, definition } from './content';
-import teachingDefinitions from '../../../../content/experiments/teaching/handbook21-30.v1.json';
+import handbook21to30 from '../../../../content/experiments/teaching/handbook21-30.v1.json';
+import handbook31to45 from '../../../../content/experiments/teaching/handbook31-45.v1.json';
 
 export { checkWrittenAnswer, studentTextLocale } from '@vlab/simulation-core';
 
 export const teachingPractice = {
-  bundled: teachingDefinitions.map(parseTeachingDefinition),
+  bundled: [...handbook21to30, ...handbook31to45].map(parseTeachingDefinition),
   parse: parseTeachingDefinition,
   create: initialTeachingRun,
   dispatch: transitionTeaching,
   project: projectTeaching,
+  concentrations: teachingConcentrations,
+  readings: teachingReadings,
+  simulatedReading,
+  simulatedTimes,
 };
+
+/** The bundled practicals own numbers 1–45; added practicals start after them. */
+export const LAST_BUNDLED_PRACTICAL = Math.max(
+  ...teachingPractice.bundled.map((d) => d.experimentNumber),
+);
 export type {
   TeachingRun,
   TeachingAction,
@@ -65,11 +95,21 @@ export const practicalCapabilities = {
 export type { PracticalCapability };
 
 /** Local-only teaching models use this same engine boundary, separately from API sessions. */
+const standardSolution = solutionKit({ definition, assessment });
+const kitOf = (number: number) =>
+  number === standardSolution.model.number ? standardSolution : undefined;
+const practiceModels: ReadonlyMap<number, HandbookModel> = new Map(
+  [...handbookModels, [standardSolution.model.number, standardSolution.model] as const].sort(
+    (a, b) => a[0] - b[0],
+  ),
+);
 export const handbookPractice = {
-  models: handbookModels,
-  create: initialHandbookRun,
-  dispatch: transitionHandbook,
-  preview: calculateHandbook,
+  models: practiceModels,
+  create: (number: number) => initialHandbookRun(number, practiceModels.get(number)),
+  dispatch: (run: HandbookRun, action: HandbookAction, sequence: number) =>
+    transitionHandbook(run, action, sequence, kitOf(run.number)),
+  preview: (number: number, inputs: HandbookRun['inputs']) =>
+    kitOf(number)?.calculate(inputs) ?? calculateHandbook(number, inputs),
 };
 export type {
   HandbookAction,
@@ -77,6 +117,25 @@ export type {
   HandbookRun,
   HandbookResult,
   HandbookModel,
+} from '@vlab/simulation-core';
+
+/** The open bench: results worked out from what is in the vessel, not looked up. */
+export const openBench = {
+  shelf: REAGENTS,
+  reagent: (id: string) => reagentById.get(id),
+  formula: prettyFormula,
+  act: actVessel,
+  replay: replayVessel,
+  empty: emptyVessel,
+  look: lookNow,
+  solids: solidsIn,
+  source: sourceOf,
+  capacity: CAPACITY,
+  gasTests: GAS_TESTS,
+  gases: BUBBLE_GASES,
+};
+export type {
+  GasTest, HeatLevel, Look, Reagent, ShelfGroup, Sight, VesselAction, VesselKind, VesselOutcome, VesselState,
 } from '@vlab/simulation-core';
 
 /**

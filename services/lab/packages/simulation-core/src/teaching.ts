@@ -46,6 +46,69 @@ export function calculateKinetics(
   );
   return { points, order, rSquared: total > 1e-20 ? Math.max(0, 1 - residual / total) : null };
 }
+export interface TeachingResult {
+  id: string;
+  value: number;
+}
+export const teachingConcentrations = (d: TeachingDefinition, testId: string): readonly number[] =>
+  d.tests.find((t) => t.id === testId)?.concentrationsMolDm3 ?? d.concentrationsMolDm3;
+
+/** Readings that belong to the run's test (a reading names the step it is taken at). */
+export const teachingReadings = (d: TeachingDefinition, testId: string) => {
+  const steps = new Set(d.tests.find((t) => t.id === testId)?.steps.map((s) => s.id));
+  return (d.readings ?? []).filter((r) => steps.has(r.stepId));
+};
+
+/**
+ * What the simulated instrument shows. Repeat trials differ by one scale division so that
+ * averaging is meaningful; the spread is a fixed rule, so a replay gives the same numbers.
+ */
+export function simulatedReading(
+  d: TeachingDefinition,
+  run: Pick<TeachingRun, 'sampleId' | 'trials'>,
+  readingId: string,
+): number | null {
+  const reading = d.readings?.find((r) => r.id === readingId);
+  const base =
+    reading?.simulated.find((v) => v.sampleId === run.sampleId) ??
+    reading?.simulated.find((v) => v.sampleId === null);
+  if (!reading || !base) return null;
+  const repeats = run.trials.filter((t) => t.sampleId === run.sampleId).length;
+  const division = base.value === 0 ? 0 : 10 ** -reading.decimals;
+  const value = base.value + ([0, 1, -1][repeats % 3] ?? 0) * division;
+  return Number(Math.min(reading.max, Math.max(reading.min, value)).toFixed(reading.decimals));
+}
+
+/** Simulated stopwatch times for the run's concentration series. */
+export const simulatedTimes = (
+  d: TeachingDefinition,
+  testId: string,
+): Readonly<Record<string, number>> | null => {
+  const times = d.tests.find((t) => t.id === testId)?.simulatedTimesS;
+  if (!times) return null;
+  return Object.fromEntries(
+    teachingConcentrations(d, testId).map((c, i) => [String(c), times[i]!] as const),
+  );
+};
+
+/** factor × Π (scale × (reading − minus) + offset)^power, or null while a reading is missing. */
+export function calculateTeachingResults(
+  d: TeachingDefinition,
+  sampleId: string,
+  readings: Readonly<Record<string, number>>,
+): TeachingResult[] {
+  return (d.results ?? []).flatMap((result) => {
+    if (result.sampleIds && !result.sampleIds.includes(sampleId)) return [];
+    let value = result.factor;
+    for (const term of result.terms) {
+      const reading = readings[term.readingId];
+      const minus = term.minusReadingId === null ? 0 : readings[term.minusReadingId];
+      if (reading === undefined || minus === undefined) return [];
+      value *= (term.scale * (reading - minus) + term.offset) ** term.power;
+    }
+    return Number.isFinite(value) ? [{ id: result.id, value }] : [];
+  });
+}
 export type TeachingOutcome = TeachingDefinition['outcomes'][number];
 export interface TeachingTrial {
   sampleId: string;
@@ -54,6 +117,8 @@ export interface TeachingTrial {
   measurements: Readonly<Record<string, number>>;
   outcome: TeachingOutcome | null;
   kinetics: KineticsResult | null;
+  readings: Readonly<Record<string, number>>;
+  results: readonly TeachingResult[];
 }
 export interface TeachingRun {
   definitionId: string;
@@ -65,6 +130,7 @@ export interface TeachingRun {
   testId: string;
   temperatureC: number | null;
   measurements: Readonly<Record<string, number>>;
+  readings: Readonly<Record<string, number>>;
   notes: string;
   trials: readonly TeachingTrial[];
   recorded: boolean;
@@ -82,6 +148,7 @@ export type TeachingAction =
   | { type: 'temperature'; value: number }
   | { type: 'step'; stepId: string; apparatusId: string }
   | { type: 'measurement'; concentration: number; time: number }
+  | { type: 'reading'; id: string; value: number }
   | { type: 'notes'; value: string }
   | { type: 'record' | 'new_trial' | 'finish' };
 export type TeachingError =
@@ -93,6 +160,7 @@ export type TeachingError =
   | 'instrument'
   | 'temperature'
   | 'measurements'
+  | 'reading'
   | 'recorded'
   | 'complete';
 export function initialTeachingRun(d: TeachingDefinition): TeachingRun {
@@ -106,6 +174,7 @@ export function initialTeachingRun(d: TeachingDefinition): TeachingRun {
     testId: d.tests[0]!.id,
     temperatureC: null,
     measurements: {},
+    readings: {},
     notes: '',
     trials: [],
     recorded: false,
@@ -139,8 +208,13 @@ export function projectTeaching(d: TeachingDefinition, s: TeachingRun) {
     },
     kinetics:
       finished && d.template === 'fixed_volume_kinetics'
-        ? calculateKinetics(d.concentrationsMolDm3, s.measurements)
+        ? calculateKinetics(teachingConcentrations(d, s.testId), s.measurements)
         : null,
+    results: finished ? calculateTeachingResults(d, s.sampleId, s.readings) : [],
+    /** Values the current step asks for and that are not entered yet. */
+    missingReadings: teachingReadings(d, s.testId)
+      .filter((r) => r.stepId === test.steps[s.step]?.id && s.readings[r.id] === undefined)
+      .map((r) => r.id),
     finished,
   };
 }
@@ -175,7 +249,23 @@ export function transitionTeaching(
       next.sampleId = a.sampleId;
       next.testId = a.testId;
       next.temperatureC = null;
+      next.measurements = {};
+      next.readings = {};
       break;
+    case 'reading': {
+      const reading = teachingReadings(d, s.testId).find((r) => r.id === a.id);
+      if (!s.safety) return fail('safety');
+      if (
+        !reading ||
+        s.recorded ||
+        !Number.isFinite(a.value) ||
+        a.value < reading.min ||
+        a.value > reading.max
+      )
+        return fail('reading');
+      next.readings = { ...s.readings, [a.id]: a.value };
+      break;
+    }
     case 'temperature':
       if (s.recorded || !Number.isFinite(a.value) || a.value < -20 || a.value > 200)
         return fail('temperature');
@@ -186,7 +276,7 @@ export function transitionTeaching(
       if (
         s.recorded ||
         d.template !== 'fixed_volume_kinetics' ||
-        !d.concentrationsMolDm3.includes(a.concentration) ||
+        !teachingConcentrations(d, s.testId).includes(a.concentration) ||
         !Number.isFinite(a.time) ||
         a.time <= 0 ||
         a.time > 1e6
@@ -207,9 +297,10 @@ export function transitionTeaching(
       if (
         p.nextStep.effect === 'measure' &&
         d.template === 'fixed_volume_kinetics' &&
-        !calculateKinetics(d.concentrationsMolDm3, s.measurements)
+        !calculateKinetics(teachingConcentrations(d, s.testId), s.measurements)
       )
         return fail('measurements');
+      if (p.missingReadings.length) return fail('reading');
       next.step++;
       break;
     }
@@ -236,6 +327,8 @@ export function transitionTeaching(
           measurements: { ...s.measurements },
           outcome: p.outcome,
           kinetics: p.kinetics,
+          readings: { ...s.readings },
+          results: p.results,
         },
       ];
       next.recorded = true;

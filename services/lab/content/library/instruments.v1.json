@@ -1,0 +1,1197 @@
+{
+  "schemaVersion": "1.0.0",
+  "note": "The instruments the virtual bench can draw. This one list feeds the contract check, the PDF reader and the import checks. 'does' names the physical actions an instrument can carry out; every instrument can also be prepared and observed.",
+  "anyInstrument": [
+    "prepare",
+    "observe"
+  ],
+  "instruments": [
+    {
+      "kind": "test_tube",
+      "name": {
+        "en": "Test tube",
+        "si": "පරීක්ෂණ නළය"
+      },
+      "words": [
+        "test tube"
+      ],
+      "role": "vessel",
+      "holdsLiquid": true,
+      "does": [
+        "add",
+        "pour",
+        "mix",
+        "measure"
+      ]
+    },
+    {
+      "kind": "boiling_tube",
+      "name": {
+        "en": "Boiling tube",
+        "si": "තාපාංක නළය"
+      },
+      "words": [
+        "boiling tube"
+      ],
+      "role": "vessel",
+      "holdsLiquid": true,
+      "does": [
+        "add",
+        "pour",
+        "mix",
+        "measure"
+      ]
+    },
+    {
+      "kind": "beaker",
+      "name": {
+        "en": "Beaker",
+        "si": "බීකරය"
+      },
+      "words": [
+        "beaker"
+      ],
+      "role": "vessel",
+      "holdsLiquid": true,
+      "does": [
+        "add",
+        "pour",
+        "mix",
+        "measure",
+        "heat",
+        "cool"
+      ]
+    },
+    {
+      "kind": "conical_flask",
+      "name": {
+        "en": "Conical flask",
+        "si": "කේතුකාකාර ප්ලාස්කුව"
+      },
+      "words": [
+        "conical flask",
+        "titration flask",
+        "erlenmeyer flask",
+        "erlenmeyer"
+      ],
+      "role": "vessel",
+      "holdsLiquid": true,
+      "does": [
+        "add",
+        "pour",
+        "mix",
+        "measure"
+      ]
+    },
+    {
+      "kind": "round_flask",
+      "name": {
+        "en": "Round-bottomed flask",
+        "si": "වටකුරු පතුල් ප්ලාස්කුව"
+      },
+      "words": [
+        "round bottom flask",
+        "round bottomed flask",
+        "distillation flask",
+        "distilling flask"
+      ],
+      "role": "vessel",
+      "holdsLiquid": true,
+      "does": [
+        "add",
+        "pour",
+        "mix",
+        "measure",
+        "distil"
+      ]
+    },
+    {
+      "kind": "volumetric_flask",
+      "name": {
+        "en": "Volumetric flask",
+        "si": "පරිමාමිතික ප්ලාස්කුව"
+      },
+      "words": [
+        "volumetric flask",
+        "standard flask"
+      ],
+      "role": "vessel",
+      "holdsLiquid": true,
+      "does": [
+        "add",
+        "pour",
+        "mix",
+        "measure"
+      ]
+    },
+    {
+      "kind": "stoppered_bottle",
+      "name": {
+        "en": "Stoppered bottle",
+        "si": "මූඩි සහිත බෝතලය"
+      },
+      "words": [
+        "stoppered bottle",
+        "bod bottle",
+        "glass bottle"
+      ],
+      "role": "vessel",
+      "holdsLiquid": true,
+      "does": [
+        "add",
+        "pour",
+        "mix",
+        "measure"
+      ]
+    },
+    {
+      "kind": "separating_funnel",
+      "name": {
+        "en": "Separating funnel",
+        "si": "වෙන්කිරීමේ පුනීලය"
+      },
+      "words": [
+        "separating funnel",
+        "separatory funnel",
+        "separation funnel"
+      ],
+      "role": "vessel",
+      "holdsLiquid": true,
+      "does": [
+        "add",
+        "pour",
+        "mix",
+        "measure",
+        "separate"
+      ]
+    },
+    {
+      "kind": "filter_flask",
+      "name": {
+        "en": "Buchner funnel and filter flask",
+        "si": "බුක්නර් පුනීලය හා පෙරීමේ ප්ලාස්කුව"
+      },
+      "words": [
+        "buchner funnel",
+        "buchner flask",
+        "filter flask",
+        "suction flask"
+      ],
+      "role": "vessel",
+      "holdsLiquid": true,
+      "does": [
+        "pour",
+        "filter",
+        "separate",
+        "measure"
+      ]
+    },
+    {
+      "kind": "gas_collector",
+      "name": {
+        "en": "Inverted gas-collection tube",
+        "si": "යටිකුරු වායු රැස්කිරීමේ නළය"
+      },
+      "words": [
+        "gas jar",
+        "eudiometer",
+        "gas collection tube",
+        "gas collecting tube"
+      ],
+      "role": "vessel",
+      "holdsLiquid": true,
+      "does": [
+        "add",
+        "pour",
+        "mix",
+        "measure"
+      ]
+    },
+    {
+      "kind": "calorimeter",
+      "name": {
+        "en": "Insulated cup calorimeter",
+        "si": "පරිවරණය කළ කෝප්ප කැලරිමානය"
+      },
+      "words": [
+        "calorimeter",
+        "plastic cup",
+        "polystyrene cup",
+        "styrofoam cup"
+      ],
+      "role": "vessel",
+      "holdsLiquid": true,
+      "does": [
+        "add",
+        "pour",
+        "mix",
+        "measure"
+      ]
+    },
+    {
+      "kind": "crucible",
+      "name": {
+        "en": "Crucible with lid",
+        "si": "පියන සහිත කෝව"
+      },
+      "words": [
+        "crucible"
+      ],
+      "role": "vessel",
+      "holdsLiquid": true,
+      "does": [
+        "add",
+        "pour",
+        "mix",
+        "measure"
+      ]
+    },
+    {
+      "kind": "evaporating_dish",
+      "name": {
+        "en": "Evaporating dish",
+        "si": "වාෂ්පීකරණ දීසිය"
+      },
+      "words": [
+        "evaporating dish",
+        "evaporating basin",
+        "porcelain dish",
+        "china dish"
+      ],
+      "role": "vessel",
+      "holdsLiquid": true,
+      "does": [
+        "add",
+        "pour",
+        "mix",
+        "measure"
+      ]
+    },
+    {
+      "kind": "watch_glass",
+      "name": {
+        "en": "Watch glass",
+        "si": "ඔරලෝසු වීදුරුව"
+      },
+      "words": [
+        "watch glass"
+      ],
+      "role": "vessel",
+      "holdsLiquid": true,
+      "does": [
+        "add",
+        "pour",
+        "mix"
+      ]
+    },
+    {
+      "kind": "mortar",
+      "name": {
+        "en": "Mortar and pestle",
+        "si": "වංගෙඩිය හා මෝල්ගස"
+      },
+      "words": [
+        "mortar",
+        "pestle"
+      ],
+      "role": "vessel",
+      "holdsLiquid": true,
+      "does": [
+        "add",
+        "pour",
+        "mix"
+      ]
+    },
+    {
+      "kind": "trough",
+      "name": {
+        "en": "Water trough",
+        "si": "ජල තැටිය"
+      },
+      "words": [
+        "trough"
+      ],
+      "role": "vessel",
+      "holdsLiquid": true,
+      "does": [
+        "add",
+        "pour",
+        "mix",
+        "measure",
+        "cool"
+      ]
+    },
+    {
+      "kind": "water_bath",
+      "name": {
+        "en": "Water bath",
+        "si": "ජල තාපකය"
+      },
+      "words": [
+        "water bath",
+        "hot water bath",
+        "steam bath"
+      ],
+      "role": "tool",
+      "holdsLiquid": true,
+      "does": [
+        "heat",
+        "cool"
+      ]
+    },
+    {
+      "kind": "ice_bath",
+      "name": {
+        "en": "Ice bath",
+        "si": "අයිස් තාපකය"
+      },
+      "words": [
+        "ice bath",
+        "ice water bath",
+        "ice cubes",
+        "ice"
+      ],
+      "role": "tool",
+      "holdsLiquid": true,
+      "does": [
+        "cool"
+      ]
+    },
+    {
+      "kind": "burner",
+      "name": {
+        "en": "Bunsen burner",
+        "si": "බන්සන් දාහකය"
+      },
+      "words": [
+        "bunsen burner",
+        "bunsen",
+        "burner",
+        "spirit lamp"
+      ],
+      "role": "tool",
+      "holdsLiquid": false,
+      "does": [
+        "heat",
+        "cool",
+        "distil"
+      ]
+    },
+    {
+      "kind": "hot_plate",
+      "name": {
+        "en": "Magnetic stirrer hot plate",
+        "si": "චුම්බක කලතනය සහිත උණුසුම් තැටිය"
+      },
+      "words": [
+        "magnetic stirrer",
+        "magnetic stirer",
+        "hot plate",
+        "hotplate",
+        "heating mantle"
+      ],
+      "role": "tool",
+      "holdsLiquid": false,
+      "does": [
+        "heat",
+        "mix",
+        "distil"
+      ]
+    },
+    {
+      "kind": "glass_rod",
+      "name": {
+        "en": "Glass rod",
+        "si": "වීදුරු දණ්ඩ"
+      },
+      "words": [
+        "glass rod",
+        "stirring rod"
+      ],
+      "role": "tool",
+      "holdsLiquid": false,
+      "does": [
+        "mix",
+        "add",
+        "pour"
+      ]
+    },
+    {
+      "kind": "dropper",
+      "name": {
+        "en": "Dropper",
+        "si": "බිංදු දමනය"
+      },
+      "words": [
+        "dropper",
+        "pasture pipette",
+        "pasteur pipette",
+        "dropping pipette",
+        "teat pipette"
+      ],
+      "role": "tool",
+      "holdsLiquid": true,
+      "does": [
+        "add",
+        "pour",
+        "titrate"
+      ]
+    },
+    {
+      "kind": "reagent_bottle",
+      "name": {
+        "en": "Reagent bottle",
+        "si": "ප්‍රතික්‍රියක බෝතලය"
+      },
+      "words": [
+        "reagent bottle"
+      ],
+      "role": "tool",
+      "holdsLiquid": true,
+      "does": [
+        "add",
+        "pour"
+      ]
+    },
+    {
+      "kind": "pipette",
+      "name": {
+        "en": "Pipette",
+        "si": "පිපෙට්ටුව"
+      },
+      "words": [
+        "pipette",
+        "pipet"
+      ],
+      "role": "tool",
+      "holdsLiquid": true,
+      "does": [
+        "add",
+        "pour",
+        "measure"
+      ]
+    },
+    {
+      "kind": "burette",
+      "name": {
+        "en": "Burette",
+        "si": "බියුරෙට්ටුව"
+      },
+      "words": [
+        "burette",
+        "buret"
+      ],
+      "role": "tool",
+      "holdsLiquid": true,
+      "does": [
+        "titrate",
+        "add",
+        "pour",
+        "measure"
+      ]
+    },
+    {
+      "kind": "measuring_cylinder",
+      "name": {
+        "en": "Measuring cylinder",
+        "si": "මිනුම් සරාව"
+      },
+      "words": [
+        "measuring cylinder",
+        "graduated cylinder"
+      ],
+      "role": "tool",
+      "holdsLiquid": true,
+      "does": [
+        "add",
+        "pour",
+        "mix",
+        "measure"
+      ]
+    },
+    {
+      "kind": "funnel",
+      "name": {
+        "en": "Funnel",
+        "si": "පුනීලය"
+      },
+      "words": [
+        "funnel",
+        "filter funnel"
+      ],
+      "role": "tool",
+      "holdsLiquid": false,
+      "does": [
+        "pour",
+        "add",
+        "filter"
+      ]
+    },
+    {
+      "kind": "filter_paper",
+      "name": {
+        "en": "Filter paper",
+        "si": "පෙරහන් කඩදාසිය"
+      },
+      "words": [
+        "filter paper"
+      ],
+      "role": "tool",
+      "holdsLiquid": false,
+      "does": [
+        "filter",
+        "add"
+      ]
+    },
+    {
+      "kind": "wash_bottle",
+      "name": {
+        "en": "Wash bottle",
+        "si": "සේදුම් බෝතලය"
+      },
+      "words": [
+        "wash bottle",
+        "washing bottle"
+      ],
+      "role": "tool",
+      "holdsLiquid": false,
+      "does": [
+        "add",
+        "pour"
+      ]
+    },
+    {
+      "kind": "spatula",
+      "name": {
+        "en": "Spatula",
+        "si": "ස්පැටියුලාව"
+      },
+      "words": [
+        "spatula"
+      ],
+      "role": "tool",
+      "holdsLiquid": false,
+      "does": [
+        "add",
+        "mix"
+      ]
+    },
+    {
+      "kind": "weighing_boat",
+      "name": {
+        "en": "Weighing boat",
+        "si": "කිරුම් බඳුන"
+      },
+      "words": [
+        "weighing boat",
+        "weighing bottle"
+      ],
+      "role": "tool",
+      "holdsLiquid": false,
+      "does": [
+        "add",
+        "pour",
+        "weigh"
+      ]
+    },
+    {
+      "kind": "gas_syringe",
+      "name": {
+        "en": "Gas syringe",
+        "si": "වායු සිරින්ජය"
+      },
+      "words": [
+        "gas syringe"
+      ],
+      "role": "tool",
+      "holdsLiquid": false,
+      "does": [
+        "measure"
+      ]
+    },
+    {
+      "kind": "thermometer",
+      "name": {
+        "en": "Thermometer",
+        "si": "උෂ්ණත්වමානය"
+      },
+      "words": [
+        "thermometer"
+      ],
+      "role": "tool",
+      "holdsLiquid": false,
+      "does": [
+        "measure",
+        "mix"
+      ]
+    },
+    {
+      "kind": "barometer",
+      "name": {
+        "en": "Barometer",
+        "si": "වායු පීඩනමානය"
+      },
+      "words": [
+        "barometer"
+      ],
+      "role": "tool",
+      "holdsLiquid": false,
+      "does": [
+        "measure"
+      ]
+    },
+    {
+      "kind": "stopwatch",
+      "name": {
+        "en": "Stopwatch",
+        "si": "නැවතුම් ඔරලෝසුව"
+      },
+      "words": [
+        "stop watch",
+        "stopwatch",
+        "stop clock"
+      ],
+      "role": "tool",
+      "holdsLiquid": false,
+      "does": [
+        "measure"
+      ]
+    },
+    {
+      "kind": "balance",
+      "name": {
+        "en": "Balance",
+        "si": "තරාදිය"
+      },
+      "words": [
+        "electronic balance",
+        "top pan balance",
+        "digital balance",
+        "balance"
+      ],
+      "role": "tool",
+      "holdsLiquid": false,
+      "does": [
+        "weigh",
+        "measure"
+      ]
+    },
+    {
+      "kind": "beam_balance",
+      "name": {
+        "en": "Beam balance",
+        "si": "කිරණ තරාදිය"
+      },
+      "words": [
+        "four beam balance",
+        "three beam balance",
+        "triple beam balance",
+        "beam balance"
+      ],
+      "role": "tool",
+      "holdsLiquid": false,
+      "does": [
+        "weigh",
+        "measure"
+      ]
+    },
+    {
+      "kind": "weights",
+      "name": {
+        "en": "Set of masses",
+        "si": "පඩි කට්ටලය"
+      },
+      "words": [
+        "weight set",
+        "set of masses",
+        "weight box"
+      ],
+      "role": "tool",
+      "holdsLiquid": false,
+      "does": [
+        "weigh",
+        "add"
+      ]
+    },
+    {
+      "kind": "ph_meter",
+      "name": {
+        "en": "pH meter",
+        "si": "pH මීටරය"
+      },
+      "words": [
+        "ph meter"
+      ],
+      "role": "electrical",
+      "holdsLiquid": false,
+      "does": [
+        "measure"
+      ]
+    },
+    {
+      "kind": "voltmeter",
+      "name": {
+        "en": "Voltmeter",
+        "si": "වෝල්ට්මීටරය"
+      },
+      "words": [
+        "voltmeter",
+        "multimeter",
+        "millivoltmeter"
+      ],
+      "role": "electrical",
+      "holdsLiquid": false,
+      "does": [
+        "measure"
+      ]
+    },
+    {
+      "kind": "colour_chart",
+      "name": {
+        "en": "Indicator colour chart",
+        "si": "දර්ශක වර්ණ සටහන"
+      },
+      "words": [
+        "colour chart",
+        "color chart"
+      ],
+      "role": "tool",
+      "holdsLiquid": false,
+      "does": [
+        "measure"
+      ]
+    },
+    {
+      "kind": "test_strip",
+      "name": {
+        "en": "Litmus or indicator paper",
+        "si": "ලිට්මස් හෝ දර්ශක කඩදාසිය"
+      },
+      "words": [
+        "litmus paper",
+        "litmus",
+        "indicator paper",
+        "ph paper",
+        "test paper"
+      ],
+      "role": "tool",
+      "holdsLiquid": false,
+      "does": [
+        "measure",
+        "add",
+        "place_near"
+      ]
+    },
+    {
+      "kind": "wire_loop",
+      "name": {
+        "en": "Flame-test wire loop",
+        "si": "දැල්ල පරීක්ෂා කිරීමේ කම්බි ලූපය"
+      },
+      "words": [
+        "platinum wire",
+        "nichrome wire",
+        "wire loop",
+        "flame test wire"
+      ],
+      "role": "tool",
+      "holdsLiquid": false,
+      "does": [
+        "add",
+        "heat"
+      ]
+    },
+    {
+      "kind": "cobalt_glass",
+      "name": {
+        "en": "Cobalt glass",
+        "si": "කොබෝල්ට් වීදුරුව"
+      },
+      "words": [
+        "cobalt glass"
+      ],
+      "role": "tool",
+      "holdsLiquid": false,
+      "does": [
+        "place_near"
+      ]
+    },
+    {
+      "kind": "condenser",
+      "name": {
+        "en": "Condenser",
+        "si": "ඝනීකාරකය"
+      },
+      "words": [
+        "condenser"
+      ],
+      "role": "tool",
+      "holdsLiquid": false,
+      "does": [
+        "distil",
+        "cool"
+      ]
+    },
+    {
+      "kind": "delivery_tube",
+      "name": {
+        "en": "Gas delivery tube",
+        "si": "වායු ගෙනයන නළය"
+      },
+      "words": [
+        "delivery tube"
+      ],
+      "role": "tool",
+      "holdsLiquid": false,
+      "does": [
+        "add",
+        "pour"
+      ]
+    },
+    {
+      "kind": "stopper",
+      "name": {
+        "en": "Rubber stopper",
+        "si": "රබර් මූඩිය"
+      },
+      "words": [
+        "rubber stopper",
+        "rubber cork",
+        "stopper",
+        "cork"
+      ],
+      "role": "support",
+      "holdsLiquid": false,
+      "does": []
+    },
+    {
+      "kind": "retort_stand",
+      "name": {
+        "en": "Retort stand and clamp",
+        "si": "ආධාරකය සහ කලම්පය"
+      },
+      "words": [
+        "retort stand",
+        "burette stand",
+        "clamp stand",
+        "stand",
+        "clamp"
+      ],
+      "role": "support",
+      "holdsLiquid": false,
+      "does": []
+    },
+    {
+      "kind": "tripod",
+      "name": {
+        "en": "Tripod stand",
+        "si": "ත්‍රිපාද ආධාරකය"
+      },
+      "words": [
+        "tripod"
+      ],
+      "role": "support",
+      "holdsLiquid": false,
+      "does": []
+    },
+    {
+      "kind": "clay_triangle",
+      "name": {
+        "en": "Clay triangle",
+        "si": "මැටි ත්‍රිකෝණය"
+      },
+      "words": [
+        "clay triangle",
+        "pipe clay triangle",
+        "pipeclay triangle"
+      ],
+      "role": "support",
+      "holdsLiquid": false,
+      "does": []
+    },
+    {
+      "kind": "tongs",
+      "name": {
+        "en": "Pair of tongs",
+        "si": "අඬුව"
+      },
+      "words": [
+        "tongs",
+        "crucible tongs"
+      ],
+      "role": "tool",
+      "holdsLiquid": false,
+      "does": [
+        "add"
+      ]
+    },
+    {
+      "kind": "tube_holder",
+      "name": {
+        "en": "Test tube holder",
+        "si": "පරීක්ෂණ නළ අල්ලුව"
+      },
+      "words": [
+        "test tube holder",
+        "tube holder"
+      ],
+      "role": "support",
+      "holdsLiquid": false,
+      "does": [
+        "heat"
+      ]
+    },
+    {
+      "kind": "white_tile",
+      "name": {
+        "en": "White tile",
+        "si": "සුදු පිඟන් ගඩොල"
+      },
+      "words": [
+        "white tile",
+        "porcelain tile",
+        "white porcelain tile",
+        "white paper"
+      ],
+      "role": "support",
+      "holdsLiquid": false,
+      "does": [
+        "place_near"
+      ]
+    },
+    {
+      "kind": "marked_paper",
+      "name": {
+        "en": "Paper marked with a cross",
+        "si": "කතිරයක් ලකුණු කළ කඩදාසිය"
+      },
+      "words": [
+        "paper with a cross",
+        "cross mark",
+        "white paper with a cross"
+      ],
+      "role": "object",
+      "holdsLiquid": false,
+      "does": []
+    },
+    {
+      "kind": "cathode_tube",
+      "name": {
+        "en": "Cathode ray tube",
+        "si": "කැතෝඩ කිරණ නළය"
+      },
+      "words": [
+        "cathode ray tube",
+        "crookes tube",
+        "discharge tube"
+      ],
+      "role": "electrical",
+      "holdsLiquid": false,
+      "does": []
+    },
+    {
+      "kind": "induction_coil",
+      "name": {
+        "en": "Induction coil",
+        "si": "ප්‍රේරණ දඟරය"
+      },
+      "words": [
+        "induction coil",
+        "ruhmkorff coil",
+        "oscillator screw"
+      ],
+      "role": "electrical",
+      "holdsLiquid": false,
+      "does": [
+        "switch_on",
+        "switch_off"
+      ]
+    },
+    {
+      "kind": "power_supply",
+      "name": {
+        "en": "Power supply",
+        "si": "විදුලි සැපයුම"
+      },
+      "words": [
+        "power supply",
+        "power pack",
+        "direct current source",
+        "dc source",
+        "potential supplier",
+        "voltage supply",
+        "battery",
+        "accumulator"
+      ],
+      "role": "electrical",
+      "holdsLiquid": false,
+      "does": [
+        "switch_on",
+        "switch_off",
+        "electrolyse",
+        "measure"
+      ]
+    },
+    {
+      "kind": "switch",
+      "name": {
+        "en": "Switch",
+        "si": "ස්විචය"
+      },
+      "words": [
+        "switch"
+      ],
+      "role": "electrical",
+      "holdsLiquid": false,
+      "does": [
+        "switch_on",
+        "switch_off",
+        "electrolyse"
+      ]
+    },
+    {
+      "kind": "magnet",
+      "name": {
+        "en": "Bar magnet",
+        "si": "දණ්ඩ චුම්බකය"
+      },
+      "words": [
+        "bar magnet",
+        "magnet"
+      ],
+      "role": "object",
+      "holdsLiquid": false,
+      "does": [
+        "place_near"
+      ]
+    },
+    {
+      "kind": "metal_plate",
+      "name": {
+        "en": "Metal sheet",
+        "si": "ලෝහ තහඩුව"
+      },
+      "words": [
+        "cu sheet",
+        "copper sheet",
+        "metal sheet",
+        "metal plate",
+        "copper plate",
+        "zinc plate",
+        "zinc sheet"
+      ],
+      "role": "object",
+      "holdsLiquid": false,
+      "does": [
+        "place_near",
+        "add"
+      ]
+    },
+    {
+      "kind": "electrode",
+      "name": {
+        "en": "Electrodes",
+        "si": "ඉලෙක්ට්‍රෝඩ"
+      },
+      "words": [
+        "electrode"
+      ],
+      "role": "electrical",
+      "holdsLiquid": false,
+      "does": [
+        "electrolyse",
+        "measure"
+      ]
+    },
+    {
+      "kind": "molecular_kit",
+      "name": {
+        "en": "Molecular model kit",
+        "si": "අණු ආකෘති කට්ටලය"
+      },
+      "words": [
+        "molecular model kit",
+        "molecular model",
+        "model kit"
+      ],
+      "role": "object",
+      "holdsLiquid": false,
+      "does": [
+        "mix"
+      ]
+    }
+  ],
+  "visuals": [
+    {
+      "visual": "bubbles",
+      "needs": "liquid",
+      "secondColour": false
+    },
+    {
+      "visual": "precipitate",
+      "needs": "liquid",
+      "secondColour": true
+    },
+    {
+      "visual": "silver_mirror",
+      "needs": "liquid",
+      "secondColour": false
+    },
+    {
+      "visual": "cloudy",
+      "needs": "liquid",
+      "secondColour": false
+    },
+    {
+      "visual": "two_layers",
+      "needs": "liquid",
+      "secondColour": true
+    },
+    {
+      "visual": "metal_coating",
+      "needs": "liquid",
+      "secondColour": true
+    },
+    {
+      "visual": "coloured_gas",
+      "needs": "liquid",
+      "secondColour": true
+    },
+    {
+      "visual": "glow",
+      "needs": [
+        "cathode_tube"
+      ],
+      "secondColour": true
+    },
+    {
+      "visual": "shadow",
+      "needs": [
+        "cathode_tube"
+      ],
+      "secondColour": false
+    },
+    {
+      "visual": "wheel_turns",
+      "needs": [
+        "cathode_tube"
+      ],
+      "secondColour": false
+    },
+    {
+      "visual": "beam_bends",
+      "needs": [
+        "cathode_tube"
+      ],
+      "secondColour": false
+    },
+    {
+      "visual": "flame",
+      "needs": [
+        "burner",
+        "wire_loop"
+      ],
+      "secondColour": true
+    }
+  ]
+}

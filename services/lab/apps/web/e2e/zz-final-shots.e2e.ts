@@ -1,5 +1,5 @@
 import { test, type Page } from '@playwright/test';
-import { en, noHorizontalOverflow, shot, si, startExperiment } from './helpers';
+import { en, noHorizontalOverflow, shot, si, startExperiment, openDetailed } from './helpers';
 
 const VIEWPORTS = [
   ['1920x1080', 1920, 1080],
@@ -46,7 +46,7 @@ test('final package: pre-session pages at every viewport', async ({ page }, info
     await shot(page, `final-${name}-02-library`);
     await audit(page, `${name} library`);
 
-    await page.getByRole('button', { name: en('ui.card.start') }).click();
+    await openDetailed(page);
     await shot(page, `final-${name}-03-overview`);
     await audit(page, `${name} overview`);
 

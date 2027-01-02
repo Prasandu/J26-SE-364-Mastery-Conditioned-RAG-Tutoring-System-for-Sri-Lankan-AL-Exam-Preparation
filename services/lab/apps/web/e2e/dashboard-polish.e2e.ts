@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { en, si, noHorizontalOverflow } from './helpers';
+import { en, si, noHorizontalOverflow, openDetailed } from './helpers';
 
 test('dashboard polish: bilingual responsive cards, navigation and reduced motion', async ({
   page,
@@ -16,6 +16,8 @@ test('dashboard polish: bilingual responsive cards, navigation and reduced motio
         : [[390, 844]];
   for (const [width, height] of sizes) {
     await page.setViewportSize({ width: width!, height: height! });
+    // Practice is kept in the tab; each size starts from a fresh visit.
+    await page.addInitScript(() => sessionStorage.clear());
     await page.goto('/');
     for (const language of ['en', 'si'] as const) {
       const text = language === 'en' ? en : si;
@@ -23,7 +25,7 @@ test('dashboard polish: bilingual responsive cards, navigation and reduced motio
       await expect(
         page.getByRole('heading', { level: 1, name: text('ui.dashboard.title') }),
       ).toBeVisible();
-      await expect(page.locator('.experiment-card')).toHaveCount(1);
+      await expect(page.locator('.practical-card')).toHaveCount(1);
       await page.evaluate(() => document.fonts.ready);
       if (width! > 1100 && language === 'si') {
         const brand = await page.locator('.app-header__brand').boundingBox();
@@ -42,8 +44,8 @@ test('dashboard polish: bilingual responsive cards, navigation and reduced motio
         expect(copy!.x + copy!.width).toBeLessThanOrEqual(image!.x);
         expect(cta!.x + cta!.width).toBeLessThanOrEqual(image!.x);
       }
-      const card = await page.locator('.experiment-card').boundingBox();
-      const open = page.getByRole('button', { name: text('ui.card.start') });
+      const card = await page.locator('.practical-card').boundingBox();
+      const open = page.getByRole('button', { name: text('practical.open_named').replace('{{number}}', '4'), exact: true });
       const action = await open.boundingBox();
       expect(action!.x + action!.width).toBeLessThanOrEqual(card!.x + card!.width);
       expect(action!.y + action!.height).toBeLessThanOrEqual(card!.y + card!.height);
@@ -65,7 +67,7 @@ test('dashboard polish: bilingual responsive cards, navigation and reduced motio
         fullPage: true,
         animations: 'disabled',
       });
-      await page.getByRole('button', { name: text('ui.card.start') }).click();
+      await openDetailed(page, text);
       await expect(
         page.getByRole('heading', { level: 1, name: text('exp04.title') }),
       ).toBeVisible();

@@ -1,7 +1,8 @@
 """Data-only simulation authoring on the developer's machine. Never a public publisher.
 
 Records use the existing atomic/integrity-checked file store in a separate private subtree.
-PostgreSQL is deliberately unsupported here; no database/schema changes are made.
+They stay in files even when the other admin records are in PostgreSQL, so practicals need no
+database and no schema change.
 """
 
 import math
@@ -12,8 +13,12 @@ from fastapi import FastAPI, Request
 from pydantic import BaseModel, ConfigDict
 
 from app.admin.common import AdminApi, storage_errors
+from app.admin.practical_checks import SECOND_COLOUR, can_do, can_show
 from app.admin.store import AdminStore, VersionConflict, now_iso
 from app.errors import ApiError
+
+#: Practicals 1-45 ship with the lab; added practicals are numbered after them.
+LAST_BUNDLED_PRACTICAL = 45
 
 _lock = threading.RLock()
 _stores: dict[str, AdminStore] = {}
@@ -35,6 +40,44 @@ class ActivateModel(BaseModel):
 class DeactivateModel(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
     expectedVersion: int
+
+
+def _bad_series(test: dict[str, Any], shared: list[float]) -> bool:
+    series = test.get("concentrationsMolDm3", shared)
+    times = test.get("simulatedTimesS")
+    return len(set(series)) != len(series) or (times is not None and len(times) != len(series))
+
+
+def _reading_issues(d: dict[str, Any], instruments: set[str], samples: set[str]) -> list[str]:
+    """Readings and calculated results: the same rules as `teachingIssues` in the contracts."""
+    issues: list[str] = []
+    readings, results = d.get("readings", []), d.get("results", [])
+    for group in (readings, results):
+        if len({x["id"] for x in group}) != len(group):
+            issues.append("duplicate_id")
+    steps = {s["id"] for t in d["tests"] for s in t["steps"]}
+    for r in readings:
+        shown = {v["sampleId"] for v in r["simulated"]}
+        if (
+            r["min"] >= r["max"]
+            or r["apparatusId"] not in instruments
+            or r["stepId"] not in steps
+            or any(not r["min"] <= v["value"] <= r["max"] for v in r["simulated"])
+            or not shown <= samples | {None}
+            or (None not in shown and shown != samples)
+        ):
+            issues.append("reading")
+    known = {r["id"] for r in readings}
+    for result in results:
+        if (
+            any(
+                t["readingId"] not in known or t["minusReadingId"] not in known | {None}
+                for t in result["terms"]
+            )
+            or not set(result["sampleIds"] or []) <= samples
+        ):
+            issues.append("result")
+    return issues
 
 
 def semantic_issues(d: dict[str, Any]) -> list[str]:
@@ -66,15 +109,21 @@ def semantic_issues(d: dict[str, Any]) -> list[str]:
         },
         "ice_bath": {"ice_bath", "test_tube"},
         "inverted_tube": {"gas_collector", "beaker", "stopwatch"},
+        "titration": {"burette", "conical_flask"},
+        "open_bench": set(),
     }[d["layout"]]
     if not required.issubset(kinds):
         issues.append("layout_instruments")
-    if d["template"] == "fixed_volume_kinetics" and d["layout"] != "inverted_tube":
+    if d["template"] == "fixed_volume_kinetics" and d["layout"] not in (
+        "inverted_tube",
+        "open_bench",
+    ):
         issues.append("kinetics_layout")
     for group in (d["apparatus"], d["samples"], d["tests"]):
         if len({x["id"] for x in group}) != len(group):
             issues.append("duplicate_id")
     instruments = {x["id"] for x in d["apparatus"]}
+    kind_of = {x["id"]: x["kind"] for x in d["apparatus"]}
     samples = {x["id"] for x in d["samples"]}
     tests = {x["id"] for x in d["tests"]}
     for source in d["sources"]:
@@ -86,20 +135,30 @@ def semantic_issues(d: dict[str, Any]) -> list[str]:
             if appearance:
                 if any(i >= len(d["sources"]) for i in appearance["sourceIndexes"]):
                     issues.append("outcome_source")
-                if (appearance["visual"] == "precipitate") != (
+                if not can_show(kinds, appearance["visual"]):
+                    issues.append("visual_instrument")
+                if (appearance["visual"] in SECOND_COLOUR) != (
                     appearance["precipitateColour"] is not None
                 ):
                     issues.append("precipitate_appearance")
         if len({s["id"] for s in test["steps"]}) != len(test["steps"]):
             issues.append("duplicate_step")
-        if any(s["apparatusId"] not in instruments for s in test["steps"]):
+        if any(
+            s["apparatusId"] not in instruments
+            or s.get("targetId", s["apparatusId"]) not in instruments
+            for s in test["steps"]
+        ):
             issues.append("unknown_apparatus")
+        elif any(not can_do(kind_of[s["apparatusId"]], s["effect"]) for s in test["steps"]):
+            issues.append("instrument_action")
         span = test["temperatureRangeC"]
         if span and span[0] > span[1]:
             issues.append("temperature_range")
     seen: set[tuple[str, str]] = set()
     for o in d["outcomes"]:
-        if (o["visual"] == "precipitate") != (o["precipitateColour"] is not None):
+        if not can_show(kinds, o["visual"]):
+            issues.append("visual_instrument")
+        if (o["visual"] in SECOND_COLOUR) != (o["precipitateColour"] is not None):
             issues.append("precipitate_appearance")
         pair = (o["sampleId"], o["testId"])
         if pair in seen:
@@ -120,24 +179,28 @@ def semantic_issues(d: dict[str, Any]) -> list[str]:
         or len(set(concentrations)) != len(concentrations)
         or d["outcomes"]
         or len(samples) != 1
-        or len(tests) != 1
+        or (len(d["tests"]) != 1 and any("concentrationsMolDm3" not in t for t in d["tests"]))
+        or any(_bad_series(t, concentrations) for t in d["tests"])
     ):
         issues.append("kinetics_configuration")
+    issues.extend(_reading_issues(d, instruments, samples))
     return sorted(set(issues))
+
+
+def teaching_store(settings: Any) -> AdminStore:
+    """The one file store for added practicals and the PDFs they came from."""
+    root = settings.admin_data_dir / "teaching-models"
+    with _lock:
+        if str(root) not in _stores:
+            _stores[str(root)] = AdminStore(root)
+        return _stores[str(root)]
 
 
 def register_teaching_routes(app: FastAPI, api: AdminApi) -> None:
     def guarded(request: Request) -> tuple[Any, AdminStore, AdminStore]:
         st, audit_store = api.guard(request)
-        if not isinstance(audit_store, AdminStore):
-            raise ApiError(
-                409, "invalid_request", "Local simulation authoring requires file storage"
-            )
-        root = str(audit_store.root / "teaching-models")
-        with _lock:
-            if root not in _stores:
-                _stores[root] = AdminStore(audit_store.root / "teaching-models")
-            return st, _stores[root], audit_store
+        store = teaching_store(st.settings)
+        return st, store, audit_store if isinstance(audit_store, AdminStore) else store
 
     def public(st: Any, record: dict[str, Any]) -> dict[str, Any]:
         result = api.public(record)
@@ -169,7 +232,9 @@ def register_teaching_routes(app: FastAPI, api: AdminApi) -> None:
         req = await api.read_json(request, "api-teaching-save", SaveModel)
         definition = req.definition
         issues = semantic_issues(definition)
-        if definition["experimentNumber"] <= 30 or definition["id"].startswith("handbook-"):
+        if definition["experimentNumber"] <= LAST_BUNDLED_PRACTICAL or definition["id"].startswith(
+            "handbook-"
+        ):
             issues.append("reserved_practical")
         if issues:
             raise ApiError(

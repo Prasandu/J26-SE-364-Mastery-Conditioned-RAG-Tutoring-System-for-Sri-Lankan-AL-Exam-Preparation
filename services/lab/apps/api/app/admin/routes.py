@@ -131,7 +131,7 @@ def register_admin_routes(
         if kind not in ("guide", "single"):
             raise ApiError(422, "invalid_request", "kind must be 'guide' or 'single'")
         settings = st.settings
-        data = await _read_limited(request, settings.admin_max_upload_bytes)
+        data = await read_limited(request, settings.admin_max_upload_bytes)
         try:
             check_signature(data)
             doc = await run_in_threadpool(
@@ -303,7 +303,7 @@ def _checked_pages(pages: dict[str, list[int]], page_count: int) -> dict[str, li
     return {name: sorted(set(values)) for name, values in pages.items() if values}
 
 
-async def _read_limited(request: Request, limit: int) -> bytes:
+async def read_limited(request: Request, limit: int) -> bytes:
     declared = request.headers.get("content-length")
     if declared and declared.isdigit() and int(declared) > limit:
         raise ApiError(413, "request_too_large", f"The PDF is larger than {limit // 1048576} MB")

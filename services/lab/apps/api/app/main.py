@@ -10,10 +10,12 @@ from fastapi import Depends, FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ValidationError
 
+from app.admin.ai_reader import Reader
 from app.admin.assist import ExtractionAssistant
 from app.admin.assist import build_assistant as build_extraction_assistant
 from app.admin.manage_routes import register_manage_routes
-from app.admin.routes import register_admin_routes
+from app.admin.practical_routes import register_practical_routes
+from app.admin.routes import read_limited, register_admin_routes
 from app.admin.teaching_routes import register_teaching_routes
 from app.capabilities import load_modes
 from app.content import load_experiments
@@ -96,6 +98,7 @@ def create_app(
     service_factory: Callable[..., SessionService] | None = None,
     assistant: AssistantService | None = None,
     extraction_assistant: ExtractionAssistant | None = None,
+    practical_readers: list[Reader] | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
     settings.validate_for_startup()
@@ -283,6 +286,7 @@ def create_app(
     admin_api = register_admin_routes(app, lab, read_json)
     register_manage_routes(app, admin_api)
     register_teaching_routes(app, admin_api)
+    register_practical_routes(app, admin_api, lab, read_limited, practical_readers)
 
     @app.post("/assistant/ask")
     async def ask_assistant(

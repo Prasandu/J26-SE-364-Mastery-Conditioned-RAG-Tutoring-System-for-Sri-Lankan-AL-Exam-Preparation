@@ -1,29 +1,20 @@
 import { expect, test } from '@playwright/test';
-import { en, si, noHorizontalOverflow } from './helpers';
-import labs from '../../../content/locales/en/labs.json' with { type: 'json' };
-import teaching from '../../../content/locales/en/teaching.json' with { type: 'json' };
-import { journeyStage } from './practical-journey-helpers';
+import { en, si, noHorizontalOverflow, openDetailed } from './helpers';
+import { openPractical, px, startPractical } from './practical-journey-helpers';
 
 for (const number of [1, 21]) {
-  test(`practical ${number}: explicit skip preserves writing and requires setup safety`, async ({
+  test(`practical ${number}: preparation is optional, writing is kept and precautions are required`, async ({
     page,
   }) => {
-    await page.goto('/');
-    await page.getByRole('button', { name: en('ui.nav.library'), exact: true }).click();
-    const label = number === 1 ? labs['labs.open_named'] : teaching['teaching.open_named'];
-    await page
-      .getByRole('button', { name: label.replace('{{number}}', String(number)), exact: true })
-      .click();
-    await journeyStage(page, 'prelab').click();
+    await openPractical(page, number);
+    await page.getByText(px('before_you_start'), { exact: true }).click();
     await page.getByRole('textbox').first().fill('මගේ මූලික අදහස.');
-    await page.getByRole('button', { name: en('ui.journey.skip_prelab'), exact: true }).click();
-    const start = page.getByRole('button', { name: en('ui.journey.start'), exact: true });
-    await expect(start).toBeDisabled();
-    for (const box of await page.getByRole('checkbox').all()) await box.check();
-    await start.click();
-    await expect(page.getByRole('progressbar')).toHaveAttribute('value', '0');
-    await journeyStage(page, 'prelab').click();
-    await expect(page.getByRole('textbox').first()).toHaveValue('මගේ මූලික අදහස.');
+    await startPractical(page);
+    await expect(page.locator('.practical-progress progress')).toHaveAttribute('value', '0');
+    await page.getByRole('tab', { name: px('tab.questions') }).click();
+    await expect(page.getByRole('tabpanel').getByRole('textbox').first()).toHaveValue(
+      'මගේ මූලික අදහස.',
+    );
     await noHorizontalOverflow(page);
   });
 }
@@ -33,7 +24,7 @@ test('Experiment 4: source checks follow the written answer language and allow e
 }) => {
   await page.goto('/');
   await page.getByRole('button', { name: en('ui.nav.library'), exact: true }).click();
-  await page.getByRole('button', { name: en('ui.card.start'), exact: true }).click();
+  await openDetailed(page);
   await page.getByRole('button', { name: en('ui.nav.to_prelab'), exact: true }).click();
   const answer = page.locator('#prelab-q2');
   const field = page.locator('.field').filter({ has: answer });

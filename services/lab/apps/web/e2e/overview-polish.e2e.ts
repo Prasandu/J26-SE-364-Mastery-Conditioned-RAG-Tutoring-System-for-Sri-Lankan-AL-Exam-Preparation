@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { en, si, noHorizontalOverflow } from './helpers';
+import { en, si, noHorizontalOverflow, openDetailed } from './helpers';
 
 test('overview polish: ordered preparation, accessible references and bilingual layout', async ({
   page,
@@ -16,7 +16,7 @@ test('overview polish: ordered preparation, accessible references and bilingual 
   for (const [width, height] of sizes) {
     await page.setViewportSize({ width: width!, height: height! });
     await page.goto('/');
-    await page.getByRole('button', { name: en('ui.card.start') }).click();
+    await openDetailed(page);
     for (const language of ['en', 'si'] as const) {
       const text = language === 'en' ? en : si;
       if (language === 'si') await page.locator('.language-switcher button[lang="si"]').click();

@@ -6,6 +6,8 @@ import enCommon from '../../../../content/locales/en/common.json';
 import enExp04 from '../../../../content/locales/en/exp04.json';
 import enHandbook from '../../../../content/locales/en/handbook.json';
 import enLabs from '../../../../content/locales/en/labs.json';
+import enOpen from '../../../../content/locales/en/open.json';
+import enPractical from '../../../../content/locales/en/practical.json';
 import enTeaching from '../../../../content/locales/en/teaching.json';
 import enUi from '../../../../content/locales/en/ui.json';
 import siAdmin from '../../../../content/locales/si/admin.json';
@@ -13,6 +15,8 @@ import siCommon from '../../../../content/locales/si/common.json';
 import siExp04 from '../../../../content/locales/si/exp04.json';
 import siHandbook from '../../../../content/locales/si/handbook.json';
 import siLabs from '../../../../content/locales/si/labs.json';
+import siOpen from '../../../../content/locales/si/open.json';
+import siPractical from '../../../../content/locales/si/practical.json';
 import siTeaching from '../../../../content/locales/si/teaching.json';
 import siUi from '../../../../content/locales/si/ui.json';
 
@@ -32,6 +36,8 @@ export const LOCALE_FILES = {
     handbook: enHandbook,
     labs: enLabs,
     teaching: enTeaching,
+    practical: enPractical,
+    open: enOpen,
   },
   si: {
     ui: siUi,
@@ -41,6 +47,8 @@ export const LOCALE_FILES = {
     handbook: siHandbook,
     labs: siLabs,
     teaching: siTeaching,
+    practical: siPractical,
+    open: siOpen,
   },
 } satisfies Record<Locale, Record<string, LocaleFile>>;
 export type LocaleFileName = keyof (typeof LOCALE_FILES)['en'];

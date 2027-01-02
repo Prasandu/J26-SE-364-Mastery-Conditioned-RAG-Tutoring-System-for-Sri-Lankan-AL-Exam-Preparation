@@ -1,4 +1,4 @@
-import { preparePractical } from './practical-journey-helpers';
+import { px, startPractical } from './practical-journey-helpers';
 import { expect, test, type Page } from '@playwright/test';
 import teaching from '../../../content/locales/en/teaching.json' with { type: 'json' };
 import admin from '../../../content/locales/en/admin.json' with { type: 'json' };
@@ -40,8 +40,8 @@ test('no-code model preview, local review, persistence and edit invalidation', a
   await preview.click();
   const modal = page.getByRole('dialog');
   await expect(modal).toBeVisible();
-  await preparePractical(modal);
-  await expect(modal.getByRole('img', { name: tx('scene2d'), exact: true })).toBeVisible();
+  await startPractical(modal);
+  await expect(modal.getByRole('group', { name: px('bench'), exact: true })).toBeVisible();
   await modal.getByRole('button', { name: tx('3d'), exact: true }).click();
   await expect(modal.locator('canvas[data-ready="true"]')).toBeVisible({ timeout: 30_000 });
   await noHorizontalOverflow(page);
@@ -88,7 +88,7 @@ test('no-code model preview, local review, persistence and edit invalidation', a
   await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
   await page
     .getByRole('button', {
-      name: tx('open_named').replace('{{number}}', String(number)),
+      name: px('open_named', { number }),
       exact: true,
     })
     .click();

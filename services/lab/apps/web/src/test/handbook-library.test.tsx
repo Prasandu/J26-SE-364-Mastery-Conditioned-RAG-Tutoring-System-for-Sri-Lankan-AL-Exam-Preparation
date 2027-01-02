@@ -26,30 +26,39 @@ describe('first 20 handbook practicals', () => {
     }
   });
 
-  it('shows 20 ordered entries with 19 local teaching models and the existing Experiment 4', async () => {
+  it('shows all 45 practicals in order, each ready to open in three modes', async () => {
     const store = makeStore();
     store.getState().navigate('library');
     renderApp(store);
-    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(30));
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(45));
     const cards = screen.getAllByRole('article');
-    for (const [i, entry] of handbook.entries.entries()) {
+    for (const [i, entry] of handbook.entries.entries())
       expect(
         within(cards[i]!).getByRole('heading', { name: en[entry.titleKey]! }),
       ).toBeInTheDocument();
-      if (entry.experimentNumber !== 4) expect(within(cards[i]!).getByRole('button')).toBeEnabled();
+    for (const [i, card] of cards.entries()) {
+      expect(within(card).getByText(String(i + 1))).toBeInTheDocument();
+      expect(within(card).getByRole('button')).toBeEnabled();
+      for (const mode of ['automatic', 'guided', 'manual'])
+        expect(within(card).getByText(en[`practical.mode.${mode}`]!)).toBeInTheDocument();
     }
-    expect(screen.getAllByText(en['labs.available']!)).toHaveLength(29);
-    expect(screen.getAllByRole('button', { name: en['ui.card.start']! })).toHaveLength(1);
   });
 
-  it('filters all six units and searches the newly added titles', async () => {
+  it('opens a practical from its card', async () => {
     const store = makeStore();
     store.getState().navigate('library');
     const { user } = renderApp(store);
-    await screen.findByRole('button', { name: en['ui.card.start']! });
-    const unit = screen.getByLabelText(en['ui.library.unit_filter']!);
-    expect(within(unit).getAllByRole('option')).toHaveLength(11);
-    await user.selectOptions(unit, '6');
+    await user.click(await screen.findByRole('button', { name: 'Open practical 45' }));
+    expect(store.getState().view).toBe('teaching_lab');
+    expect(await screen.findByText(en['practical.choose_mode']!)).toBeVisible();
+  });
+
+  it('filters by unit and searches titles', async () => {
+    const store = makeStore();
+    store.getState().navigate('library');
+    const { user } = renderApp(store);
+    await screen.findByRole('button', { name: 'Open practical 4' });
+    await user.selectOptions(screen.getByLabelText(en['ui.library.unit_filter']!), '6');
     expect(screen.getAllByRole('article')).toHaveLength(15);
     await user.type(screen.getByLabelText(en['ui.library.search_label']!), 'KMnO₄');
     expect(screen.getAllByRole('article')).toHaveLength(1);
@@ -58,25 +67,26 @@ describe('first 20 handbook practicals', () => {
     ).toBeInTheDocument();
   });
 
-  it('shows aims, exact source pages and draft translation status in Sinhala', async () => {
+  it('keeps aim, source page and draft status with the practical in Sinhala', async () => {
     const store = makeStore();
     store.getState().setLocale('si');
-    store.getState().navigate('library');
-    const { user } = renderApp(store);
-    const card = await screen.findByRole('article', { name: si['ui.handbook.exp20.title']! });
-    await user.click(within(card).getByText(si['ui.handbook.view_reference']!));
-    expect(within(card).getByText(si['ui.handbook.exp20.aim']!)).toBeVisible();
-    expect(within(card).getByText(/75–76/)).toHaveTextContent('67–68');
-    expect(within(card).getByText(si['ui.handbook.translation_draft']!)).toBeVisible();
+    store.getState().openHandbookLab(20);
+    renderApp(store);
+    expect(await screen.findByText(si['ui.handbook.exp20.aim']!)).toBeVisible();
+    expect(screen.getByText(si['ui.handbook.translation_draft']!)).toBeVisible();
+    expect(screen.getByText(/75–76/)).toHaveTextContent('67–68');
   });
 
-  it('does not invent a published Experiment 4 when the engine catalog is empty', async () => {
+  it('opens practical 4 like every other one, and keeps its detailed version one link away', async () => {
     const store = makeStore(42, { ...makeLocalAdapter(), listExperiments: async () => [] });
     store.getState().navigate('library');
-    renderApp(store);
-    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(30));
+    const { user } = renderApp(store);
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(45));
     expect(screen.queryByRole('button', { name: en['ui.card.start']! })).toBeNull();
-    expect(screen.getAllByText(en['ui.handbook.reference']!)).toHaveLength(1);
-    expect(screen.getAllByText(en['labs.available']!)).toHaveLength(29);
+    await user.click(screen.getByRole('button', { name: 'Open practical 4' }));
+    expect(store.getState().view).toBe('handbook_lab');
+    expect(await screen.findByText(en['practical.choose_mode']!)).toBeVisible();
+    await user.click(screen.getByRole('button', { name: en['practical.detailed']! }));
+    expect(store.getState().view).toBe('overview');
   });
 });

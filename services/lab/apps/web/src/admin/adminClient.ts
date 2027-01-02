@@ -16,7 +16,13 @@ import {
   AdminUserSchema,
   AdminUsersSchema,
   ApiErrorSchema,
+  PracticalDocumentSchema,
+  PracticalPreviewSchema,
+  PublishedPracticalsSchema,
   TeachingRecordSchema,
+  type PracticalAnswers,
+  type PracticalDocument,
+  type PracticalPreview,
   type TeachingRecord,
   type TeachingDefinition,
   type AdminAudit,
@@ -67,6 +73,18 @@ export interface AdminClient {
     reviewer: string,
   ): Promise<TeachingRecord>;
   deactivateLocalSimulation?(id: string, expectedVersion: number): Promise<TeachingRecord>;
+  /** Practicals from a PDF. */
+  practicalDocuments?(): Promise<PracticalDocument[]>;
+  uploadPracticals?(file: File): Promise<PracticalDocument>;
+  readPractical?(
+    documentId: string,
+    index: number,
+    answers: PracticalAnswers | null,
+  ): Promise<PracticalPreview>;
+  addPractical?(documentId: string, index: number): Promise<TeachingRecord>;
+  addKnowledgeDocument?(documentId: string): Promise<AdminKnowledgeBuild>;
+  /** What students can open; needs no admin access. */
+  publishedPracticals?(): Promise<TeachingDefinition[]>;
   status(): Promise<AdminStatus>;
   drafts(): Promise<AdminDraftSummary[]>;
   draft(id: string): Promise<AdminDraftDetail>;
@@ -157,7 +175,8 @@ export const createAdminClient = ({
   uploader?: Uploader;
 }): AdminClient => {
   const doFetch = fetchImpl ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
-  const root = `${baseUrl.replace(/\/+$/, '')}/admin/dev`;
+  const site = baseUrl.replace(/\/+$/, '');
+  const root = `${site}/admin/dev`;
   // A hung backend request (e.g. a stalled database connection) must not leave the admin console
   // spinning on "Loading..." forever; fail it after a bound and let the UI show "unavailable".
   const REQUEST_TIMEOUT_MS = 15_000;
@@ -166,14 +185,16 @@ export const createAdminClient = ({
     path: string,
     schema: Parser<T>,
     body?: unknown,
+    timeoutMs = REQUEST_TIMEOUT_MS,
+    base = root,
   ): Promise<T> => {
     let response: Response;
     try {
-      response = await doFetch(`${root}${path}`, {
+      response = await doFetch(`${base}${path}`, {
         method,
         headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+        signal: AbortSignal.timeout(timeoutMs),
       });
     } catch {
       throw new EngineError('network_unavailable', null, true);
@@ -189,6 +210,23 @@ export const createAdminClient = ({
   const id = (draftId: string) => `/drafts/${encodeURIComponent(draftId)}`;
 
   return {
+    practicalDocuments: () => call('GET', '/practical-documents', listOf(PracticalDocumentSchema)),
+    uploadPracticals: async (file) => {
+      const { status, body } = await uploader(
+        `${root}/practical-documents?filename=${encodeURIComponent(file.name)}`,
+        file,
+        () => undefined,
+      );
+      return toResult(status, body, PracticalDocumentSchema);
+    },
+    // Reading asks up to two AI services and then translates, so it may take a few minutes.
+    readPractical: (documentId, index, answers) =>
+      call('POST', '/practicals/read', PracticalPreviewSchema, { documentId, index, answers }, 480_000),
+    addPractical: (documentId, index) =>
+      call('POST', '/practicals/add', TeachingRecordSchema, { documentId, index }, 120_000),
+    addKnowledgeDocument: (documentId) =>
+      call('POST', '/knowledge/documents', AdminKnowledgeBuildSchema, { documentId }, 900_000),
+    publishedPracticals: () => call('GET', '/practicals', PublishedPracticalsSchema, undefined, undefined, site),
     simulationModels: () => call('GET', '/simulation-models', listOf(TeachingRecordSchema)),
     saveSimulationModel: (recordId, expectedVersion, definition) =>
       call(

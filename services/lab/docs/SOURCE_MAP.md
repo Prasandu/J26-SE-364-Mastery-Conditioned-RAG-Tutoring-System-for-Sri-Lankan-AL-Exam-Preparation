@@ -279,6 +279,38 @@ Conflicts and limits:
 - Experiment 30's fixed collection mark has no stated numerical volume: `1/time` is a relative-rate proxy in s⁻¹, never an absolute concentration rate or rate constant. The inconsistent calcium-carbonate numerical pre-lab example and mass-loss extension are excluded.
 - Rendered fill levels, colours, bubbles and apparatus dimensions are illustrative, not calibrated measurements. No time-dependent reaction curves or invented teacher approvals are supplied.
 
+## Experiments 31–45: guided teaching definitions (2027-01-02)
+
+`content/experiments/teaching/handbook31-45.v1.json`, built by `scripts/content/build_handbook31_45.py`.
+Source: NIE Practical Handbook (2018), checksum as above. Every definition states its own limits to
+the student. Values marked "simulated" are teaching values chosen for the exercise, **not NIE
+measurements**, and await chemistry review.
+
+| Experiment  | Handbook PDF pages | Simulated or calculated values, gaps and conflicts                                                                                                                                                                                          |
+| ----------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 30 (rev. 2) | 98–100             | Stop-watch times simulated; `1/time` is still only a relative rate.                                                                                                                                                                         |
+| 31          | 103–105            | Concentrations from Tables 31.1–31.2 (total 30 cm³); times simulated.                                                                                                                                                                       |
+| 32          | 106–109            | Concentrations from the tables (total 50 cm³); times simulated.                                                                                                                                                                             |
+| 33          | 110–112            | Direction of colour change only; no Kc.                                                                                                                                                                                                     |
+| 34          | 113–114            | Relative colour only. The extra cobalt(II) experiment (p. 115) is not included.                                                                                                                                                             |
+| 35          | 117–118            | The pH table is blank in the handbook: class is worked out from the parent acid and base, no pH number is claimed.                                                                                                                          |
+| 36          | 119–121            | Titres 3.96 and 7.92 cm³ calculated from 0.21 g, inside the printed 0.20–0.22 g range.                                                                                                                                                      |
+| 37          | 122–124            | Titres 12.5 and 14.3 cm³ are in the post-lab questions. Others calculated from Ksp 6.25 × 10⁻⁵; those at 50 °C and 90 °C are chosen teaching values. Stock solutions 8 and 9 are left out: 1 g of Ca(OH)₂ cannot neutralize that much acid. |
+| 38          | 125–127            | **Conflict:** title says 2-butanol, procedure says butan-1-ol (followed). The last mixture is printed as 4 and is called 5. Teaching KD 1.2.                                                                                                |
+| 39          | 128–129            | Displacement only; slow side reactions are not modelled.                                                                                                                                                                                    |
+| 40          | 130–133            | Preparation only; no potential is measured.                                                                                                                                                                                                 |
+| 41          | 134–137            | Dry mass 15.8 g simulated; theoretical 20.1 g uses the handbook's 80 % lauric acid.                                                                                                                                                         |
+| 42          | 138–140            | 99 °C and masses 52.31 / 52.39 g simulated.                                                                                                                                                                                                 |
+| 43          | 141–142            | **Gap:** methanol volume is not printed; the student is told to ask the teacher.                                                                                                                                                            |
+| 44          | 143–145            | Titre 16.70 cm³ simulated.                                                                                                                                                                                                                  |
+| 45          | 146–148            | **Gap:** titrated volume is not in the text; 200 cm³ is from the p. 148 diagram. Titres 0.56 and 1.11 cm³ simulated.                                                                                                                        |
+
+Drawing conventions: instrument sizes, fill levels, colour shades, bubbles and flames are
+illustrative. In Experiment 13 chloroform is drawn as the lower layer.
+
+Practicals added from a PDF (numbers 46–99) are not listed here. Each one stores its document
+checksum, pages and the quoted sentence behind every step.
+
 ## Preparation and reflection for the additional learner journeys (2026-10-22)
 
 `content/library/handbook-preparation.v1.json` records selected paraphrased questions from the
@@ -295,6 +327,7 @@ Preparation/prediction/reflection text is learner writing only. It neither enter
 engine nor produces correctness/mastery scores. Completing a text field is a readiness gate,
 not validation of its chemistry. The report includes the learner's exact writing. Existing synthetic
 practice-data labels for 7/8 and learner-entered-only kinetics data for 30 are unchanged.
+
 ## Assistant cleaning evidence update (2026-10-22)
 
 Knowledge version `kb-exp04-1.1.0` additionally includes NIE Chemistry Practical Handbook
@@ -317,3 +350,38 @@ through the existing knowledge workflow; the update does not override that selec
 Existing gold-set results and published metrics are historical for `kb-exp04-1.0.0`; do not
 present them as an evaluation of the expanded corpus. The cleaning regression used four
 questions with the real cached E5 model and mocked provider responses in separate API tests.
+
+## Outside references for the 45 practicals (2027-01-02)
+
+The pages used to cross-check each practical are listed, with the fact taken from each, in
+`content/validation/practical-checks.v1.json`. They were found through web search and read as search
+summaries, not as full page reviews. NIE documents keep priority. Differences found:
+
+- **Experiment 12:** one Chem 13 News article finds little magnesium nitride when magnesium burns
+  in air, so a real class may see only a weak ammonia test. The handbook result is shown.
+- **Experiment 21:** the handbook says copper(II) with concentrated HCl is yellow; Chemguide
+  describes a yellow-green mixture of both complexes. Yellow is shown.
+- **Experiment 35:** the Flinn sheet has no zinc chloride result; that row rests on the handbook
+  method only.
+- **Experiment 40:** the handbook calls the silver chloride coating brown; a Tel Aviv University
+  page describes a black deposit. Brown is shown.
+- **Experiment 4** has an equipment check and the full engine's own tests, but no outside fact.
+
+Equipment that is printed but not drawn is listed with its reason in the same file, for example
+cotton wool (5, 24), the nitrite dye-test items (11) and the lead-halide test items (13).
+
+## Constants of the reaction engine (2027-01-02)
+
+Every constant names its source in `packages/simulation-core/src/reactions/data.ts`
+(`REACTION_SOURCES`): OpenStax Chemistry 2e appendices, LibreTexts tables E3/E4, UMass solubility
+constants, Chemguide and Wikipedia pages. These are secondary to the NIE documents.
+
+- **Assumptions:** constants for 25 °C, ideal solutions. A divalent metal ion with carbonate is
+  named as the simple carbonate.
+- **Chosen values ("fitted").** No usable published value was found, so a value was chosen that
+  reproduces the stated observation: ammonia with cobalt(II); hydroxide with aluminium,
+  chromium(III) and lead(II); chloride with copper(II), cobalt(II) and lead(II); phenol with
+  iron(III); and when SO₂ and NH₃ leave the solution. The reason is beside most of them as `because`.
+- **Tables disagree** on barium sulfate and zinc hydroxide; the LibreTexts value is used.
+- **Litmus:** a handbook entry of "clear" is read as "no change".
+- Colours on the screen are an illustration, not measured spectra.

@@ -1,6 +1,102 @@
 # Status — Milestone M1
 
-_Last updated: 2026-11-24 (four-component integration on `all-features`)_
+_Last updated: 2027-01-02 (practical 4 on the shared bench, clearer instrument setup)_
+
+## Practical 4 on the shared bench, clearer instrument setup (2027-01-02, uncommitted)
+
+- All 45 practicals now share one flow: start, bench, report. Practical 4 has 11 steps, is worked out
+  by the Experiment 4 engine, and reports wrong choices with the reason. Its old detailed version is a
+  link on the start screen. Design: `DECISIONS.md` D39.
+- All benches: hand tools in one stand, names under every instrument, clamps that hold their tube,
+  and a board at the back for what does not fit.
+- Steps of practicals 1–20 now say in a sentence what to do (English and draft Sinhala).
+
+Checks run: lab web 735, simulation core 479, contracts 101, all passed; API 436 passed, 9 skipped.
+Type-check and ESLint clean. Browser, desktop: the guided run to report, in 2D and 3D, passed for all
+45 practicals, and watch plus on my own for seven. The detailed version of practical 4 passed its own
+run. Still failing as before: duplicate "Check answer" names in its pre-lab and a header colour in
+`overview-polish`. `blue-workspace` ran out of time beside
+other browser runs and passed alone.
+
+Known limits:
+
+- The size of the eye-level error and of the solid left without rinsing are teaching values.
+- The 2D benches were looked at by eye for all 45 practicals; 3D for a sample.
+- The new Sinhala sentences need a teacher's review, and no student has tried the new layout yet.
+
+## Open bench and new 3D graphics (2027-01-02, uncommitted)
+
+- **Open laboratory** (library) and **Explore freely** (29 practicals that mix chemicals): the
+  student chooses chemical, strength, amount, order, heating, gas and test, in up to three vessels.
+  The result is calculated, not stored. Design: `DECISIONS.md` D38; constants: `SOURCE_MAP.md`.
+- The 3D laboratory has a new room, glass, liquids, precipitates, bubbles, vapour and flames, a
+  close-up view and a detail switch. The guided practicals use the same graphics.
+- Fixed: every closed 3D bench stayed in memory until the page was reloaded.
+
+Checks run: lab web 638, simulation core 465, contracts 101, all passed; API 436 passed, 9 skipped.
+Type-check and ESLint clean. Browser: the guided run passed for all 44 shared-bench practicals on
+desktop (43 timed out while four browsers ran together and passed alone); 1, 13 and 21 on tablet; 1,
+13, 21 and 43 on phone; the open laboratory on all three. Still failing as before: duplicate
+"Check answer" names in Experiment 4's pre-lab.
+
+Known limits:
+
+- The guided steps keep the handbook's results; only the open bench is calculated.
+- Constants are for 25 °C and ideal solutions; some are fitted to an observation. A chemistry
+  teacher should review them, and the Sinhala text is draft.
+- Speed was checked with software drawing only, not on a real phone.
+
+## Instrument audit and validation of every practical (2027-01-02, uncommitted)
+
+- All 45 practicals were checked against the handbook's equipment lists. 19 instruments were newly
+  drawn in 2D and 3D, missing ones were added to the benches, and Experiment 1 is now wired as a
+  circuit: supply, switch, induction coil and cathode ray tube.
+- Importing the cathode-ray practical no longer shows a bottle. The saved bad AI answer was replayed
+  through the new checks in a browser: correct instruments, no questions, and a pointer to practical 1.
+- Preview shows what was checked, corrected and not covered. Design: `DECISIONS.md` D37.
+
+Checks run: lab web 620, contracts 101, simulation core 261, all passed; API 436 passed, 9 skipped.
+Type-check, ESLint, ruff and mypy clean. Browser, desktop: the guided run to report, in 2D and 3D,
+passed for all 44 shared-bench practicals (in two runs; the first reached its time limit after 37
+passes). Tablet and phone were not rerun. A web-suite run that overlapped the browser run had 5
+failures; the same suite run alone passed.
+
+Known limits:
+
+- The new second-service review has been tested with stand-in readers only; no live Gemini or Groq
+  call was made for this change.
+- An imported practical outside the reference is reported as "no outside source covers these
+  observations". It can still be added.
+- Sources were read as search summaries. A chemistry teacher should confirm the reference file.
+
+## All 45 practicals, new bench and practicals from a PDF (2027-01-02, uncommitted)
+
+- All 45 handbook practicals run in Watch, Guided and On my own. Practicals 1–3 and 5–45 share one
+  new 2D/3D bench (`apps/web/src/practical/`); 31–45 are new. Experiment 4 keeps its full
+  simulation. Simulated values and source conflicts: `SOURCE_MAP.md`; design: `DECISIONS.md` D36.
+- Admin → **Add practicals (PDF)**: upload, answer only unclear points, preview, add to library,
+  and teach the assistant the PDF. Setup: `SETUP.md` section 6.
+- In the main site, an open practical now fills the screen. The dev proxy to the lab reuses a small
+  pool of connections; it used to fail some files under load and leave the lab blank.
+- Dragging instruments to rearrange them was removed from practicals 1–3 and 5–30; instruments are
+  tapped instead.
+
+Checks run: lab web 527, contracts 101, simulation core 261, main site 123, all passed. API: 419
+passed, 9 skipped and 4 failed in the full run while the computer was overloaded (verifier timeout);
+the file with those 4 was rerun alone and passed (25). Browser: the guided run to report passed for
+all 44 shared-bench practicals on desktop; a sample passed on tablet and phone.
+
+Known open points:
+
+- One live Gemini/Groq reading has completed (Experiment 21): 9 observations proposed, 4 settled by
+  both services agreeing, 5 left as questions; the unit was also asked. Its preview has not been
+  opened in the browser. Without AI, 44 of the 45 handbook practicals can be read; Experiment 9 has
+  no readable procedure in the PDF text.
+- Four Experiment 4 / overview browser specs fail, as they did before this work: duplicate "Check
+  answer" names, a missing message after a drag, the help button over the zoom buttons on a phone,
+  and a header colour. `admin.admin-e2e.ts` also fails as before when run after `admin-records`.
+- Sinhala text is draft. Simulated values need review by a chemistry teacher.
+- Adding practicals needs the local development admin; it is not available in a deployed build.
 
 ## Four-component integration (2026-11-24)
 

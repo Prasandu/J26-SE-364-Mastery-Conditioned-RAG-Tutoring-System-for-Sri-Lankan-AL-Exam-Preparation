@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { en, si, noHorizontalOverflow } from './helpers';
+import { en, si, noHorizontalOverflow, openDetailed } from './helpers';
 
 async function exposed(page: Page, selector: string) {
   const field = page.locator(`${selector}:visible`).first();
@@ -43,13 +43,15 @@ test('blue workspace: complete scenes, reachable writing and consistent bilingua
   };
   for (const [width, height] of sizes) {
     await page.setViewportSize({ width: width!, height: height! });
+    // Practice is kept in the tab; each size starts from a fresh visit.
+    await page.addInitScript(() => sessionStorage.clear());
     await page.goto('/');
-    await expect(page.locator('.experiment-card')).toBeVisible();
+    await expect(page.locator('.practical-card')).toBeVisible();
     await expect(page.locator('.app-header__subtitle')).not.toContainText('research prototype');
     await capture(`${width}-en-dashboard`);
     await page.getByRole('button', { name: en('ui.nav.library'), exact: true }).click();
     await capture(`${width}-en-library`);
-    await page.getByRole('button', { name: en('ui.card.start'), exact: true }).click();
+    await openDetailed(page);
     await capture(`${width}-en-overview`);
     await page.getByRole('button', { name: en('ui.nav.to_prelab'), exact: true }).click();
     await capture(`${width}-en-prelab`);

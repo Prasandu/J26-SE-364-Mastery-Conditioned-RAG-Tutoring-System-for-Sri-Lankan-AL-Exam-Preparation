@@ -51,7 +51,12 @@ SECTIONS: tuple[tuple[str, re.Pattern[str]], ...] = (
 )
 ITEM_MARKER = re.compile(r"^(?:[•\-–▪●]|\d{1,2}[.)]|[a-hA-H][.)]|\(?[ivx]{1,4}\))\s+")
 BARE_NUMBER = re.compile(r"^\d{1,4}$")
-UNIT_LINE = re.compile(r"^unit\s+0?(\d{1,2})\s*[-–—:]\s*(.+)$", re.IGNORECASE)
+UNIT_LINE = re.compile(
+    r"^unit\s*[-–—:]?\s*0?(\d{1,2})(?:\s*[-–—:]\s*|\s+(?=[A-Z]))(\D.+)$", re.IGNORECASE
+)
+#: A heading that lost its line break before the first section ("…of Ca(OH)2Aims:").
+GLUED_AIMS = re.compile(r"^(.*\S)\s*(Aims?\s*:)$")
+MAX_TITLE_LINES = 24
 CHEMICAL_HINT = re.compile(r"\((?:s|l|aq|g)\)|\bsolution\b|\bacid\b|\bsalt\b", re.I)
 PRIVATE_USE = re.compile("[-]")
 
@@ -260,20 +265,52 @@ def _fill(candidate: Candidate, lines: list[Line]) -> None:
             candidate.issue("missing_field", name, f"No {name} were found in the document.")
 
 
+def _title_lines(body: list[Line]) -> int:
+    """How many lines after the heading still belong to its title: those before the first
+    section. 0 when no section follows soon, because the text is then ordinary content."""
+    for count, line in enumerate(body[: MAX_TITLE_LINES + 1]):
+        if _section(line.text) and not line.text[0].islower():  # "by Winkler / method" is a title
+            return count
+        if ITEM_MARKER.match(line.text) or line.text == "•":
+            return 0
+    return 0
+
+
+def _join_title(parts: list[str]) -> str:
+    text = ""
+    for part in parts:
+        # Detached charges, subscripts and punctuation belong to the word before them.
+        glued = re.match(r"^(?:[,;.)\]]|\d?[+\-−](?:\s|$)|\d+$|\u0305)", part)
+        text = f"{text}{'' if glued or not text else ' '}{part}"
+    return text.replace("\\", "").replace("  ", " ").strip()
+
+
 def extract_practicals(pages: tuple[str, ...] | list[str]) -> list[Candidate]:
     """All "Experiment N" practicals in the document, in order."""
-    all_lines = document_lines(pages)
+    all_lines: list[Line] = []
+    for line in document_lines(pages):
+        glued = GLUED_AIMS.match(line.text)
+        parts = glued.groups() if glued else (line.text,)
+        all_lines.extend(Line(line.page, t, line.repaired) for t in parts)
     # "Unit NN - Title" lines are unit headers: record the latest one, keep them out of content.
     lines: list[Line] = []
     units: list[str | None] = []
     unit: str | None = None
+    # When a unit is printed on every page, a page without it may belong to another unit: the
+    # unit is then unknown, not the previous one.
+    unit_pages: dict[str, set[int]] = {}
+    for line in all_lines:
+        if match := UNIT_LINE.match(line.text):
+            unit_pages.setdefault(match.group(1), set()).add(line.page)
+    running_header = sum(len(p) > 1 for p in unit_pages.values()) * 2 >= len(unit_pages)
+    with_unit = set().union(*unit_pages.values()) if unit_pages else set()
     for line in all_lines:
         match = UNIT_LINE.match(line.text)
         if match:
             unit = f"Unit {int(match.group(1)):02d} – {match.group(2).strip()}"
             continue
         lines.append(line)
-        units.append(unit)
+        units.append(None if running_header and line.page not in with_unit else unit)
     starts: list[tuple[int, int, str | None]] = []
     for index, line in enumerate(lines):
         match = EXPERIMENT.match(line.text)
@@ -302,6 +339,9 @@ def extract_practicals(pages: tuple[str, ...] | list[str]) -> list[Candidate]:
                 )
             else:
                 candidate.issue("missing_field", "title", "No title was found.")
+        if candidate.title and (more := _title_lines(body)):
+            candidate.title = _join_title([candidate.title, *(ln.text for ln in body[:more])])
+            body = body[more:]
         candidate.page_range = (lines[index].page, (body[-1].page if body else lines[index].page))
         _fill(candidate, body)
         candidates.append(candidate)

@@ -1,4 +1,5 @@
-import raw from '../../../content/experiments/teaching/handbook21-30.v1.json';
+import handbook21to30 from '../../../content/experiments/teaching/handbook21-30.v1.json';
+import handbook31to45 from '../../../content/experiments/teaching/handbook31-45.v1.json';
 import {
   buildCapabilityRegistry,
   CAPABILITY_REGISTRY_VERSION,
@@ -15,7 +16,7 @@ export const buildCapabilityArtifact = () => ({
   note: 'Derived from the engines; do not edit by hand. Results always come from the deterministic engine.',
   practicals: buildCapabilityRegistry({
     full: [{ definition: ctx.definition, assessment: ctx.assessment }],
-    teaching: raw.map(parseTeachingDefinition),
+    teaching: [...handbook21to30, ...handbook31to45].map(parseTeachingDefinition),
   }),
 });
 

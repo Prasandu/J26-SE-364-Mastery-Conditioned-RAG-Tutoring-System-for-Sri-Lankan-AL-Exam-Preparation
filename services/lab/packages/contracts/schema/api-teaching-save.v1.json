@@ -93,7 +93,9 @@
             "test_tubes",
             "gas_collection",
             "ice_bath",
-            "inverted_tube"
+            "inverted_tube",
+            "open_bench",
+            "titration"
           ]
         },
         "aims": {
@@ -316,7 +318,7 @@
         },
         "apparatus": {
           "minItems": 1,
-          "maxItems": 12,
+          "maxItems": 16,
           "type": "array",
           "items": {
             "type": "object",
@@ -341,7 +343,55 @@
                   "retort_stand",
                   "delivery_tube",
                   "gas_collector",
-                  "stopwatch"
+                  "stopwatch",
+                  "burette",
+                  "pipette",
+                  "volumetric_flask",
+                  "measuring_cylinder",
+                  "thermometer",
+                  "funnel",
+                  "separating_funnel",
+                  "balance",
+                  "watch_glass",
+                  "round_flask",
+                  "condenser",
+                  "filter_flask",
+                  "power_supply",
+                  "electrode",
+                  "stoppered_bottle",
+                  "mortar",
+                  "marked_paper",
+                  "colour_chart",
+                  "calorimeter",
+                  "crucible",
+                  "evaporating_dish",
+                  "trough",
+                  "hot_plate",
+                  "filter_paper",
+                  "wash_bottle",
+                  "spatula",
+                  "weighing_boat",
+                  "gas_syringe",
+                  "barometer",
+                  "beam_balance",
+                  "weights",
+                  "ph_meter",
+                  "voltmeter",
+                  "test_strip",
+                  "wire_loop",
+                  "cobalt_glass",
+                  "stopper",
+                  "tripod",
+                  "clay_triangle",
+                  "tongs",
+                  "tube_holder",
+                  "white_tile",
+                  "cathode_tube",
+                  "induction_coil",
+                  "switch",
+                  "magnet",
+                  "metal_plate",
+                  "molecular_kit"
                 ]
               },
               "label": {
@@ -434,7 +484,23 @@
                   "orange",
                   "red",
                   "brown",
-                  "grey"
+                  "grey",
+                  "pale_yellow",
+                  "pale_orange",
+                  "blood_red",
+                  "pale_brown",
+                  "dark_brown",
+                  "blue_green",
+                  "black"
+                ]
+              },
+              "form": {
+                "type": "string",
+                "enum": [
+                  "solution",
+                  "solid",
+                  "metal",
+                  "gas"
                 ]
               }
             },
@@ -532,6 +598,10 @@
                       "type": "string",
                       "pattern": "^[a-z][a-z0-9_-]{0,63}$"
                     },
+                    "targetId": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                    },
                     "effect": {
                       "type": "string",
                       "enum": [
@@ -541,7 +611,17 @@
                         "heat",
                         "cool",
                         "observe",
-                        "measure"
+                        "measure",
+                        "pour",
+                        "titrate",
+                        "weigh",
+                        "separate",
+                        "filter",
+                        "electrolyse",
+                        "distil",
+                        "switch_on",
+                        "switch_off",
+                        "place_near"
                       ]
                     },
                     "appearance": {
@@ -564,7 +644,14 @@
                             "orange",
                             "red",
                             "brown",
-                            "grey"
+                            "grey",
+                            "pale_yellow",
+                            "pale_orange",
+                            "blood_red",
+                            "pale_brown",
+                            "dark_brown",
+                            "blue_green",
+                            "black"
                           ]
                         },
                         "precipitateColour": {
@@ -586,7 +673,14 @@
                                 "orange",
                                 "red",
                                 "brown",
-                                "grey"
+                                "grey",
+                                "pale_yellow",
+                                "pale_orange",
+                                "blood_red",
+                                "pale_brown",
+                                "dark_brown",
+                                "blue_green",
+                                "black"
                               ]
                             },
                             {
@@ -600,7 +694,16 @@
                             "none",
                             "bubbles",
                             "precipitate",
-                            "silver_mirror"
+                            "silver_mirror",
+                            "cloudy",
+                            "two_layers",
+                            "metal_coating",
+                            "coloured_gas",
+                            "glow",
+                            "shadow",
+                            "wheel_turns",
+                            "beam_bends",
+                            "flame"
                           ]
                         },
                         "sourceIndexes": {
@@ -657,6 +760,46 @@
                     "type": "null"
                   }
                 ]
+              },
+              "concentrationsMolDm3": {
+                "minItems": 3,
+                "maxItems": 8,
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 10
+                }
+              },
+              "variedQuantity": {
+                "type": "object",
+                "properties": {
+                  "en": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 3000
+                  },
+                  "si": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 3000
+                  }
+                },
+                "required": [
+                  "en",
+                  "si"
+                ],
+                "additionalProperties": false
+              },
+              "simulatedTimesS": {
+                "minItems": 3,
+                "maxItems": 8,
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 100000
+                }
               }
             },
             "required": [
@@ -666,6 +809,242 @@
               "temperatureRangeC"
             ],
             "additionalProperties": false
+          }
+        },
+        "readings": {
+          "maxItems": 12,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              },
+              "label": {
+                "type": "object",
+                "properties": {
+                  "en": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 3000
+                  },
+                  "si": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 3000
+                  }
+                },
+                "required": [
+                  "en",
+                  "si"
+                ],
+                "additionalProperties": false
+              },
+              "unit": {
+                "type": "string",
+                "maxLength": 20
+              },
+              "min": {
+                "type": "number"
+              },
+              "max": {
+                "type": "number"
+              },
+              "decimals": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4
+              },
+              "stepId": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              },
+              "apparatusId": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              },
+              "simulated": {
+                "minItems": 1,
+                "maxItems": 12,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "sampleId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "sampleId",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "unit",
+              "min",
+              "max",
+              "decimals",
+              "stepId",
+              "apparatusId",
+              "simulated"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "results": {
+          "maxItems": 12,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              },
+              "label": {
+                "type": "object",
+                "properties": {
+                  "en": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 3000
+                  },
+                  "si": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 3000
+                  }
+                },
+                "required": [
+                  "en",
+                  "si"
+                ],
+                "additionalProperties": false
+              },
+              "unit": {
+                "type": "string",
+                "maxLength": 20
+              },
+              "factor": {
+                "type": "number"
+              },
+              "terms": {
+                "minItems": 1,
+                "maxItems": 6,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "readingId": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                    },
+                    "minusReadingId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "scale": {
+                      "type": "number"
+                    },
+                    "offset": {
+                      "type": "number"
+                    },
+                    "power": {
+                      "type": "integer",
+                      "minimum": -3,
+                      "maximum": 3
+                    }
+                  },
+                  "required": [
+                    "readingId",
+                    "minusReadingId",
+                    "scale",
+                    "offset",
+                    "power"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "working": {
+                "type": "object",
+                "properties": {
+                  "en": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 3000
+                  },
+                  "si": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 3000
+                  }
+                },
+                "required": [
+                  "en",
+                  "si"
+                ],
+                "additionalProperties": false
+              },
+              "sampleIds": {
+                "anyOf": [
+                  {
+                    "minItems": 1,
+                    "maxItems": 12,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "unit",
+              "factor",
+              "terms",
+              "working",
+              "sampleIds"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "equations": {
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
           }
         },
         "outcomes": {
@@ -719,7 +1098,14 @@
                   "orange",
                   "red",
                   "brown",
-                  "grey"
+                  "grey",
+                  "pale_yellow",
+                  "pale_orange",
+                  "blood_red",
+                  "pale_brown",
+                  "dark_brown",
+                  "blue_green",
+                  "black"
                 ]
               },
               "precipitateColour": {
@@ -741,7 +1127,14 @@
                       "orange",
                       "red",
                       "brown",
-                      "grey"
+                      "grey",
+                      "pale_yellow",
+                      "pale_orange",
+                      "blood_red",
+                      "pale_brown",
+                      "dark_brown",
+                      "blue_green",
+                      "black"
                     ]
                   },
                   {
@@ -755,7 +1148,16 @@
                   "none",
                   "bubbles",
                   "precipitate",
-                  "silver_mirror"
+                  "silver_mirror",
+                  "cloudy",
+                  "two_layers",
+                  "metal_coating",
+                  "coloured_gas",
+                  "glow",
+                  "shadow",
+                  "wheel_turns",
+                  "beam_bends",
+                  "flame"
                 ]
               },
               "sourceIndexes": {

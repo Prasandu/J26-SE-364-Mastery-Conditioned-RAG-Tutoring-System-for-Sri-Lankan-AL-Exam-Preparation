@@ -13,7 +13,10 @@ export interface HandbookControl {
   min?: number;
   max?: number;
   unit?: string;
+  /** An empty text means the learner has to choose before the step can be done. */
   initial: string | number;
+  /** The right choice, for the demonstration and for help. Only where there is one. */
+  answer?: string | number;
   liveAt?: readonly number[];
 }
 export interface HandbookModel {
@@ -39,6 +42,13 @@ export interface HandbookResult {
   shape?: string;
   bonds?: number;
   lonePairs?: number;
+  /** What went wrong, as ids with a text in both languages. */
+  mistakes?: readonly string[];
+}
+/** One practical with its own calculation, run by the same step-by-step rules. */
+export interface HandbookKit {
+  model: HandbookModel;
+  calculate: (inputs: HandbookInputs) => HandbookResult;
 }
 export interface HandbookTrial {
   inputs: HandbookInputs;
@@ -75,6 +85,7 @@ export type HandbookError =
   | 'unsupported'
   | 'dangerous_combination'
   | 'completed'
+  | 'choice_needed'
   | 'inconsistent_trials';
 export type HandbookTransition =
   | { accepted: true; state: HandbookRun }
@@ -497,8 +508,14 @@ export const handbookModels: ReadonlyMap<number, HandbookModel> = new Map(
     },
   ]),
 );
-export function initialHandbookRun(number: number): HandbookRun {
-  const spec = handbookModels.get(number);
+const bundledKit = (number: number): HandbookKit | undefined => {
+  const model = handbookModels.get(number);
+  return model && { model, calculate: (inputs) => calculateHandbook(number, inputs) };
+};
+export function initialHandbookRun(
+  number: number,
+  spec: HandbookModel | undefined = handbookModels.get(number),
+): HandbookRun {
   if (!spec) throw new Error('Unsupported handbook practical');
   return {
     number,
@@ -848,10 +865,11 @@ export function transitionHandbook(
   state: HandbookRun,
   action: HandbookAction,
   expectedSequence: number,
+  kit: HandbookKit | undefined = bundledKit(state.number),
 ): HandbookTransition {
-  const spec = handbookModels.get(state.number);
+  const spec = kit?.model;
   const reject = (error: HandbookError): HandbookTransition => ({ accepted: false, state, error });
-  if (!spec || state.version !== spec.version) return reject('unsupported');
+  if (!kit || !spec || state.number !== spec.number || state.version !== spec.version) return reject('unsupported');
   if (expectedSequence !== state.sequence) return reject('stale_sequence');
   if (state.completed && action.type !== 'notes' && action.type !== 'next_trial')
     return reject('completed');
@@ -887,9 +905,11 @@ export function transitionHandbook(
       if (spec.steps[state.step] !== action.id) return reject('wrong_order');
       if (state.number === 9 && state.inputs.metal === 'Na' && state.inputs.medium === 'dilute_HCl')
         return reject('dangerous_combination');
+      if (spec.controls.some((c) => c.liveAt?.includes(state.step) && state.inputs[c.id] === ''))
+        return reject('choice_needed');
       // Validate measured values before any trial starts; invalid trials cannot advance.
       try {
-        const projection = calculateHandbook(state.number, state.inputs);
+        const projection = kit.calculate(state.inputs);
         if (state.number === 3 && action.id === 'zero_balance')
           next.inputs = { ...state.inputs, sliders: 0 };
         next.step++;
@@ -908,11 +928,17 @@ export function transitionHandbook(
     case 'next_trial':
       if (!state.result || !state.recorded) return reject('wrong_order');
       next = {
-        ...initialHandbookRun(state.number),
+        ...initialHandbookRun(state.number, spec),
         safety: state.safety,
         trials: state.trials,
         notes: state.notes,
-        inputs: { ...state.inputs },
+        // Choices that are part of the exercise are made afresh in every trial.
+        inputs: {
+          ...state.inputs,
+          ...Object.fromEntries(
+            spec.controls.filter((c) => c.initial === '').map((c) => [c.id, c.initial]),
+          ),
+        },
         events: state.events,
       };
       break;

@@ -55,6 +55,7 @@ export default defineConfig({
         LAB_EMBEDDING_PROVIDER: 'fake',
         LAB_KNOWLEDGE_MANIFEST: join(DATA, 'no-manifest.json'),
         LAB_LLM_PROVIDER: 'disabled',
+        LAB_PRACTICAL_READERS: '[]', // never call a paid or outside reader from a test
         LAB_CORS_ORIGINS: `["http://127.0.0.1:${WEB}"]`,
       },
     },

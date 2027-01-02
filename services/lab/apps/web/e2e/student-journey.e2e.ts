@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { en, noHorizontalOverflow, shot } from './helpers';
+import { en, noHorizontalOverflow, shot, openDetailed, openDetailedMode } from './helpers';
 
 /**
  * The whole student workflow in one pass, in the order a student meets it, checking that moving
@@ -25,7 +25,7 @@ test('student journey: dashboard to report, forwards and backwards', async ({ pa
     page.getByRole('heading', { level: 1, name: en('ui.dashboard.title') }),
   ).toBeVisible();
   await page.getByRole('button', { name: en('ui.nav.library') }).click();
-  await page.getByRole('button', { name: en('ui.card.start') }).click();
+  await openDetailed(page);
   await expect(page.getByRole('heading', { level: 1, name: en('exp04.title') })).toBeVisible();
   await shot(page, 'journey-1-overview');
 
@@ -102,7 +102,7 @@ test('AI help widget: open, minimise, reopen, close', async ({ page }, info) => 
   // No session yet: the widget must not be offered.
   await expect(page.locator('.help-widget')).toHaveCount(0);
 
-  await page.getByRole('button', { name: en('ui.nav.manual_lab') }).click();
+  await openDetailedMode(page);
   await page.locator('#mode-manual').check();
   for (const box of await page.locator('[id^="mode-ack-"]').all()) await box.check();
   await page.getByRole('button', { name: en('ui.mode.start') }).click();

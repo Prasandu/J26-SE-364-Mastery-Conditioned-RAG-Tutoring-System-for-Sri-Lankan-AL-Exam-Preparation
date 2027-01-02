@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
@@ -49,10 +49,44 @@ function useLabState(url: string): { state: LabState; retry: () => void } {
 
 export function LabPage() {
   const { state, retry } = useLabState(LAB_URL);
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [full, setFull] = useState(false);
+
+  // An open practical fills the screen; its own "Practical library" button ends that.
+  useEffect(() => {
+    function listen(event: MessageEvent) {
+      if (
+        event.source !== null &&
+        event.source === frame.current?.contentWindow &&
+        event.data?.type === "virtual-lab:full-screen"
+      ) {
+        setFull(event.data.on === true);
+      }
+    }
+    window.addEventListener("message", listen);
+    return () => window.removeEventListener("message", listen);
+  }, []);
+  useEffect(() => {
+    if (!full) {
+      return undefined;
+    }
+    const before = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = before;
+    };
+  }, [full]);
 
   return (
     // Wider than the other pages: a 3D workbench needs the room.
-    <div className="relative left-1/2 w-[min(100vw-1.5rem,100rem)] -translate-x-1/2 space-y-3">
+    // While full screen it must not be moved or positioned, or the frame is fixed to it.
+    <div
+      className={
+        full
+          ? "space-y-3"
+          : "relative left-1/2 w-[min(100vw-1.5rem,100rem)] -translate-x-1/2 space-y-3"
+      }
+    >
       <header className="flex flex-wrap items-center justify-between gap-3 px-2">
         <h1 className="text-lg font-semibold tracking-tight text-slate-900">
           Virtual Chemistry Lab
@@ -73,10 +107,15 @@ export function LabPage() {
 
       {state === "ready" && (
         <iframe
+          ref={frame}
           title="Virtual Chemistry Lab"
           src={LAB_URL}
           allow="fullscreen"
-          className="block h-[calc(100svh-9.5rem)] min-h-[32rem] w-full rounded-3xl border border-white/80 bg-white shadow-glass"
+          className={
+            full
+              ? "fixed inset-0 z-[100] m-0 h-full w-full border-0 bg-white"
+              : "block h-[calc(100svh-9.5rem)] min-h-[32rem] w-full rounded-3xl border border-white/80 bg-white shadow-glass"
+          }
         />
       )}
       {state === "checking" && (

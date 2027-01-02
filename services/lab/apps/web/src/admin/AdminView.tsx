@@ -5,6 +5,7 @@ import { Icon } from '../components/ui/Icon';
 import { PageHeader } from '../components/ui/PageHeader';
 import { StatusMessage } from '../components/ui/StatusMessage';
 import { useAdmin } from './AdminContext';
+import { AddPracticals } from './AddPracticals';
 import { AdminKnowledge } from './AdminKnowledge';
 import { AdminLibrary } from './AdminLibrary';
 import { AdminOverview } from './AdminOverview';
@@ -19,6 +20,7 @@ import { EngineError, type EngineErrorCode } from '../engine/adapter';
 
 export type AdminSection =
   | 'overview'
+  | 'add'
   | 'library'
   | 'import'
   | 'drafts'
@@ -43,7 +45,7 @@ export default function AdminView() {
   const { client, status, statusState, statusError, refreshStatus } = useAdmin();
   const [draftsError, setDraftsError] = useState<EngineErrorCode | null>(null);
   const [retrying, setRetrying] = useState(false);
-  const [section, setSection] = useState<AdminSection>('overview');
+  const [section, setSection] = useState<AdminSection>('add');
   const [environmentOpen, setEnvironmentOpen] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [drafts, setDrafts] = useState<AdminDraftSummary[]>([]);
@@ -207,6 +209,13 @@ export default function AdminView() {
             }}
           >
             {section === 'overview' && <AdminOverview status={status} onNavigate={setSection} />}
+            {section === 'add' && (
+              <AddPracticals
+                client={client}
+                maxBytes={status.limits.maxUploadBytes}
+                onOpenKnowledge={() => setSection('knowledge')}
+              />
+            )}
             {section === 'library' && <AdminLibrary client={client} onOpen={open} />}
             {section === 'simulations' && <SimulationAuthor client={client} />}
             {section === 'import' && (

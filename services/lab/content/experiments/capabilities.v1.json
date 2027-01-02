@@ -9,7 +9,9 @@
       "engine": "bounded_model",
       "engineVersion": "handbook-model-1@1.0.0",
       "modes": [
-        "guided"
+        "automatic",
+        "guided",
+        "manual"
       ],
       "guidanceLevels": [],
       "objectives": [
@@ -51,8 +53,6 @@
         "postLabQuestions": 1
       },
       "unsupported": [
-        "automatic_mode",
-        "manual_mode",
         "guidance_levels",
         "competency_estimate",
         "written_answer_checking",
@@ -78,7 +78,9 @@
       "engine": "bounded_model",
       "engineVersion": "handbook-model-2@1.0.0",
       "modes": [
-        "guided"
+        "automatic",
+        "guided",
+        "manual"
       ],
       "guidanceLevels": [],
       "objectives": [
@@ -113,8 +115,6 @@
         "postLabQuestions": 1
       },
       "unsupported": [
-        "automatic_mode",
-        "manual_mode",
         "guidance_levels",
         "competency_estimate",
         "written_answer_checking",
@@ -137,7 +137,9 @@
       "engine": "bounded_model",
       "engineVersion": "handbook-model-3@1.0.0",
       "modes": [
-        "guided"
+        "automatic",
+        "guided",
+        "manual"
       ],
       "guidanceLevels": [],
       "objectives": [
@@ -179,8 +181,6 @@
         "postLabQuestions": 1
       },
       "unsupported": [
-        "automatic_mode",
-        "manual_mode",
         "guidance_levels",
         "competency_estimate",
         "written_answer_checking",
@@ -315,7 +315,9 @@
       "engine": "bounded_model",
       "engineVersion": "handbook-model-5@1.0.0",
       "modes": [
-        "guided"
+        "automatic",
+        "guided",
+        "manual"
       ],
       "guidanceLevels": [],
       "objectives": [
@@ -362,8 +364,6 @@
         "postLabQuestions": 1
       },
       "unsupported": [
-        "automatic_mode",
-        "manual_mode",
         "guidance_levels",
         "competency_estimate",
         "written_answer_checking",
@@ -389,7 +389,9 @@
       "engine": "bounded_model",
       "engineVersion": "handbook-model-6@1.0.0",
       "modes": [
-        "guided"
+        "automatic",
+        "guided",
+        "manual"
       ],
       "guidanceLevels": [],
       "objectives": [
@@ -435,8 +437,6 @@
         "postLabQuestions": 1
       },
       "unsupported": [
-        "automatic_mode",
-        "manual_mode",
         "guidance_levels",
         "competency_estimate",
         "written_answer_checking",
@@ -461,7 +461,9 @@
       "engine": "bounded_model",
       "engineVersion": "handbook-model-7@1.0.0",
       "modes": [
-        "guided"
+        "automatic",
+        "guided",
+        "manual"
       ],
       "guidanceLevels": [],
       "objectives": [
@@ -508,8 +510,6 @@
         "postLabQuestions": 1
       },
       "unsupported": [
-        "automatic_mode",
-        "manual_mode",
         "guidance_levels",
         "competency_estimate",
         "written_answer_checking",
@@ -534,7 +534,9 @@
       "engine": "bounded_model",
       "engineVersion": "handbook-model-8@1.0.0",
       "modes": [
-        "guided"
+        "automatic",
+        "guided",
+        "manual"
       ],
       "guidanceLevels": [],
       "objectives": [
@@ -587,8 +589,6 @@
         "postLabQuestions": 1
       },
       "unsupported": [
-        "automatic_mode",
-        "manual_mode",
         "guidance_levels",
         "competency_estimate",
         "written_answer_checking",
@@ -616,7 +616,9 @@
       "engine": "bounded_model",
       "engineVersion": "handbook-model-9@1.0.0",
       "modes": [
-        "guided"
+        "automatic",
+        "guided",
+        "manual"
       ],
       "guidanceLevels": [],
       "objectives": [
@@ -657,8 +659,6 @@
         "postLabQuestions": 1
       },
       "unsupported": [
-        "automatic_mode",
-        "manual_mode",
         "guidance_levels",
         "competency_estimate",
         "written_answer_checking",
@@ -681,7 +681,9 @@
       "engine": "bounded_model",
       "engineVersion": "handbook-model-10@1.0.0",
       "modes": [
-        "guided"
+        "automatic",
+        "guided",
+        "manual"
       ],
       "guidanceLevels": [],
       "objectives": [
@@ -723,8 +725,6 @@
         "postLabQuestions": 1
       },
       "unsupported": [
-        "automatic_mode",
-        "manual_mode",
         "guidance_levels",
         "competency_estimate",
         "written_answer_checking",
@@ -747,7 +747,9 @@
       "engine": "bounded_model",
       "engineVersion": "handbook-model-11@1.0.0",
       "modes": [
-        "guided"
+        "automatic",
+        "guided",
+        "manual"
       ],
       "guidanceLevels": [],
       "objectives": [
@@ -789,8 +791,6 @@
         "postLabQuestions": 1
       },
       "unsupported": [
-        "automatic_mode",
-        "manual_mode",
         "guidance_levels",
         "competency_estimate",
         "written_answer_checking",
@@ -814,7 +814,9 @@
       "engine": "bounded_model",
       "engineVersion": "handbook-model-12@1.0.0",
       "modes": [
-        "guided"
+        "automatic",
+        "guided",
+        "manual"
       ],
       "guidanceLevels": [],
       "objectives": [
@@ -853,8 +855,6 @@
         "postLabQuestions": 1
       },
       "unsupported": [
-        "automatic_mode",
-        "manual_mode",
         "guidance_levels",
         "competency_estimate",
         "written_answer_checking",
@@ -878,7 +878,9 @@
       "engine": "bounded_model",
       "engineVersion": "handbook-model-13@1.0.0",
       "modes": [
-        "guided"
+        "automatic",
+        "guided",
+        "manual"
       ],
       "guidanceLevels": [],
       "objectives": [
@@ -920,8 +922,6 @@
         "postLabQuestions": 1
       },
       "unsupported": [
-        "automatic_mode",
-        "manual_mode",
         "guidance_levels",
         "competency_estimate",
         "written_answer_checking",
@@ -945,7 +945,9 @@
       "engine": "bounded_model",
       "engineVersion": "handbook-model-14@1.0.0",
       "modes": [
-        "guided"
+        "automatic",
+        "guided",
+        "manual"
       ],
       "guidanceLevels": [],
       "objectives": [
@@ -989,8 +991,6 @@
         "postLabQuestions": 1
       },
       "unsupported": [
-        "automatic_mode",
-        "manual_mode",
         "guidance_levels",
         "competency_estimate",
         "written_answer_checking",
@@ -1014,7 +1014,9 @@
       "engine": "bounded_model",
       "engineVersion": "handbook-model-15@1.0.0",
       "modes": [
-        "guided"
+        "automatic",
+        "guided",
+        "manual"
       ],
       "guidanceLevels": [],
       "objectives": [
@@ -1055,8 +1057,6 @@
         "postLabQuestions": 1
       },
       "unsupported": [
-        "automatic_mode",
-        "manual_mode",
         "guidance_levels",
         "competency_estimate",
         "written_answer_checking",
@@ -1079,7 +1079,9 @@
       "engine": "bounded_model",
       "engineVersion": "handbook-model-16@1.0.0",
       "modes": [
-        "guided"
+        "automatic",
+        "guided",
+        "manual"
       ],
       "guidanceLevels": [],
       "objectives": [
@@ -1118,8 +1120,6 @@
         "postLabQuestions": 1
       },
       "unsupported": [
-        "automatic_mode",
-        "manual_mode",
         "guidance_levels",
         "competency_estimate",
         "written_answer_checking",
@@ -1142,7 +1142,9 @@
       "engine": "bounded_model",
       "engineVersion": "handbook-model-17@1.0.0",
       "modes": [
-        "guided"
+        "automatic",
+        "guided",
+        "manual"
       ],
       "guidanceLevels": [],
       "objectives": [
@@ -1183,8 +1185,6 @@
         "postLabQuestions": 1
       },
       "unsupported": [
-        "automatic_mode",
-        "manual_mode",
         "guidance_levels",
         "competency_estimate",
         "written_answer_checking",
@@ -1207,7 +1207,9 @@
       "engine": "bounded_model",
       "engineVersion": "handbook-model-18@1.0.0",
       "modes": [
-        "guided"
+        "automatic",
+        "guided",
+        "manual"
       ],
       "guidanceLevels": [],
       "objectives": [
@@ -1250,8 +1252,6 @@
         "postLabQuestions": 1
       },
       "unsupported": [
-        "automatic_mode",
-        "manual_mode",
         "guidance_levels",
         "competency_estimate",
         "written_answer_checking",
@@ -1274,7 +1274,9 @@
       "engine": "bounded_model",
       "engineVersion": "handbook-model-19@1.0.0",
       "modes": [
-        "guided"
+        "automatic",
+        "guided",
+        "manual"
       ],
       "guidanceLevels": [],
       "objectives": [
@@ -1317,8 +1319,6 @@
         "postLabQuestions": 1
       },
       "unsupported": [
-        "automatic_mode",
-        "manual_mode",
         "guidance_levels",
         "competency_estimate",
         "written_answer_checking",
@@ -1341,7 +1341,9 @@
       "engine": "bounded_model",
       "engineVersion": "handbook-model-20@1.0.0",
       "modes": [
-        "guided"
+        "automatic",
+        "guided",
+        "manual"
       ],
       "guidanceLevels": [],
       "objectives": [
@@ -1385,8 +1387,6 @@
         "postLabQuestions": 1
       },
       "unsupported": [
-        "automatic_mode",
-        "manual_mode",
         "guidance_levels",
         "competency_estimate",
         "written_answer_checking",
@@ -1409,7 +1409,9 @@
       "engine": "teaching_template",
       "engineVersion": "handbook-21@r1",
       "modes": [
-        "guided"
+        "automatic",
+        "guided",
+        "manual"
       ],
       "guidanceLevels": [],
       "objectives": [
@@ -1458,8 +1460,6 @@
         "postLabQuestions": 1
       },
       "unsupported": [
-        "automatic_mode",
-        "manual_mode",
         "guidance_levels",
         "competency_estimate",
         "written_answer_checking",
@@ -1484,7 +1484,9 @@
       "engine": "teaching_template",
       "engineVersion": "handbook-22@r1",
       "modes": [
-        "guided"
+        "automatic",
+        "guided",
+        "manual"
       ],
       "guidanceLevels": [],
       "objectives": [
@@ -1530,8 +1532,6 @@
         "postLabQuestions": 2
       },
       "unsupported": [
-        "automatic_mode",
-        "manual_mode",
         "guidance_levels",
         "competency_estimate",
         "written_answer_checking",
@@ -1556,7 +1556,9 @@
       "engine": "teaching_template",
       "engineVersion": "handbook-23@r1",
       "modes": [
-        "guided"
+        "automatic",
+        "guided",
+        "manual"
       ],
       "guidanceLevels": [],
       "objectives": [
@@ -1566,7 +1568,8 @@
         "test_tube",
         "dropper",
         "glass_rod",
-        "reagent_bottle"
+        "reagent_bottle",
+        "burner"
       ],
       "chemicals": [
         "handbook-23.chemical.0"
@@ -1615,8 +1618,6 @@
         "postLabQuestions": 2
       },
       "unsupported": [
-        "automatic_mode",
-        "manual_mode",
         "guidance_levels",
         "competency_estimate",
         "written_answer_checking",
@@ -1641,7 +1642,9 @@
       "engine": "teaching_template",
       "engineVersion": "handbook-24@r1",
       "modes": [
-        "guided"
+        "automatic",
+        "guided",
+        "manual"
       ],
       "guidanceLevels": [],
       "objectives": [
@@ -1692,8 +1695,6 @@
         "postLabQuestions": 1
       },
       "unsupported": [
-        "automatic_mode",
-        "manual_mode",
         "guidance_levels",
         "competency_estimate",
         "written_answer_checking",
@@ -1719,7 +1720,9 @@
       "engine": "teaching_template",
       "engineVersion": "handbook-25@r1",
       "modes": [
-        "guided"
+        "automatic",
+        "guided",
+        "manual"
       ],
       "guidanceLevels": [],
       "objectives": [
@@ -1730,7 +1733,9 @@
         "dropper",
         "glass_rod",
         "water_bath",
-        "reagent_bottle"
+        "reagent_bottle",
+        "burner",
+        "test_strip"
       ],
       "chemicals": [
         "handbook-25.chemical.0"
@@ -1769,8 +1774,6 @@
         "postLabQuestions": 2
       },
       "unsupported": [
-        "automatic_mode",
-        "manual_mode",
         "guidance_levels",
         "competency_estimate",
         "written_answer_checking",
@@ -1796,7 +1799,9 @@
       "engine": "teaching_template",
       "engineVersion": "handbook-26@r1",
       "modes": [
-        "guided"
+        "automatic",
+        "guided",
+        "manual"
       ],
       "guidanceLevels": [],
       "objectives": [
@@ -1806,7 +1811,10 @@
         "test_tube",
         "dropper",
         "glass_rod",
-        "reagent_bottle"
+        "reagent_bottle",
+        "water_bath",
+        "burner",
+        "test_strip"
       ],
       "chemicals": [
         "handbook-26.chemical.0"
@@ -1839,8 +1847,6 @@
         "postLabQuestions": 1
       },
       "unsupported": [
-        "automatic_mode",
-        "manual_mode",
         "guidance_levels",
         "competency_estimate",
         "written_answer_checking",
@@ -1865,7 +1871,9 @@
       "engine": "teaching_template",
       "engineVersion": "handbook-27@r1",
       "modes": [
-        "guided"
+        "automatic",
+        "guided",
+        "manual"
       ],
       "guidanceLevels": [],
       "objectives": [
@@ -1876,7 +1884,9 @@
         "dropper",
         "glass_rod",
         "water_bath",
-        "reagent_bottle"
+        "reagent_bottle",
+        "burner",
+        "test_strip"
       ],
       "chemicals": [
         "handbook-27.chemical.0"
@@ -1919,8 +1929,6 @@
         "postLabQuestions": 1
       },
       "unsupported": [
-        "automatic_mode",
-        "manual_mode",
         "guidance_levels",
         "competency_estimate",
         "written_answer_checking",
@@ -1946,7 +1954,9 @@
       "engine": "teaching_template",
       "engineVersion": "handbook-28@r1",
       "modes": [
-        "guided"
+        "automatic",
+        "guided",
+        "manual"
       ],
       "guidanceLevels": [],
       "objectives": [
@@ -1958,7 +1968,8 @@
         "glass_rod",
         "conical_flask",
         "beaker",
-        "water_bath"
+        "water_bath",
+        "boiling_tube"
       ],
       "chemicals": [
         "handbook-28.chemical.0"
@@ -2000,8 +2011,6 @@
         "postLabQuestions": 2
       },
       "unsupported": [
-        "automatic_mode",
-        "manual_mode",
         "guidance_levels",
         "competency_estimate",
         "written_answer_checking",
@@ -2026,7 +2035,9 @@
       "engine": "teaching_template",
       "engineVersion": "handbook-29@r1",
       "modes": [
-        "guided"
+        "automatic",
+        "guided",
+        "manual"
       ],
       "guidanceLevels": [],
       "objectives": [
@@ -2070,8 +2081,6 @@
         "postLabQuestions": 2
       },
       "unsupported": [
-        "automatic_mode",
-        "manual_mode",
         "guidance_levels",
         "competency_estimate",
         "written_answer_checking",
@@ -2094,9 +2103,11 @@
       "registryVersion": "1.0.0",
       "experimentNumber": 30,
       "engine": "teaching_template",
-      "engineVersion": "handbook-30@r1",
+      "engineVersion": "handbook-30@r2",
       "modes": [
-        "guided"
+        "automatic",
+        "guided",
+        "manual"
       ],
       "guidanceLevels": [],
       "objectives": [
@@ -2106,7 +2117,8 @@
         "gas_collector",
         "stopwatch",
         "beaker",
-        "glass_rod"
+        "glass_rod",
+        "stopper"
       ],
       "chemicals": [
         "handbook-30.chemical.0"
@@ -2143,8 +2155,236 @@
         "postLabQuestions": 2
       },
       "unsupported": [
-        "automatic_mode",
-        "manual_mode",
+        "guidance_levels",
+        "competency_estimate",
+        "written_answer_checking",
+        "server_session"
+      ],
+      "limitation": {
+        "text": {
+          "en": "Times come from the learner, or from a labelled simulated stopwatch whose values are teaching values and not NIE data. The fixed but unspecified collected gas volume makes 1/time a relative-rate proxy in s⁻¹, not mol dm⁻³ s⁻¹. The fitted log(1/time) versus log(concentration) slope estimates order under the controlled conditions; no rate constant or gas-generation curve is invented. The chapter's additional calcium-carbonate mass-loss route is not simulated.",
+          "si": "කාල ශිෂ්‍යයා ඇතුළත් කරයි; නැතහොත් ලේබල් කළ අනුකරණ නැවතුම් ඔරලෝසුවකින් ලැබේ (ඉගැන්වීමේ අගයන් මිස NIE දත්ත නොවේ). නියත නමුත් නිශ්චිතව නොදුන් වායු පරිමාව නිසා 1/කාලය s⁻¹ හි සාපේක්ෂ වේග නියෝජිතයකි; mol dm⁻³ s⁻¹ නොවේ. log(1/කාලය) හා log(සාන්ද්‍රණය) බෑවුම පාලිත තත්ත්ව යටතේ පෙළ ඇස්තමේන්තු කරයි; කල්පිත වේග නියතයක් හෝ වායු වක්‍රයක් නැත. අමතර කැල්සියම් කාබනේට් ස්කන්ධ අඩුකිරීමේ මාර්ගය අනුකරණය නොවේ."
+        }
+      },
+      "handbookPages": [
+        98,
+        99,
+        100
+      ],
+      "results": "deterministic_engine"
+    },
+    {
+      "registryVersion": "1.0.0",
+      "experimentNumber": 31,
+      "engine": "teaching_template",
+      "engineVersion": "handbook-31@r1",
+      "modes": [
+        "automatic",
+        "guided",
+        "manual"
+      ],
+      "guidanceLevels": [],
+      "objectives": [
+        "handbook-31.aim.0",
+        "handbook-31.aim.1"
+      ],
+      "apparatus": [
+        "beaker",
+        "marked_paper",
+        "stopwatch",
+        "measuring_cylinder",
+        "reagent_bottle"
+      ],
+      "chemicals": [
+        "handbook-31.chemical.0",
+        "handbook-31.chemical.1",
+        "handbook-31.chemical.2"
+      ],
+      "actions": [
+        "safety",
+        "select",
+        "place",
+        "thiosulfate",
+        "acid",
+        "time",
+        "compare",
+        "record"
+      ],
+      "inputs": [
+        "time_at_0.125_mol_dm3",
+        "time_at_0.1_mol_dm3",
+        "time_at_0.075_mol_dm3",
+        "time_at_0.05_mol_dm3",
+        "time_at_0.025_mol_dm3"
+      ],
+      "safety": [
+        "handbook-31.safety.0",
+        "handbook-31.safety.1"
+      ],
+      "calculations": [
+        "kinetics.rate_from_time"
+      ],
+      "observations": [],
+      "assessment": {
+        "competencyEstimate": false,
+        "writtenAnswers": "teacher_review",
+        "report": false,
+        "preLabQuestions": 2,
+        "postLabQuestions": 2
+      },
+      "unsupported": [
+        "guidance_levels",
+        "competency_estimate",
+        "written_answer_checking",
+        "server_session"
+      ],
+      "limitation": {
+        "text": {
+          "en": "Concentrations are worked out from the volumes in Tables 31.1 and 31.2 (total 30 cm³). The stop-watch times are simulated teaching values, not NIE measurements.",
+          "si": "සාන්ද්‍රණ 31.1 හා 31.2 වගුවල පරිමා අනුව (මුළු 30 cm³) ගණනය කර ඇත. කාල අගයන් අනුකරණය කළ ඉගැන්වීමේ අගයන් මිස NIE මිනුම් නොවේ."
+        }
+      },
+      "handbookPages": [
+        103,
+        104,
+        105
+      ],
+      "results": "deterministic_engine"
+    },
+    {
+      "registryVersion": "1.0.0",
+      "experimentNumber": 32,
+      "engine": "teaching_template",
+      "engineVersion": "handbook-32@r1",
+      "modes": [
+        "automatic",
+        "guided",
+        "manual"
+      ],
+      "guidanceLevels": [],
+      "objectives": [
+        "handbook-32.aim.0"
+      ],
+      "apparatus": [
+        "beaker",
+        "conical_flask",
+        "measuring_cylinder",
+        "stopwatch"
+      ],
+      "chemicals": [
+        "handbook-32.chemical.0",
+        "handbook-32.chemical.1",
+        "handbook-32.chemical.2",
+        "handbook-32.chemical.3"
+      ],
+      "actions": [
+        "safety",
+        "select",
+        "iron",
+        "iodide",
+        "start",
+        "time",
+        "compare",
+        "record"
+      ],
+      "inputs": [
+        "time_at_0.05_mol_dm3",
+        "time_at_0.04_mol_dm3",
+        "time_at_0.03_mol_dm3",
+        "time_at_0.02_mol_dm3",
+        "time_at_0.01_mol_dm3"
+      ],
+      "safety": [
+        "handbook-32.safety.0",
+        "handbook-32.safety.1"
+      ],
+      "calculations": [
+        "kinetics.rate_from_time"
+      ],
+      "observations": [],
+      "assessment": {
+        "competencyEstimate": false,
+        "writtenAnswers": "teacher_review",
+        "report": false,
+        "preLabQuestions": 2,
+        "postLabQuestions": 4
+      },
+      "unsupported": [
+        "guidance_levels",
+        "competency_estimate",
+        "written_answer_checking",
+        "server_session"
+      ],
+      "limitation": {
+        "text": {
+          "en": "Concentrations are worked out from the volumes in the handbook tables (total 50 cm³). The stop-watch times are simulated teaching values, not NIE measurements.",
+          "si": "සාන්ද්‍රණ අත්පොතේ වගුවල පරිමා අනුව (මුළු 50 cm³) ගණනය කර ඇත. කාල අගයන් අනුකරණය කළ ඉගැන්වීමේ අගයන් මිස NIE මිනුම් නොවේ."
+        }
+      },
+      "handbookPages": [
+        106,
+        107,
+        108,
+        109
+      ],
+      "results": "deterministic_engine"
+    },
+    {
+      "registryVersion": "1.0.0",
+      "experimentNumber": 33,
+      "engine": "teaching_template",
+      "engineVersion": "handbook-33@r1",
+      "modes": [
+        "automatic",
+        "guided",
+        "manual"
+      ],
+      "guidanceLevels": [],
+      "objectives": [
+        "handbook-33.aim.0",
+        "handbook-33.aim.1"
+      ],
+      "apparatus": [
+        "test_tube",
+        "dropper",
+        "beaker",
+        "reagent_bottle"
+      ],
+      "chemicals": [
+        "handbook-33.chemical.0",
+        "handbook-33.chemical.1",
+        "handbook-33.chemical.2",
+        "handbook-33.chemical.3"
+      ],
+      "actions": [
+        "safety",
+        "select",
+        "mix",
+        "dilute",
+        "observe",
+        "stress",
+        "record"
+      ],
+      "inputs": [],
+      "safety": [
+        "handbook-33.safety.0",
+        "handbook-33.safety.1"
+      ],
+      "calculations": [],
+      "observations": [
+        "equilibrium+control",
+        "equilibrium+hydroxide",
+        "equilibrium+iron",
+        "equilibrium+thiocyanate"
+      ],
+      "assessment": {
+        "competencyEstimate": false,
+        "writtenAnswers": "teacher_review",
+        "report": false,
+        "preLabQuestions": 2,
+        "postLabQuestions": 3
+      },
+      "unsupported": [
         "guidance_levels",
         "competency_estimate",
         "written_answer_checking",
@@ -2153,14 +2393,1037 @@
       ],
       "limitation": {
         "text": {
-          "en": "Learner-entered data only. The fixed but unspecified collected gas volume makes 1/time a relative-rate proxy in s⁻¹, not mol dm⁻³ s⁻¹. The fitted log(1/time) versus log(concentration) slope estimates order under the controlled conditions; no rate constant or gas-generation curve is invented. The chapter's additional calcium-carbonate mass-loss route is not simulated.",
-          "si": "ශිෂ්‍යයා ඇතුළත් කරන දත්ත පමණි. නියත නමුත් නිශ්චිතව නොදුන් වායු පරිමාව නිසා 1/කාලය s⁻¹ හි සාපේක්ෂ වේග නියෝජිතයකි; mol dm⁻³ s⁻¹ නොවේ. log(1/කාලය) හා log(සාන්ද්‍රණය) බෑවුම පාලිත තත්ත්ව යටතේ පෙළ ඇස්තමේන්තු කරයි; කල්පිත වේග නියතයක් හෝ වායු වක්‍රයක් නැත. අමතර කැල්සියම් කාබනේට් ස්කන්ධ අඩුකිරීමේ මාර්ගය අනුකරණය නොවේ."
+          "en": "Shows the direction of each colour change only. Concentrations and Kc are not calculated.",
+          "si": "වර්ණ වෙනස්වීමේ දිශාව පමණක් පෙන්වයි. සාන්ද්‍රණ හා Kc ගණනය නොකරයි."
         }
       },
       "handbookPages": [
-        98,
-        99,
-        100
+        110,
+        111,
+        112
+      ],
+      "results": "deterministic_engine"
+    },
+    {
+      "registryVersion": "1.0.0",
+      "experimentNumber": 34,
+      "engine": "teaching_template",
+      "engineVersion": "handbook-34@r1",
+      "modes": [
+        "automatic",
+        "guided",
+        "manual"
+      ],
+      "guidanceLevels": [],
+      "objectives": [
+        "handbook-34.aim.0",
+        "handbook-34.aim.1"
+      ],
+      "apparatus": [
+        "boiling_tube",
+        "retort_stand",
+        "delivery_tube",
+        "test_tube",
+        "reagent_bottle",
+        "beaker",
+        "ice_bath",
+        "water_bath",
+        "stopper"
+      ],
+      "chemicals": [
+        "handbook-34.chemical.0",
+        "handbook-34.chemical.1",
+        "handbook-34.chemical.2"
+      ],
+      "actions": [
+        "safety",
+        "select",
+        "react",
+        "collect",
+        "bath",
+        "observe",
+        "record"
+      ],
+      "inputs": [],
+      "safety": [
+        "handbook-34.safety.0",
+        "handbook-34.safety.1"
+      ],
+      "calculations": [],
+      "observations": [
+        "gas+cold",
+        "gas+room",
+        "gas+warm"
+      ],
+      "assessment": {
+        "competencyEstimate": false,
+        "writtenAnswers": "teacher_review",
+        "report": false,
+        "preLabQuestions": 2,
+        "postLabQuestions": 2
+      },
+      "unsupported": [
+        "guidance_levels",
+        "competency_estimate",
+        "written_answer_checking",
+        "server_session",
+        "predicted_measurements"
+      ],
+      "limitation": {
+        "text": {
+          "en": "Shows relative colour only. Gas concentrations are not calculated. The handbook's extra cobalt(II) experiment is not part of this simulation.",
+          "si": "සාපේක්ෂ වර්ණය පමණක් පෙන්වයි. වායු සාන්ද්‍රණ ගණනය නොකරයි. අත්පොතේ අමතර කොබෝල්ට්(II) පරීක්ෂණය මෙහි ඇතුළත් නැත."
+        }
+      },
+      "handbookPages": [
+        113,
+        114
+      ],
+      "results": "deterministic_engine"
+    },
+    {
+      "registryVersion": "1.0.0",
+      "experimentNumber": 35,
+      "engine": "teaching_template",
+      "engineVersion": "handbook-35@r1",
+      "modes": [
+        "automatic",
+        "guided",
+        "manual"
+      ],
+      "guidanceLevels": [],
+      "objectives": [
+        "handbook-35.aim.0"
+      ],
+      "apparatus": [
+        "test_tube",
+        "balance",
+        "measuring_cylinder",
+        "dropper",
+        "colour_chart",
+        "white_tile"
+      ],
+      "chemicals": [
+        "handbook-35.chemical.0",
+        "handbook-35.chemical.1",
+        "handbook-35.chemical.2"
+      ],
+      "actions": [
+        "safety",
+        "select",
+        "weigh",
+        "dissolve",
+        "indicator",
+        "compare",
+        "record"
+      ],
+      "inputs": [],
+      "safety": [
+        "handbook-35.safety.0",
+        "handbook-35.safety.1"
+      ],
+      "calculations": [],
+      "observations": [
+        "sodium_chloride+indicator",
+        "sodium_acetate+indicator",
+        "ammonium_acetate+indicator",
+        "ammonium_chloride+indicator",
+        "zinc_chloride+indicator",
+        "aluminium_chloride+indicator",
+        "magnesium_sulfate+indicator",
+        "water+indicator"
+      ],
+      "assessment": {
+        "competencyEstimate": false,
+        "writtenAnswers": "teacher_review",
+        "report": false,
+        "preLabQuestions": 2,
+        "postLabQuestions": 3
+      },
+      "unsupported": [
+        "guidance_levels",
+        "competency_estimate",
+        "written_answer_checking",
+        "server_session",
+        "predicted_measurements"
+      ],
+      "limitation": {
+        "text": {
+          "en": "Gives the class of each solution, worked out from the parent acid and base. The handbook leaves the pH table blank, so no pH number is claimed.",
+          "si": "මාතෘ අම්ලය හා භෂ්මය අනුව එක් එක් ද්‍රාවණයේ වර්ගය දෙයි. අත්පොතේ pH වගුව හිස් බැවින් pH අගයක් ඉදිරිපත් නොකරයි."
+        }
+      },
+      "handbookPages": [
+        117,
+        118
+      ],
+      "results": "deterministic_engine"
+    },
+    {
+      "registryVersion": "1.0.0",
+      "experimentNumber": 36,
+      "engine": "teaching_template",
+      "engineVersion": "handbook-36@r1",
+      "modes": [
+        "automatic",
+        "guided",
+        "manual"
+      ],
+      "guidanceLevels": [],
+      "objectives": [
+        "handbook-36.aim.0",
+        "handbook-36.aim.1"
+      ],
+      "apparatus": [
+        "burette",
+        "retort_stand",
+        "conical_flask",
+        "pipette",
+        "volumetric_flask",
+        "balance",
+        "funnel",
+        "dropper"
+      ],
+      "chemicals": [
+        "handbook-36.chemical.0",
+        "handbook-36.chemical.1",
+        "handbook-36.chemical.2",
+        "handbook-36.chemical.3"
+      ],
+      "actions": [
+        "safety",
+        "select",
+        "weigh",
+        "make_up",
+        "pipette",
+        "phenolphthalein",
+        "fill_burette",
+        "first_end",
+        "methyl_orange",
+        "second_end",
+        "observe",
+        "record"
+      ],
+      "inputs": [
+        "first_volume",
+        "second_volume"
+      ],
+      "safety": [
+        "handbook-36.safety.0",
+        "handbook-36.safety.1"
+      ],
+      "calculations": [
+        "from_first",
+        "from_second"
+      ],
+      "observations": [
+        "carbonate+double_indicator"
+      ],
+      "assessment": {
+        "competencyEstimate": false,
+        "writtenAnswers": "teacher_review",
+        "report": false,
+        "preLabQuestions": 2,
+        "postLabQuestions": 2
+      },
+      "unsupported": [
+        "guidance_levels",
+        "competency_estimate",
+        "written_answer_checking",
+        "server_session"
+      ],
+      "limitation": {
+        "text": {
+          "en": "The simulated titres are worked out from 0.21 g of Na₂CO₃ in 250 cm³, inside the handbook's 0.20–0.22 g range. Warming off CO₂ near the second end point is described, not modelled.",
+          "si": "අනුකරණය කළ අනුමාපන අගයන් අත්පොතේ 0.20–0.22 g පරාසය තුළ ඇති Na₂CO₃ 0.21 g, 250 cm³ අනුව ගණනය කර ඇත. දෙවන අන්ත ලක්ෂ්‍යය අසල CO₂ ඉවත් කිරීම විස්තර කර ඇති නමුත් ආකෘතිගත කර නැත."
+        }
+      },
+      "handbookPages": [
+        119,
+        120,
+        121
+      ],
+      "results": "deterministic_engine"
+    },
+    {
+      "registryVersion": "1.0.0",
+      "experimentNumber": 37,
+      "engine": "teaching_template",
+      "engineVersion": "handbook-37@r1",
+      "modes": [
+        "automatic",
+        "guided",
+        "manual"
+      ],
+      "guidanceLevels": [],
+      "objectives": [
+        "handbook-37.aim.0",
+        "handbook-37.aim.1"
+      ],
+      "apparatus": [
+        "burette",
+        "retort_stand",
+        "conical_flask",
+        "pipette",
+        "beaker",
+        "glass_rod",
+        "thermometer",
+        "funnel",
+        "dropper",
+        "measuring_cylinder"
+      ],
+      "chemicals": [
+        "handbook-37.chemical.0",
+        "handbook-37.chemical.1",
+        "handbook-37.chemical.2",
+        "handbook-37.chemical.3"
+      ],
+      "actions": [
+        "safety",
+        "select",
+        "saturate",
+        "pipette",
+        "indicator",
+        "fill_burette",
+        "titrate",
+        "observe",
+        "record"
+      ],
+      "inputs": [
+        "titre"
+      ],
+      "safety": [
+        "handbook-37.safety.0",
+        "handbook-37.safety.1"
+      ],
+      "calculations": [
+        "hydroxide",
+        "ksp_water",
+        "ksp_ca_050",
+        "ksp_ca_025",
+        "ksp_oh_050",
+        "ksp_oh_025",
+        "ksp_acid"
+      ],
+      "observations": [
+        "water_25+titrate",
+        "water_50+titrate",
+        "water_90+titrate",
+        "cacl2_050+titrate",
+        "cacl2_025+titrate",
+        "naoh_050+titrate",
+        "naoh_025+titrate",
+        "hno3_100+titrate"
+      ],
+      "assessment": {
+        "competencyEstimate": false,
+        "writtenAnswers": "teacher_review",
+        "report": false,
+        "preLabQuestions": 2,
+        "postLabQuestions": 3
+      },
+      "unsupported": [
+        "guidance_levels",
+        "competency_estimate",
+        "written_answer_checking",
+        "server_session"
+      ],
+      "limitation": {
+        "text": {
+          "en": "The titres 12.5 and 14.3 cm³ come from the handbook's post-lab questions; the others are simulated. Stock solutions 8 and 9 (about 1 mol dm⁻³ HNO₃) are left out: 1 g of Ca(OH)₂ cannot neutralize that much acid, so no saturated solution forms.",
+          "si": "12.5 හා 14.3 cm³ අගයන් අත්පොතේ පසු ප්‍රශ්න වලිනි; අනෙක් ඒවා අනුකරණය කළ අගයන්ය. 8 හා 9 ද්‍රාවණ (1 mol dm⁻³ පමණ HNO₃) ඇතුළත් නොකළේ Ca(OH)₂ 1 g එතරම් අම්ලයක් උදාසීන නොකරන බැවින් සංතෘප්ත ද්‍රාවණයක් නොසෑදෙන නිසාය."
+        }
+      },
+      "handbookPages": [
+        122,
+        123,
+        124
+      ],
+      "results": "deterministic_engine"
+    },
+    {
+      "registryVersion": "1.0.0",
+      "experimentNumber": 38,
+      "engine": "teaching_template",
+      "engineVersion": "handbook-38@r1",
+      "modes": [
+        "automatic",
+        "guided",
+        "manual"
+      ],
+      "guidanceLevels": [],
+      "objectives": [
+        "handbook-38.aim.0"
+      ],
+      "apparatus": [
+        "separating_funnel",
+        "burette",
+        "retort_stand",
+        "conical_flask",
+        "pipette",
+        "measuring_cylinder",
+        "dropper",
+        "beaker",
+        "reagent_bottle"
+      ],
+      "chemicals": [
+        "handbook-38.chemical.0",
+        "handbook-38.chemical.1",
+        "handbook-38.chemical.2",
+        "handbook-38.chemical.3"
+      ],
+      "actions": [
+        "safety",
+        "select",
+        "measure",
+        "shake",
+        "settle",
+        "organic_pipette",
+        "organic_titrate",
+        "aqueous_pipette",
+        "aqueous_titrate",
+        "observe",
+        "record"
+      ],
+      "inputs": [
+        "organic_titre",
+        "aqueous_titre"
+      ],
+      "safety": [
+        "handbook-38.safety.0",
+        "handbook-38.safety.1"
+      ],
+      "calculations": [
+        "organic",
+        "aqueous",
+        "distribution"
+      ],
+      "observations": [
+        "mixture_1+partition",
+        "mixture_2+partition",
+        "mixture_3+partition",
+        "mixture_4+partition",
+        "mixture_5+partition"
+      ],
+      "assessment": {
+        "competencyEstimate": false,
+        "writtenAnswers": "teacher_review",
+        "report": false,
+        "preLabQuestions": 1,
+        "postLabQuestions": 1
+      },
+      "unsupported": [
+        "guidance_levels",
+        "competency_estimate",
+        "written_answer_checking",
+        "server_session"
+      ],
+      "limitation": {
+        "text": {
+          "en": "The simulated titres conserve the ethanoic acid added and use a teaching value of KD; they are not NIE results. The handbook title says 2-butanol but its procedure uses butan-1-ol, which is followed here. The last mixture is printed as 4 and is called 5 here.",
+          "si": "අනුකරණය කළ අගයන් එක් කළ අම්ල ප්‍රමාණය සංරක්ෂණය කරන අතර KD සඳහා ඉගැන්වීමේ අගයක් භාවිත කරයි; ඒවා NIE ප්‍රතිඵල නොවේ. අත්පොතේ මාතෘකාවේ 2-බියුටනෝල් සඳහන් වුවද ක්‍රමයේ බියුටන්-1-ඕල් ඇති බැවින් එය භාවිත කර ඇත. අවසන් මිශ්‍රණය 4 ලෙස මුද්‍රිත වුවද මෙහි 5 ලෙස දැක්වේ."
+        }
+      },
+      "handbookPages": [
+        125,
+        126,
+        127
+      ],
+      "results": "deterministic_engine"
+    },
+    {
+      "registryVersion": "1.0.0",
+      "experimentNumber": 39,
+      "engine": "teaching_template",
+      "engineVersion": "handbook-39@r1",
+      "modes": [
+        "automatic",
+        "guided",
+        "manual"
+      ],
+      "guidanceLevels": [],
+      "objectives": [
+        "handbook-39.aim.0",
+        "handbook-39.aim.1",
+        "handbook-39.aim.2"
+      ],
+      "apparatus": [
+        "test_tube",
+        "reagent_bottle",
+        "measuring_cylinder",
+        "stopwatch"
+      ],
+      "chemicals": [
+        "handbook-39.chemical.0",
+        "handbook-39.chemical.1"
+      ],
+      "actions": [
+        "safety",
+        "select",
+        "clean",
+        "add",
+        "wait",
+        "observe",
+        "record"
+      ],
+      "inputs": [],
+      "safety": [
+        "handbook-39.safety.0",
+        "handbook-39.safety.1",
+        "handbook-39.safety.2"
+      ],
+      "calculations": [],
+      "observations": [
+        "copper+zinc",
+        "copper+iron_ii",
+        "copper+copper_ii",
+        "copper+lead_ii",
+        "copper+magnesium_ii",
+        "copper+sodium_i",
+        "lead+zinc",
+        "lead+iron_ii",
+        "lead+copper_ii",
+        "lead+lead_ii",
+        "lead+magnesium_ii",
+        "lead+sodium_i",
+        "magnesium+zinc",
+        "magnesium+iron_ii",
+        "magnesium+copper_ii",
+        "magnesium+lead_ii",
+        "magnesium+magnesium_ii",
+        "magnesium+sodium_i",
+        "iron+zinc",
+        "iron+iron_ii",
+        "iron+copper_ii",
+        "iron+lead_ii",
+        "iron+magnesium_ii",
+        "iron+sodium_i"
+      ],
+      "assessment": {
+        "competencyEstimate": false,
+        "writtenAnswers": "teacher_review",
+        "report": false,
+        "preLabQuestions": 2,
+        "postLabQuestions": 2
+      },
+      "unsupported": [
+        "guidance_levels",
+        "competency_estimate",
+        "written_answer_checking",
+        "server_session",
+        "predicted_measurements"
+      ],
+      "limitation": {
+        "text": {
+          "en": "Shows displacement only. Slow side reactions, such as magnesium with water, are not modelled.",
+          "si": "විස්ථාපනය පමණක් පෙන්වයි. මැග්නීසියම් ජලය සමඟ වැනි මන්දගාමී අතුරු ප්‍රතික්‍රියා ඇතුළත් නැත."
+        }
+      },
+      "handbookPages": [
+        128,
+        129
+      ],
+      "results": "deterministic_engine"
+    },
+    {
+      "registryVersion": "1.0.0",
+      "experimentNumber": 40,
+      "engine": "teaching_template",
+      "engineVersion": "handbook-40@r1",
+      "modes": [
+        "automatic",
+        "guided",
+        "manual"
+      ],
+      "guidanceLevels": [],
+      "objectives": [
+        "handbook-40.aim.0"
+      ],
+      "apparatus": [
+        "beaker",
+        "electrode",
+        "power_supply",
+        "measuring_cylinder",
+        "reagent_bottle",
+        "boiling_tube",
+        "water_bath"
+      ],
+      "chemicals": [
+        "handbook-40.chemical.0",
+        "handbook-40.chemical.1",
+        "handbook-40.chemical.2"
+      ],
+      "actions": [
+        "safety",
+        "select",
+        "clean",
+        "electrolyte",
+        "connect",
+        "electrolyse",
+        "agar",
+        "assemble",
+        "observe",
+        "record"
+      ],
+      "inputs": [],
+      "safety": [
+        "handbook-40.safety.0",
+        "handbook-40.safety.1",
+        "handbook-40.safety.2"
+      ],
+      "calculations": [],
+      "observations": [
+        "silver+prepare_electrode"
+      ],
+      "assessment": {
+        "competencyEstimate": false,
+        "writtenAnswers": "teacher_review",
+        "report": false,
+        "preLabQuestions": 2,
+        "postLabQuestions": 3
+      },
+      "unsupported": [
+        "guidance_levels",
+        "competency_estimate",
+        "written_answer_checking",
+        "server_session",
+        "predicted_measurements"
+      ],
+      "limitation": {
+        "text": {
+          "en": "Shows the preparation only. Electrode potentials are not measured.",
+          "si": "සකස් කිරීම පමණක් පෙන්වයි. ඉලෙක්ට්‍රෝඩ විභව මැනීමක් සිදු නොවේ."
+        }
+      },
+      "handbookPages": [
+        130,
+        131,
+        132,
+        133
+      ],
+      "results": "deterministic_engine"
+    },
+    {
+      "registryVersion": "1.0.0",
+      "experimentNumber": 41,
+      "engine": "teaching_template",
+      "engineVersion": "handbook-41@r1",
+      "modes": [
+        "automatic",
+        "guided",
+        "manual"
+      ],
+      "guidanceLevels": [],
+      "objectives": [
+        "handbook-41.aim.0"
+      ],
+      "apparatus": [
+        "conical_flask",
+        "measuring_cylinder",
+        "glass_rod",
+        "water_bath",
+        "burner",
+        "ice_bath",
+        "filter_flask",
+        "balance",
+        "hot_plate",
+        "beaker"
+      ],
+      "chemicals": [
+        "handbook-41.chemical.0",
+        "handbook-41.chemical.1",
+        "handbook-41.chemical.2",
+        "handbook-41.chemical.3"
+      ],
+      "actions": [
+        "safety",
+        "select",
+        "measure",
+        "stir",
+        "heat",
+        "cool",
+        "salt",
+        "filter",
+        "weigh",
+        "observe",
+        "record"
+      ],
+      "inputs": [
+        "soap_mass"
+      ],
+      "safety": [
+        "handbook-41.safety.0",
+        "handbook-41.safety.1",
+        "handbook-41.safety.2"
+      ],
+      "calculations": [
+        "efficiency"
+      ],
+      "observations": [
+        "coconut_oil+saponify"
+      ],
+      "assessment": {
+        "competencyEstimate": false,
+        "writtenAnswers": "teacher_review",
+        "report": false,
+        "preLabQuestions": 3,
+        "postLabQuestions": 3
+      },
+      "unsupported": [
+        "guidance_levels",
+        "competency_estimate",
+        "written_answer_checking",
+        "server_session"
+      ],
+      "limitation": {
+        "text": {
+          "en": "The dry mass is a simulated teaching value. The theoretical yield uses the handbook's assumption of 80% lauric acid.",
+          "si": "වියළි ස්කන්ධය අනුකරණය කළ ඉගැන්වීමේ අගයකි. සෛද්ධාන්තික ඵලදාව සඳහා අත්පොතේ 80% ලෝරික් අම්ල උපකල්පනය භාවිත කරයි."
+        }
+      },
+      "handbookPages": [
+        134,
+        135,
+        136,
+        137
+      ],
+      "results": "deterministic_engine"
+    },
+    {
+      "registryVersion": "1.0.0",
+      "experimentNumber": 42,
+      "engine": "teaching_template",
+      "engineVersion": "handbook-42@r1",
+      "modes": [
+        "automatic",
+        "guided",
+        "manual"
+      ],
+      "guidanceLevels": [],
+      "objectives": [
+        "handbook-42.aim.0"
+      ],
+      "apparatus": [
+        "mortar",
+        "round_flask",
+        "burner",
+        "thermometer",
+        "condenser",
+        "beaker",
+        "separating_funnel",
+        "balance",
+        "measuring_cylinder",
+        "conical_flask",
+        "hot_plate",
+        "glass_rod"
+      ],
+      "chemicals": [
+        "handbook-42.chemical.0",
+        "handbook-42.chemical.1",
+        "handbook-42.chemical.2"
+      ],
+      "actions": [
+        "safety",
+        "select",
+        "grind",
+        "load",
+        "water_on",
+        "distil",
+        "collect",
+        "extract",
+        "weigh_flask",
+        "weigh_oil",
+        "observe",
+        "record"
+      ],
+      "inputs": [
+        "temperature",
+        "flask_mass",
+        "oil_flask_mass"
+      ],
+      "safety": [
+        "handbook-42.safety.0",
+        "handbook-42.safety.1",
+        "handbook-42.safety.2"
+      ],
+      "calculations": [
+        "oil_mass",
+        "yield"
+      ],
+      "observations": [
+        "cinnamon+distil"
+      ],
+      "assessment": {
+        "competencyEstimate": false,
+        "writtenAnswers": "teacher_review",
+        "report": false,
+        "preLabQuestions": 2,
+        "postLabQuestions": 3
+      },
+      "unsupported": [
+        "guidance_levels",
+        "competency_estimate",
+        "written_answer_checking",
+        "server_session"
+      ],
+      "limitation": {
+        "text": {
+          "en": "The temperature and masses are simulated teaching values; oil yield depends on the plant material.",
+          "si": "උෂ්ණත්වය හා ස්කන්ධ අනුකරණය කළ ඉගැන්වීමේ අගයන්ය; තෙල් ඵලදාව ශාක ද්‍රව්‍යය මත රඳා පවතී."
+        }
+      },
+      "handbookPages": [
+        138,
+        139,
+        140
+      ],
+      "results": "deterministic_engine"
+    },
+    {
+      "registryVersion": "1.0.0",
+      "experimentNumber": 43,
+      "engine": "teaching_template",
+      "engineVersion": "handbook-43@r1",
+      "modes": [
+        "automatic",
+        "guided",
+        "manual"
+      ],
+      "guidanceLevels": [],
+      "objectives": [
+        "handbook-43.aim.0",
+        "handbook-43.aim.1"
+      ],
+      "apparatus": [
+        "conical_flask",
+        "glass_rod",
+        "beaker",
+        "water_bath",
+        "thermometer",
+        "separating_funnel",
+        "burner",
+        "balance"
+      ],
+      "chemicals": [
+        "handbook-43.chemical.0",
+        "handbook-43.chemical.1",
+        "handbook-43.chemical.2"
+      ],
+      "actions": [
+        "safety",
+        "select",
+        "weigh",
+        "dissolve",
+        "warm",
+        "combine",
+        "separate",
+        "burn",
+        "observe",
+        "record"
+      ],
+      "inputs": [],
+      "safety": [
+        "handbook-43.safety.0",
+        "handbook-43.safety.1",
+        "handbook-43.safety.2"
+      ],
+      "calculations": [],
+      "observations": [
+        "oil+transesterify"
+      ],
+      "assessment": {
+        "competencyEstimate": false,
+        "writtenAnswers": "teacher_review",
+        "report": false,
+        "preLabQuestions": 1,
+        "postLabQuestions": 2
+      },
+      "unsupported": [
+        "guidance_levels",
+        "competency_estimate",
+        "written_answer_checking",
+        "server_session",
+        "predicted_measurements"
+      ],
+      "limitation": {
+        "text": {
+          "en": "The handbook procedure does not print the volume of methanol; ask your teacher. Yield is not calculated.",
+          "si": "අත්පොතේ ක්‍රමයේ මෙතනෝල් පරිමාව මුද්‍රණය කර නැත; ගුරුවරයාගෙන් විමසන්න. ඵලදාව ගණනය නොකරයි."
+        }
+      },
+      "handbookPages": [
+        141,
+        142
+      ],
+      "results": "deterministic_engine"
+    },
+    {
+      "registryVersion": "1.0.0",
+      "experimentNumber": 44,
+      "engine": "teaching_template",
+      "engineVersion": "handbook-44@r1",
+      "modes": [
+        "automatic",
+        "guided",
+        "manual"
+      ],
+      "guidanceLevels": [],
+      "objectives": [
+        "handbook-44.aim.0"
+      ],
+      "apparatus": [
+        "burette",
+        "retort_stand",
+        "conical_flask",
+        "pipette",
+        "funnel",
+        "dropper",
+        "measuring_cylinder",
+        "beaker"
+      ],
+      "chemicals": [
+        "handbook-44.chemical.0",
+        "handbook-44.chemical.1",
+        "handbook-44.chemical.2"
+      ],
+      "actions": [
+        "safety",
+        "select",
+        "rinse",
+        "fill_burette",
+        "pipette",
+        "indicator",
+        "titrate",
+        "observe",
+        "record"
+      ],
+      "inputs": [
+        "initial",
+        "final"
+      ],
+      "safety": [
+        "handbook-44.safety.0",
+        "handbook-44.safety.1"
+      ],
+      "calculations": [
+        "volume",
+        "molarity",
+        "percentage"
+      ],
+      "observations": [
+        "vinegar+titrate"
+      ],
+      "assessment": {
+        "competencyEstimate": false,
+        "writtenAnswers": "teacher_review",
+        "report": false,
+        "preLabQuestions": 3,
+        "postLabQuestions": 3
+      },
+      "unsupported": [
+        "guidance_levels",
+        "competency_estimate",
+        "written_answer_checking",
+        "server_session"
+      ],
+      "limitation": {
+        "text": {
+          "en": "The burette readings are simulated teaching values for a typical table vinegar.",
+          "si": "බියුරෙට්ටු පාඨාංක සාමාන්‍ය විනාකිරි සඳහා අනුකරණය කළ ඉගැන්වීමේ අගයන්ය."
+        }
+      },
+      "handbookPages": [
+        143,
+        144,
+        145
+      ],
+      "results": "deterministic_engine"
+    },
+    {
+      "registryVersion": "1.0.0",
+      "experimentNumber": 45,
+      "engine": "teaching_template",
+      "engineVersion": "handbook-45@r1",
+      "modes": [
+        "automatic",
+        "guided",
+        "manual"
+      ],
+      "guidanceLevels": [],
+      "objectives": [
+        "handbook-45.aim.0"
+      ],
+      "apparatus": [
+        "stoppered_bottle",
+        "pipette",
+        "burette",
+        "retort_stand",
+        "conical_flask",
+        "dropper",
+        "reagent_bottle",
+        "beaker"
+      ],
+      "chemicals": [
+        "handbook-45.chemical.0",
+        "handbook-45.chemical.1",
+        "handbook-45.chemical.2",
+        "handbook-45.chemical.3",
+        "handbook-45.chemical.4"
+      ],
+      "actions": [
+        "safety",
+        "select",
+        "collect",
+        "fix",
+        "iodate",
+        "standard_pale",
+        "standard_starch",
+        "standard_end",
+        "acidify",
+        "transfer",
+        "sample_end",
+        "observe",
+        "record"
+      ],
+      "inputs": [
+        "standard_titre",
+        "sample_titre"
+      ],
+      "safety": [
+        "handbook-45.safety.0",
+        "handbook-45.safety.1",
+        "handbook-45.safety.2"
+      ],
+      "calculations": [
+        "thiosulfate",
+        "oxygen"
+      ],
+      "observations": [
+        "tap_water+winkler"
+      ],
+      "assessment": {
+        "competencyEstimate": false,
+        "writtenAnswers": "teacher_review",
+        "report": false,
+        "preLabQuestions": 3,
+        "postLabQuestions": 2
+      },
+      "unsupported": [
+        "guidance_levels",
+        "competency_estimate",
+        "written_answer_checking",
+        "server_session"
+      ],
+      "limitation": {
+        "text": {
+          "en": "The titres are simulated teaching values. The handbook text does not print the titrated volume; 200 cm³ is taken from its diagram on page 148. The small volumes of reagent added are ignored.",
+          "si": "අනුමාපන අගයන් අනුකරණය කළ ඉගැන්වීමේ අගයන්ය. අත්පොතේ පාඨයේ අනුමාපන පරිමාව නැති බැවින් 148 පිටුවේ රූපයේ ඇති 200 cm³ ගෙන ඇත. එක් කළ කුඩා ප්‍රතිකාරක පරිමා නොසලකා හරී."
+        }
+      },
+      "handbookPages": [
+        146,
+        147,
+        148
       ],
       "results": "deterministic_engine"
     }

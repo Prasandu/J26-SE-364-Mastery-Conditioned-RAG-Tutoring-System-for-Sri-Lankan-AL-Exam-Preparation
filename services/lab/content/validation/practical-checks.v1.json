@@ -1,0 +1,3687 @@
+{
+  "schemaVersion": "1.0.0",
+  "note": "What each practical must have on the bench and must show, checked against the lab by tests and used to check practicals added from a PDF. Equipment is as printed in the NIE handbook; facts come from the web pages listed. Words in `match` are alternatives separated by |.",
+  "practicals": [
+    {
+      "experimentNumber": 1,
+      "title": "Experiment 1: Demonstrating the properties of cathode rays",
+      "printedTitle": "Demonstrating the properties of cathode rays",
+      "sources": [
+        {
+          "title": "UC Santa Barbara lecture demonstrations: Crookes tube with Maltese cross",
+          "url": "https://web.physics.ucsb.edu/~lecturedemonstrations/Composer/Pages/88.06.html"
+        },
+        {
+          "title": "Harvard Natural Sciences Lecture Demonstrations: CRT paddle wheel",
+          "url": "https://sciencedemonstrations.fas.harvard.edu/presentations/crt-paddle-wheel"
+        },
+        {
+          "title": "University of Maryland lecture demonstrations: deflection of an electron beam",
+          "url": "https://lecdem.physics.umd.edu/k/k1/928-k1-12.html"
+        },
+        {
+          "title": "Purdue Physics demonstrations: electric deflection",
+          "url": "https://www.physics.purdue.edu/demos/display_page.php?item=6B-07"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Cathode ray tubes (Crookes tubes)",
+          "kind": "cathode_tube"
+        },
+        {
+          "printed": "Induction coil",
+          "kind": "induction_coil"
+        },
+        {
+          "printed": "6 V direct current source",
+          "kind": "power_supply"
+        },
+        {
+          "printed": "Switch",
+          "kind": "switch"
+        },
+        {
+          "printed": "Connecting wires",
+          "notShown": "Drawn between the terminals; they are not picked up."
+        }
+      ],
+      "facts": [
+        {
+          "text": "An opaque metal cross casts a sharp shadow on the glowing end of the tube.",
+          "source": 0,
+          "at": {
+            "inputs": {
+              "tube": "cross",
+              "polarity": "positive_above"
+            }
+          },
+          "observation": "labs.observation.rays_shadow",
+          "visuals": [
+            "shadow"
+          ],
+          "match": {
+            "all": [
+              "cathode|crookes|discharge tube|maltese",
+              "cross|shadow"
+            ]
+          }
+        },
+        {
+          "text": "The light paddle wheel turns. Heating of the vanes contributes, so this alone does not prove momentum.",
+          "source": 1,
+          "at": {
+            "inputs": {
+              "tube": "paddle",
+              "polarity": "positive_above"
+            }
+          },
+          "observation": "labs.observation.rays_paddle",
+          "visuals": [
+            "wheel_turns"
+          ],
+          "match": {
+            "all": [
+              "cathode|crookes|discharge tube|maltese",
+              "wheel|paddle"
+            ]
+          }
+        },
+        {
+          "text": "A magnet bends the beam.",
+          "source": 2,
+          "at": {
+            "inputs": {
+              "tube": "magnetic",
+              "polarity": "positive_above"
+            }
+          },
+          "observation": "labs.observation.rays_magnetic",
+          "visuals": [
+            "beam_bends"
+          ],
+          "match": {
+            "all": [
+              "cathode|crookes|discharge tube|maltese",
+              "magnet|magnetic"
+            ],
+            "not": "wheel|cross"
+          }
+        },
+        {
+          "text": "The beam bends towards the positive plate.",
+          "source": 3,
+          "at": {
+            "inputs": {
+              "tube": "electric",
+              "polarity": "positive_above"
+            }
+          },
+          "observation": "labs.observation.rays_up",
+          "visuals": [
+            "beam_bends"
+          ],
+          "match": {
+            "all": [
+              "cathode|crookes|discharge tube|maltese",
+              "electric field|charged plates|electric plates"
+            ],
+            "not": "wheel|cross"
+          }
+        }
+      ]
+    },
+    {
+      "experimentNumber": 2,
+      "title": "Experiment 2: Displaying the shapes of molecules and ions using models",
+      "printedTitle": "Displaying the shapes of molecules and ions using models",
+      "sources": [
+        {
+          "title": "AACT: VSEPR modeling",
+          "url": "https://teachchemistry.org/classroom-resources/vsepr-modeling"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Molecular model kit",
+          "kind": "molecular_kit"
+        },
+        {
+          "printed": "Sticks, clay, balloons",
+          "notShown": "Alternatives to the kit, not extra equipment."
+        }
+      ],
+      "facts": [
+        {
+          "text": "BeCl2 is linear.",
+          "source": 0,
+          "at": {
+            "inputs": {
+              "molecule": "BeCl2"
+            }
+          },
+          "shape": "linear"
+        },
+        {
+          "text": "BF3 is trigonal planar.",
+          "source": 0,
+          "at": {
+            "inputs": {
+              "molecule": "BF3"
+            }
+          },
+          "shape": "trigonal_planar"
+        },
+        {
+          "text": "CH4 is tetrahedral.",
+          "source": 0,
+          "at": {
+            "inputs": {
+              "molecule": "CH4"
+            }
+          },
+          "shape": "tetrahedral"
+        },
+        {
+          "text": "NH3 is trigonal pyramidal.",
+          "source": 0,
+          "at": {
+            "inputs": {
+              "molecule": "NH3"
+            }
+          },
+          "shape": "trigonal_pyramidal"
+        },
+        {
+          "text": "H2O is bent.",
+          "source": 0,
+          "at": {
+            "inputs": {
+              "molecule": "H2O"
+            }
+          },
+          "shape": "bent"
+        },
+        {
+          "text": "SF6 is octahedral.",
+          "source": 0,
+          "at": {
+            "inputs": {
+              "molecule": "SF6"
+            }
+          },
+          "shape": "octahedral"
+        },
+        {
+          "text": "XeF4 is square planar.",
+          "source": 0,
+          "at": {
+            "inputs": {
+              "molecule": "XeF4"
+            }
+          },
+          "shape": "square_planar"
+        }
+      ]
+    },
+    {
+      "experimentNumber": 3,
+      "title": "Experiment 3: Handling glassware and four beam balance",
+      "printedTitle": "Handling glassware and four beam balance",
+      "sources": [
+        {
+          "title": "Wikipedia: Triple beam balance",
+          "url": "https://en.wikipedia.org/wiki/Triple_beam_balance"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Glassware listed in the table",
+          "kind": "beaker"
+        },
+        {
+          "printed": "Four-beam balance",
+          "kind": "beam_balance"
+        },
+        {
+          "printed": "Weighing boats",
+          "kind": "weighing_boat"
+        },
+        {
+          "printed": "Weight set (5 g, 10 g, 50 g)",
+          "kind": "weights"
+        }
+      ],
+      "facts": [
+        {
+          "text": "With the riders at zero, a mass on the pan makes the pan side heavier.",
+          "source": 0,
+          "at": {
+            "inputs": {}
+          },
+          "observation": "labs.observation.balance_heavy"
+        }
+      ]
+    },
+    {
+      "experimentNumber": 4,
+      "title": "Experiment 4: Preparation of standard solutions",
+      "printedTitle": "Preparation of standard solutions",
+      "sources": [
+        {
+          "title": "RSC Education: titration practical videos",
+          "url": "https://edu.rsc.org/resources/titration-practical-videos-16-18-students/4012200.article"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Volumetric flask (250 cm³)",
+          "kind": "volumetric_flask"
+        },
+        {
+          "printed": "Beakers",
+          "kind": "beaker"
+        },
+        {
+          "printed": "Funnel",
+          "kind": "funnel"
+        },
+        {
+          "printed": "Watch glasses",
+          "kind": "watch_glass"
+        },
+        {
+          "printed": "Four beam balance",
+          "kind": "beam_balance"
+        },
+        {
+          "printed": "Wash bottle",
+          "kind": "wash_bottle"
+        }
+      ],
+      "facts": []
+    },
+    {
+      "experimentNumber": 5,
+      "title": "Experiment 5: Experimental determination of molar volume of a gas",
+      "printedTitle": "Experimental determination of molar volume of a gas.",
+      "sources": [
+        {
+          "title": "Purdue Chemical Education: collecting a gas over water",
+          "url": "https://chemed.chem.purdue.edu/genchem/lab/techniques/gascollect.html"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Boiling tube with cork",
+          "kind": "boiling_tube"
+        },
+        {
+          "printed": "Delivery tube",
+          "kind": "delivery_tube"
+        },
+        {
+          "printed": "Boiling tube clamps and stands",
+          "kind": "retort_stand"
+        },
+        {
+          "printed": "Bunsen burner",
+          "kind": "burner"
+        },
+        {
+          "printed": "Glass bottle with cork",
+          "kind": "gas_collector"
+        },
+        {
+          "printed": "Thermometer",
+          "kind": "thermometer"
+        },
+        {
+          "printed": "Barometer",
+          "kind": "barometer"
+        },
+        {
+          "printed": "Top pan balance",
+          "kind": "balance"
+        },
+        {
+          "printed": "Measuring cylinder (1 L)",
+          "kind": "measuring_cylinder"
+        },
+        {
+          "printed": "1 L beaker",
+          "kind": "water_bath"
+        },
+        {
+          "printed": "Rubber tubing",
+          "notShown": "Part of the delivery tube drawing."
+        },
+        {
+          "printed": "Cotton wool",
+          "notShown": "A plug inside the boiling tube; too small to draw."
+        }
+      ],
+      "facts": [
+        {
+          "text": "Gas collected over water contains water vapour: the dry-gas pressure is lower than the barometer reading.",
+          "source": 0,
+          "at": {
+            "inputs": {}
+          },
+          "reading": {
+            "label": "labs.reading.dry_pressure",
+            "min": 700,
+            "max": 759
+          }
+        },
+        {
+          "text": "The molar volume found with the example readings is near 22.4 dm³ mol⁻¹.",
+          "source": 0,
+          "at": {
+            "inputs": {}
+          },
+          "reading": {
+            "label": "labs.reading.molar_volume",
+            "min": 20,
+            "max": 25
+          }
+        }
+      ]
+    },
+    {
+      "experimentNumber": 6,
+      "title": "Experiment 6: Experimental determination of molar mass of magnesium using molar volume of hydrogen gas",
+      "printedTitle": "Experimental determination of molar mass of",
+      "sources": [
+        {
+          "title": "RSC Education: determination of relative atomic mass",
+          "url": "https://edu.rsc.org/resources/determination-of-relative-atomic-mass/401.article"
+        },
+        {
+          "title": "Texas A&M general chemistry laboratory manual",
+          "url": "https://odp.library.tamu.edu/general-chemistry-lab-manual/?p=52"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Eudiometer / burette",
+          "kind": "gas_collector"
+        },
+        {
+          "printed": "1 L beaker",
+          "kind": "beaker"
+        },
+        {
+          "printed": "Burette clamps and stands",
+          "kind": "retort_stand"
+        },
+        {
+          "printed": "Thermometer",
+          "kind": "thermometer"
+        },
+        {
+          "printed": "Barometer",
+          "kind": "barometer"
+        },
+        {
+          "printed": "Rubber stopper, Cu wire and Mg strip",
+          "kind": "stopper"
+        }
+      ],
+      "facts": [
+        {
+          "text": "Magnesium gives hydrogen bubbles with hydrochloric acid.",
+          "source": 0,
+          "at": {
+            "inputs": {}
+          },
+          "observation": "labs.observation.hydrogen_collected",
+          "visuals": [
+            "bubbles"
+          ],
+          "match": {
+            "all": [
+              "magnesium|mg",
+              "hydrochloric acid|hcl"
+            ]
+          }
+        },
+        {
+          "text": "The molar mass found with the example readings is near 24.3 g mol⁻¹.",
+          "source": 0,
+          "at": {
+            "inputs": {}
+          },
+          "reading": {
+            "label": "labs.reading.molar_mass",
+            "min": 22,
+            "max": 27
+          }
+        }
+      ]
+    },
+    {
+      "experimentNumber": 7,
+      "title": "Experiment 7: Experimental determination of the enthalpy of acid/base neutralization",
+      "printedTitle": "Experimental determination of the enthalpy of acid/base",
+      "sources": [
+        {
+          "title": "Oak National Academy: energy changes, neutralisation practical",
+          "url": "https://www.thenational.academy/teachers/programmes/chemistry-secondary-ks4-higher-edexcel/units/energy-changes-in-reactions/lessons/energy-changes-neutralisation-practical"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Plastic cups with cover",
+          "kind": "calorimeter"
+        },
+        {
+          "printed": "250/500 cm³ beaker",
+          "kind": "beaker"
+        },
+        {
+          "printed": "Thermometer",
+          "kind": "thermometer"
+        },
+        {
+          "printed": "Glass rod",
+          "kind": "glass_rod"
+        }
+      ],
+      "facts": [
+        {
+          "text": "Neutralisation is exothermic: the temperature rises.",
+          "source": 0,
+          "at": {
+            "inputs": {}
+          },
+          "reading": {
+            "label": "labs.reading.temperature_rise",
+            "min": 0.1,
+            "max": 40
+          }
+        },
+        {
+          "text": "The enthalpy change of neutralisation is negative.",
+          "source": 0,
+          "at": {
+            "inputs": {}
+          },
+          "reading": {
+            "label": "labs.reading.enthalpy",
+            "min": -70,
+            "max": -40
+          }
+        }
+      ]
+    },
+    {
+      "experimentNumber": 8,
+      "title": "Experiment 8: Validation of Hess law through experiment",
+      "printedTitle": "Validation of Hess Law through experiment",
+      "sources": [
+        {
+          "title": "RSC Education: insulated cup calorimetry",
+          "url": "https://edu.rsc.org/resources/what-are-polymers/1727.article"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "250/500 cm³ beaker",
+          "kind": "beaker"
+        },
+        {
+          "printed": "Thermometer",
+          "kind": "thermometer"
+        },
+        {
+          "printed": "Glass rod",
+          "kind": "glass_rod"
+        },
+        {
+          "printed": "Balance",
+          "kind": "balance"
+        },
+        {
+          "printed": "2 graduated cylinders (100 cm³)",
+          "kind": "measuring_cylinder"
+        },
+        {
+          "printed": "Plastic cup",
+          "kind": "calorimeter"
+        }
+      ],
+      "facts": [
+        {
+          "text": "Dissolving solid NaOH is exothermic.",
+          "source": 0,
+          "at": {
+            "inputs": {}
+          },
+          "reading": {
+            "label": "labs.reading.hess_1",
+            "min": -60,
+            "max": -30
+          }
+        },
+        {
+          "text": "Both routes give nearly the same total enthalpy change.",
+          "source": 0,
+          "at": {
+            "inputs": {}
+          },
+          "reading": {
+            "label": "labs.reading.path_difference",
+            "min": -5,
+            "max": 5
+          }
+        }
+      ]
+    },
+    {
+      "experimentNumber": 9,
+      "title": "Experiment 9: Comparison of reactions of s block metals with air, water and acids",
+      "printedTitle": "Comparison of reactions of s block metals with air, water and acids",
+      "sources": [
+        {
+          "title": "RSC Education: alkali metals",
+          "url": "https://edu.rsc.org/resources/alkali-metals/731.article"
+        },
+        {
+          "title": "University of Washington: activity of alkali metals with water",
+          "url": "https://chem.washington.edu/lecture-demos/activity-series-alkali-metals-water"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Test tubes",
+          "kind": "test_tube"
+        },
+        {
+          "printed": "Boiling tubes",
+          "notShown": "The test tube is used for the same step."
+        },
+        {
+          "printed": "Droppers",
+          "kind": "dropper"
+        },
+        {
+          "printed": "Glass rods",
+          "kind": "glass_rod"
+        },
+        {
+          "printed": "Beakers (400 ml)",
+          "kind": "beaker"
+        },
+        {
+          "printed": "Bunsen burner",
+          "kind": "burner"
+        },
+        {
+          "printed": "Test tube holders",
+          "kind": "tube_holder"
+        },
+        {
+          "printed": "Sand papers, filter papers",
+          "notShown": "Used to clean and dry the metal before the bench work."
+        }
+      ],
+      "facts": [
+        {
+          "text": "Sodium reacts vigorously with cold water and gives hydrogen.",
+          "source": 0,
+          "at": {
+            "inputs": {
+              "metal": "Na",
+              "medium": "cold_water"
+            }
+          },
+          "observation": "labs.observation.sodium_water",
+          "visuals": [
+            "bubbles"
+          ],
+          "match": {
+            "all": [
+              "sodium|na",
+              "water"
+            ],
+            "not": "chloride|nacl|hydroxide|naoh|carbonate|nitrate|sulfate|sulphate|magnesium|calcium"
+          }
+        },
+        {
+          "text": "Magnesium barely reacts with cold water.",
+          "source": 1,
+          "at": {
+            "inputs": {
+              "metal": "Mg",
+              "medium": "cold_water"
+            }
+          },
+          "observation": "labs.observation.magnesium_cold"
+        }
+      ]
+    },
+    {
+      "experimentNumber": 10,
+      "title": "Experiment 10: Identification of elements in compounds by the flame test (Li, Na, K, Ca, Sr, Ba)",
+      "printedTitle": "Identification of elements in compounds by the flame test",
+      "sources": [
+        {
+          "title": "RSC Education: flame tests using metal salts",
+          "url": "https://edu.rsc.org/resources/flame-tests-using-metal-salts/1875.article"
+        },
+        {
+          "title": "RSC Education: flame colours demonstration",
+          "url": "https://edu.rsc.org/resources/flame-colours-a-demonstration/760.article"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Watch glass",
+          "kind": "watch_glass"
+        },
+        {
+          "printed": "Droppers (pasture pipettes)",
+          "kind": "dropper"
+        },
+        {
+          "printed": "Glass rods",
+          "kind": "glass_rod"
+        },
+        {
+          "printed": "Platinum / nichrome wire or graphite rod",
+          "kind": "wire_loop"
+        },
+        {
+          "printed": "Bunsen burner",
+          "kind": "burner"
+        },
+        {
+          "printed": "Cobalt glass",
+          "kind": "cobalt_glass"
+        }
+      ],
+      "facts": [
+        {
+          "text": "Lithium gives a crimson red flame.",
+          "source": 0,
+          "at": {
+            "inputs": {
+              "salt": "Li2CO3"
+            }
+          },
+          "observation": "labs.observation.flame_red",
+          "solids": [
+            "red",
+            "blood_red"
+          ],
+          "visuals": [
+            "flame"
+          ],
+          "match": {
+            "all": [
+              "lithium|li+|li2co3|licl",
+              "flame"
+            ]
+          }
+        },
+        {
+          "text": "Sodium gives a intense yellow flame.",
+          "source": 0,
+          "at": {
+            "inputs": {
+              "salt": "NaCl"
+            }
+          },
+          "observation": "labs.observation.flame_yellow",
+          "solids": [
+            "yellow"
+          ],
+          "visuals": [
+            "flame"
+          ],
+          "match": {
+            "all": [
+              "sodium|na+|nacl",
+              "flame"
+            ]
+          }
+        },
+        {
+          "text": "Potassium gives a lilac flame.",
+          "source": 0,
+          "at": {
+            "inputs": {
+              "salt": "KCl"
+            }
+          },
+          "observation": "labs.observation.flame_lilac",
+          "solids": [
+            "purple",
+            "pink",
+            "pale_pink"
+          ],
+          "visuals": [
+            "flame"
+          ],
+          "match": {
+            "all": [
+              "potassium|k+|kcl",
+              "flame"
+            ]
+          }
+        },
+        {
+          "text": "Calcium gives a orange-red flame.",
+          "source": 1,
+          "at": {
+            "inputs": {
+              "salt": "CaCl2"
+            }
+          },
+          "observation": "labs.observation.flame_orange",
+          "solids": [
+            "orange",
+            "red"
+          ],
+          "visuals": [
+            "flame"
+          ],
+          "match": {
+            "all": [
+              "calcium|ca2+|cacl2",
+              "flame"
+            ]
+          }
+        },
+        {
+          "text": "Strontium gives a crimson flame.",
+          "source": 0,
+          "at": {
+            "inputs": {
+              "salt": "SrCl2"
+            }
+          },
+          "observation": "labs.observation.flame_crimson",
+          "solids": [
+            "red",
+            "blood_red"
+          ],
+          "visuals": [
+            "flame"
+          ],
+          "match": {
+            "all": [
+              "strontium|sr2+|srcl2",
+              "flame"
+            ]
+          }
+        },
+        {
+          "text": "Barium gives a apple or yellow green flame.",
+          "source": 1,
+          "at": {
+            "inputs": {
+              "salt": "BaCl2"
+            }
+          },
+          "observation": "labs.observation.flame_green",
+          "solids": [
+            "green",
+            "pale_green"
+          ],
+          "visuals": [
+            "flame"
+          ],
+          "match": {
+            "all": [
+              "barium|ba2+|bacl2",
+              "flame"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "experimentNumber": 11,
+      "title": "Experiment 11: Identification of anions",
+      "printedTitle": "Identification of anions",
+      "sources": [
+        {
+          "title": "RSC Education: qualitative tests for anions and cations",
+          "url": "https://edu.rsc.org/practical/qualitative-tests-for-anions-and-cations-practical-videos-16-18-students/4012298.article"
+        },
+        {
+          "title": "Wikibooks Inorganic Chemistry: tests for anions",
+          "url": "https://en.wikibooks.org/wiki/Inorganic_Chemistry/Qualitative_Analysis/Tests_for_anions"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Test tubes",
+          "kind": "test_tube"
+        },
+        {
+          "printed": "Boiling tubes",
+          "notShown": "The test tube is used for the same step."
+        },
+        {
+          "printed": "Droppers",
+          "kind": "dropper"
+        },
+        {
+          "printed": "Glass rods",
+          "kind": "glass_rod"
+        },
+        {
+          "printed": "Bunsen burner",
+          "kind": "burner"
+        },
+        {
+          "printed": "Test tube holders",
+          "kind": "tube_holder"
+        },
+        {
+          "printed": "Water bath",
+          "kind": "water_bath"
+        },
+        {
+          "printed": "Filter papers, red litmus",
+          "notShown": "Only for side tests the bench does not model."
+        },
+        {
+          "printed": "Beakers, ice cubes, conical flask, thermometer",
+          "notShown": "Only for the nitrite dye test, which the bench does not model."
+        },
+        {
+          "printed": "Delivery tube, lime water",
+          "notShown": "The carbon dioxide check is described in the result."
+        }
+      ],
+      "facts": [
+        {
+          "text": "Barium chloride with dilute acid gives a white precipitate with sulfate.",
+          "source": 0,
+          "at": {
+            "inputs": {
+              "anion": "SO4^2-"
+            }
+          },
+          "observation": "labs.observation.sulfate",
+          "solids": [
+            "white"
+          ],
+          "visuals": [
+            "precipitate"
+          ],
+          "match": {
+            "all": [
+              "sulfate|sulphate|so42-",
+              "barium|bacl2|ba2+"
+            ]
+          }
+        },
+        {
+          "text": "A carbonate fizzes with dilute acid: carbon dioxide.",
+          "source": 0,
+          "at": {
+            "inputs": {
+              "anion": "CO3^2-"
+            }
+          },
+          "observation": "labs.observation.carbonate",
+          "visuals": [
+            "bubbles"
+          ],
+          "match": {
+            "all": [
+              "carbonate|co32-",
+              "hcl|hydrochloric|dilute acid|nitric|hno3"
+            ],
+            "not": "thermal|heat"
+          }
+        },
+        {
+          "text": "Dilute acid turns a thiosulfate cloudy with sulfur.",
+          "source": 1,
+          "at": {
+            "inputs": {
+              "anion": "S2O3^2-"
+            }
+          },
+          "observation": "labs.observation.thiosulfate",
+          "visuals": [
+            "cloudy"
+          ],
+          "match": {
+            "all": [
+              "thiosulfate|thiosulphate|s2o32-",
+              "hcl|hydrochloric|dilute acid|nitric|hno3"
+            ]
+          }
+        },
+        {
+          "text": "The brown-ring test shows a brown ring for nitrate.",
+          "source": 1,
+          "at": {
+            "inputs": {
+              "anion": "NO3-"
+            }
+          },
+          "observation": "labs.observation.nitrate"
+        }
+      ]
+    },
+    {
+      "experimentNumber": 12,
+      "title": "Experiment 12: Showing the presence of nitrogen in air by experiment",
+      "printedTitle": "Showing the presence of nitrogen in air by experiment",
+      "sources": [
+        {
+          "title": "University of Waterloo, Chem 13 News: burning magnesium in air",
+          "url": "https://uwaterloo.ca/chem13-news-magazine/node/17"
+        },
+        {
+          "title": "University of Waterloo, Chem 13 News: ammonia from magnesium nitride",
+          "url": "https://uwaterloo.ca/chem13-news-magazine/node/37"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Crucible with lid",
+          "kind": "crucible"
+        },
+        {
+          "printed": "Clay triangle",
+          "kind": "clay_triangle"
+        },
+        {
+          "printed": "Droppers (pasture pipettes)",
+          "kind": "dropper"
+        },
+        {
+          "printed": "Glass rod",
+          "kind": "glass_rod"
+        },
+        {
+          "printed": "Bunsen burner",
+          "kind": "burner"
+        },
+        {
+          "printed": "Pair of tongs",
+          "kind": "tongs"
+        },
+        {
+          "printed": "Tripod",
+          "kind": "tripod"
+        },
+        {
+          "printed": "Sand papers",
+          "notShown": "Used to clean the ribbon before the bench work."
+        },
+        {
+          "printed": "Litmus papers",
+          "notShown": "Chosen as the detector; its colour is given in the result."
+        }
+      ],
+      "facts": [
+        {
+          "text": "Damp red litmus turns blue over the residue and water.",
+          "source": 1,
+          "at": {
+            "inputs": {
+              "detector": "wet_red_litmus"
+            }
+          },
+          "observation": "labs.observation.litmus_blue",
+          "difference": "One article finds little magnesium nitride, so a real class may see only a weak sign of ammonia. The handbook result is shown."
+        }
+      ]
+    },
+    {
+      "experimentNumber": 13,
+      "title": "Experiment 13: Identification of halides",
+      "printedTitle": "Identification of halides",
+      "sources": [
+        {
+          "title": "RSC Education: the chemistry of silver",
+          "url": "https://edu.rsc.org/experiments/the-chemistry-of-silver/516.article"
+        },
+        {
+          "title": "RSC Education: solubility patterns of halogens and halides",
+          "url": "https://edu.rsc.org/experiments/solubility-patterns-of-halogen-anions/733.article"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Test tubes",
+          "kind": "test_tube"
+        },
+        {
+          "printed": "Boiling tubes",
+          "notShown": "The test tube is used for the same step."
+        },
+        {
+          "printed": "Droppers (Pasture pipettes)",
+          "kind": "dropper"
+        },
+        {
+          "printed": "Glass rods",
+          "kind": "glass_rod"
+        },
+        {
+          "printed": "Beakers, water bath, Bunsen burner, test tube holders",
+          "notShown": "Only for the lead halide test, which the bench does not model."
+        },
+        {
+          "printed": "Filter papers, litmus papers",
+          "notShown": "Only for side tests the bench does not model."
+        }
+      ],
+      "facts": [
+        {
+          "text": "Silver chloride dissolves in dilute ammonia.",
+          "source": 0,
+          "at": {
+            "inputs": {
+              "halide": "Cl-",
+              "halide_test": "AgNO3_dilute_NH3"
+            }
+          },
+          "observation": "labs.observation.silver_dissolves"
+        },
+        {
+          "text": "Silver nitrate gives a white precipitate with chloride.",
+          "source": 0,
+          "solids": [
+            "white"
+          ],
+          "visuals": [
+            "precipitate"
+          ],
+          "match": {
+            "all": [
+              "chloride|cl-|nacl|kcl",
+              "silver nitrate|agno3"
+            ],
+            "not": "ammonia|nh3|nh4oh"
+          }
+        },
+        {
+          "text": "Silver bromide is cream and remains in dilute ammonia.",
+          "source": 0,
+          "at": {
+            "inputs": {
+              "halide": "Br-",
+              "halide_test": "AgNO3_dilute_NH3"
+            }
+          },
+          "observation": "labs.observation.silver_bromide",
+          "solids": [
+            "pale_yellow",
+            "yellow",
+            "white"
+          ],
+          "visuals": [
+            "precipitate"
+          ],
+          "match": {
+            "all": [
+              "bromide|br-|kbr|nabr",
+              "silver nitrate|agno3"
+            ],
+            "not": "conc|concentrated"
+          }
+        },
+        {
+          "text": "Silver iodide is yellow and insoluble in ammonia.",
+          "source": 0,
+          "at": {
+            "inputs": {
+              "halide": "I-",
+              "halide_test": "AgNO3_concentrated_NH3"
+            }
+          },
+          "observation": "labs.observation.silver_iodide",
+          "solids": [
+            "yellow",
+            "pale_yellow"
+          ],
+          "visuals": [
+            "precipitate"
+          ],
+          "match": {
+            "all": [
+              "iodide|i-|ki|nai",
+              "silver nitrate|agno3"
+            ]
+          }
+        },
+        {
+          "text": "Bromine makes the organic layer orange.",
+          "source": 1,
+          "at": {
+            "inputs": {
+              "halide": "Br-",
+              "halide_test": "chlorine_water_CHCl3"
+            }
+          },
+          "observation": "labs.observation.bromine_layer"
+        },
+        {
+          "text": "Iodine makes the organic layer purple.",
+          "source": 1,
+          "at": {
+            "inputs": {
+              "halide": "I-",
+              "halide_test": "chlorine_water_CHCl3"
+            }
+          },
+          "observation": "labs.observation.iodine_layer"
+        }
+      ]
+    },
+    {
+      "experimentNumber": 14,
+      "title": "Experiment 14: Standardization of a solution of thiosulphate ions using KIO₃ and KI",
+      "printedTitle": "Standardization of a solution of thiosulphate ions using KIO₃ and",
+      "sources": [
+        {
+          "title": "RSC Education: redox titration practical videos",
+          "url": "https://edu.rsc.org/resources/redox-practical-videos-16-18-students/4012311.article"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Titration flasks",
+          "kind": "conical_flask"
+        },
+        {
+          "printed": "Glass rods",
+          "kind": "glass_rod"
+        },
+        {
+          "printed": "Funnel",
+          "kind": "funnel"
+        },
+        {
+          "printed": "Burette",
+          "kind": "burette"
+        },
+        {
+          "printed": "Pipette",
+          "kind": "pipette"
+        },
+        {
+          "printed": "White tile",
+          "kind": "white_tile"
+        }
+      ],
+      "facts": [
+        {
+          "text": "Starch turns blue-black near the end; the colour disappears at the end point.",
+          "source": 0,
+          "at": {
+            "inputs": {}
+          },
+          "observation": "labs.observation.starch_colourless",
+          "colours": [
+            "clear"
+          ],
+          "match": {
+            "all": [
+              "thiosulfate|thiosulphate|na2s2o3",
+              "starch|iodate|kio3"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "experimentNumber": 15,
+      "title": "Experiment 15: Identification of ammonia gas and ammonium salts",
+      "printedTitle": "Identification of ammonia gas and ammonium salts",
+      "sources": [
+        {
+          "title": "RSC Education: making and testing ammonia",
+          "url": "https://edu.rsc.org/experiments/making-and-testing-ammonia/433.article"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Test tubes",
+          "kind": "test_tube"
+        },
+        {
+          "printed": "Boiling tube, delivery tube, Bunsen burner",
+          "notShown": "For collecting ammonia from solid salts, which the bench does not model; the test tube is warmed in the water bath."
+        },
+        {
+          "printed": "Glass rods",
+          "notShown": "On the bench when the HCl rod is the chosen test."
+        },
+        {
+          "printed": "Spatula",
+          "kind": "spatula"
+        },
+        {
+          "printed": "Litmus papers",
+          "kind": "test_strip"
+        },
+        {
+          "printed": "Filter papers",
+          "notShown": "Only holds the Nessler reagent."
+        }
+      ],
+      "facts": [
+        {
+          "text": "Damp red litmus turns blue in ammonia.",
+          "source": 0,
+          "at": {
+            "inputs": {
+              "ammonia_sample": "NH3_aq",
+              "detector": "wet_red_litmus"
+            }
+          },
+          "observation": "labs.observation.litmus_blue"
+        },
+        {
+          "text": "Ammonia and hydrogen chloride make white smoke.",
+          "source": 0,
+          "at": {
+            "inputs": {
+              "ammonia_sample": "NH3_aq",
+              "detector": "HCl_rod"
+            }
+          },
+          "observation": "labs.observation.ammonia_fumes",
+          "solids": [
+            "white"
+          ],
+          "visuals": [
+            "coloured_gas",
+            "cloudy"
+          ],
+          "match": {
+            "all": [
+              "ammonia|nh3|nh4oh",
+              "hcl rod|hydrogen chloride|rod dipped in"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "experimentNumber": 16,
+      "title": "Experiment 16: Testing the solubility of salts of s block elements",
+      "printedTitle": "Testing the solubility of salts of s block elements",
+      "sources": [
+        {
+          "title": "RSC Education: solubility of ionic compounds",
+          "url": "https://edu.rsc.org/download?ac=513949"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Test tubes",
+          "kind": "test_tube"
+        },
+        {
+          "printed": "Boiling tube",
+          "notShown": "The test tube is used for the same step."
+        },
+        {
+          "printed": "Droppers (pasture pipettes)",
+          "kind": "dropper"
+        },
+        {
+          "printed": "Glass rods",
+          "kind": "glass_rod"
+        },
+        {
+          "printed": "Beakers (400 ml)",
+          "kind": "beaker"
+        }
+      ],
+      "facts": [
+        {
+          "text": "Barium sulfate is insoluble.",
+          "source": 0,
+          "at": {
+            "inputs": {
+              "cation": "Ba2+",
+              "anion_salt": "SO4^2-"
+            }
+          },
+          "observation": "labs.observation.solubility_IS",
+          "solids": [
+            "white"
+          ],
+          "visuals": [
+            "precipitate"
+          ],
+          "match": {
+            "all": [
+              "barium|ba2+|bacl2",
+              "sulfate|sulphate|so42-"
+            ]
+          }
+        },
+        {
+          "text": "Calcium carbonate is insoluble.",
+          "source": 0,
+          "at": {
+            "inputs": {
+              "cation": "Ca2+",
+              "anion_salt": "CO3^2-"
+            }
+          },
+          "observation": "labs.observation.solubility_IS",
+          "solids": [
+            "white"
+          ],
+          "visuals": [
+            "precipitate"
+          ],
+          "match": {
+            "all": [
+              "calcium|ca2+|cacl2",
+              "carbonate|co32-"
+            ],
+            "not": "bicarbonate|hydrogencarbonate|heat|acid|hcl|hydroxide|naoh"
+          }
+        },
+        {
+          "text": "All nitrates are soluble.",
+          "source": 0,
+          "at": {
+            "inputs": {
+              "cation": "Ba2+",
+              "anion_salt": "NO3-"
+            }
+          },
+          "observation": "labs.observation.solubility_aq"
+        },
+        {
+          "text": "Potassium salts are soluble.",
+          "source": 0,
+          "at": {
+            "inputs": {
+              "cation": "K+",
+              "anion_salt": "CO3^2-"
+            }
+          },
+          "observation": "labs.observation.solubility_aq"
+        }
+      ]
+    },
+    {
+      "experimentNumber": 17,
+      "title": "Experiment 17: Testing the thermal stability of nitrates, carbonates and bicarbonates of s block elements",
+      "printedTitle": "Testing the thermal stability of nitrates and carbonates",
+      "sources": [
+        {
+          "title": "RSC Education: thermal decomposition of metal carbonates",
+          "url": "https://edu.rsc.org/resources/thermal-decomposition-ofmetal-carbonates/450.article"
+        },
+        {
+          "title": "Save My Exams: nitrates and carbonates of groups 1 and 2",
+          "url": "https://www.savemyexams.com/international-a-level/chemistry/edexcel/17/revision-notes/2-energetics-group-chemistry-halogenoalkanes-and-alcohols/2-4-groups-1-and-2/2-4-5-nitrates-and-carbonates/"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Test tubes",
+          "kind": "test_tube"
+        },
+        {
+          "printed": "Boiling tubes",
+          "kind": "boiling_tube"
+        },
+        {
+          "printed": "Litmus papers",
+          "kind": "test_strip"
+        },
+        {
+          "printed": "Glass rods",
+          "kind": "glass_rod"
+        },
+        {
+          "printed": "Bunsen burner",
+          "kind": "burner"
+        },
+        {
+          "printed": "Test tube holders",
+          "kind": "tube_holder"
+        }
+      ],
+      "facts": [
+        {
+          "text": "Sodium and potassium carbonates do not decompose in a Bunsen flame.",
+          "source": 0,
+          "at": {
+            "inputs": {
+              "thermal_sample": "Na2CO3"
+            }
+          },
+          "observation": "labs.observation.carbonate_stable"
+        },
+        {
+          "text": "Group 2 carbonates give carbon dioxide, which turns limewater milky.",
+          "source": 0,
+          "at": {
+            "inputs": {
+              "thermal_sample": "CaCO3"
+            }
+          },
+          "observation": "labs.observation.carbonate_carbon_dioxide"
+        },
+        {
+          "text": "Group 2 nitrates give brown nitrogen dioxide.",
+          "source": 1,
+          "at": {
+            "inputs": {
+              "thermal_sample": "Mg(NO3)2"
+            }
+          },
+          "observation": "labs.observation.nitrate_nitrogen_dioxide",
+          "solids": [
+            "brown",
+            "orange",
+            "pale_brown",
+            "dark_brown"
+          ],
+          "visuals": [
+            "coloured_gas"
+          ],
+          "match": {
+            "all": [
+              "magnesium nitrate|calcium nitrate|strontium nitrate|barium nitrate|mg(no3)2|ca(no3)2",
+              "heat|thermal|burner"
+            ]
+          }
+        },
+        {
+          "text": "Sodium and potassium nitrates give oxygen but no brown gas.",
+          "source": 1,
+          "at": {
+            "inputs": {
+              "thermal_sample": "KNO3"
+            }
+          },
+          "observation": "labs.observation.nitrate_oxygen"
+        }
+      ]
+    },
+    {
+      "experimentNumber": 18,
+      "title": "Experiment 18: Identification of the colours of complex ions in aqueous medium",
+      "printedTitle": "Identification of the colours of complex ions in aqueous medium",
+      "sources": [
+        {
+          "title": "Compound Interest: colours of transition metal ions in aqueous solution",
+          "url": "https://www.compoundchem.com/2014/03/05/colours-of-transition-metal-ions-in-aqueous-solution/"
+        },
+        {
+          "title": "Chemguide: the colours of complex metal ions",
+          "url": "https://chemguide.co.uk/inorganic/complexions/colour.html"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Test tubes",
+          "kind": "test_tube"
+        },
+        {
+          "printed": "Glass rods",
+          "kind": "glass_rod"
+        },
+        {
+          "printed": "Measuring cylinder (10 cm³)",
+          "kind": "measuring_cylinder"
+        }
+      ],
+      "facts": [
+        {
+          "text": "Cr3+ in water is violet.",
+          "source": 0,
+          "at": {
+            "inputs": {
+              "aqueous_ion": "Cr3+"
+            }
+          },
+          "observation": "labs.observation.aqua_violet",
+          "colours": [
+            "purple",
+            "green"
+          ],
+          "visuals": [
+            "none"
+          ],
+          "match": {
+            "all": [
+              "chromium(iii)|cr3+|crcl3",
+              "distilled water|aqueous solution|dissolve in water"
+            ]
+          }
+        },
+        {
+          "text": "Mn2+ in water is very pale pink.",
+          "source": 0,
+          "at": {
+            "inputs": {
+              "aqueous_ion": "Mn2+"
+            }
+          },
+          "observation": "labs.observation.aqua_pale_pink",
+          "colours": [
+            "pale_pink",
+            "clear"
+          ],
+          "visuals": [
+            "none"
+          ],
+          "match": {
+            "all": [
+              "manganese(ii)|mn2+|mnso4",
+              "distilled water|aqueous solution|dissolve in water"
+            ]
+          }
+        },
+        {
+          "text": "Fe2+ in water is pale green.",
+          "source": 0,
+          "at": {
+            "inputs": {
+              "aqueous_ion": "Fe2+"
+            }
+          },
+          "observation": "labs.observation.aqua_pale_green",
+          "colours": [
+            "pale_green",
+            "green"
+          ],
+          "visuals": [
+            "none"
+          ],
+          "match": {
+            "all": [
+              "iron(ii)|fe2+|feso4",
+              "distilled water|aqueous solution|dissolve in water"
+            ]
+          }
+        },
+        {
+          "text": "Fe3+ in water is yellow to brown.",
+          "source": 0,
+          "at": {
+            "inputs": {
+              "aqueous_ion": "Fe3+"
+            }
+          },
+          "observation": "labs.observation.aqua_yellow_brown",
+          "colours": [
+            "yellow",
+            "pale_yellow",
+            "brown",
+            "pale_brown",
+            "orange"
+          ],
+          "visuals": [
+            "none"
+          ],
+          "match": {
+            "all": [
+              "iron(iii)|fe3+|fecl3",
+              "distilled water|aqueous solution|dissolve in water"
+            ]
+          }
+        },
+        {
+          "text": "Co2+ in water is pink.",
+          "source": 0,
+          "at": {
+            "inputs": {
+              "aqueous_ion": "Co2+"
+            }
+          },
+          "observation": "labs.observation.aqua_pink",
+          "colours": [
+            "pink",
+            "pale_pink"
+          ],
+          "visuals": [
+            "none"
+          ],
+          "match": {
+            "all": [
+              "cobalt(ii)|co2+",
+              "distilled water|aqueous solution|dissolve in water"
+            ]
+          }
+        },
+        {
+          "text": "Cu2+ in water is pale blue.",
+          "source": 0,
+          "at": {
+            "inputs": {
+              "aqueous_ion": "Cu2+"
+            }
+          },
+          "observation": "labs.observation.aqua_pale_blue",
+          "colours": [
+            "pale_blue",
+            "blue"
+          ],
+          "visuals": [
+            "none"
+          ],
+          "match": {
+            "all": [
+              "copper(ii)|cu2+|cuso4",
+              "distilled water|aqueous solution|dissolve in water"
+            ]
+          }
+        },
+        {
+          "text": "Ni2+ in water is green.",
+          "source": 0,
+          "at": {
+            "inputs": {
+              "aqueous_ion": "Ni2+"
+            }
+          },
+          "observation": "labs.observation.aqua_green",
+          "colours": [
+            "green",
+            "pale_green"
+          ],
+          "visuals": [
+            "none"
+          ],
+          "match": {
+            "all": [
+              "nickel(ii)|ni2+",
+              "distilled water|aqueous solution|dissolve in water"
+            ]
+          }
+        },
+        {
+          "text": "Zn2+ in water is colourless.",
+          "source": 0,
+          "at": {
+            "inputs": {
+              "aqueous_ion": "Zn2+"
+            }
+          },
+          "observation": "labs.observation.aqua_colourless",
+          "colours": [
+            "clear"
+          ],
+          "visuals": [
+            "none"
+          ],
+          "match": {
+            "all": [
+              "zinc|zn2+|znso4",
+              "distilled water|aqueous solution|dissolve in water"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "experimentNumber": 19,
+      "title": "Experiment 19: Determination of the concentration of a ferrous ion solution using acidified potassium permanganate",
+      "printedTitle": "Determination of the concentration of a ferrous ion solution using",
+      "sources": [
+        {
+          "title": "RSC Education: redox titration practical videos",
+          "url": "https://edu.rsc.org/resources/redox-practical-videos-16-18-students/4012311.article"
+        },
+        {
+          "title": "National Bureau of Standards: permanganate and oxalate titration (1935)",
+          "url": "https://nvlpubs.nist.gov/nistpubs/jres/15/jresv15n5p493_A1b.pdf"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Titration flasks",
+          "kind": "conical_flask"
+        },
+        {
+          "printed": "Volumetric flask (100 cm³)",
+          "kind": "volumetric_flask"
+        },
+        {
+          "printed": "Burette",
+          "kind": "burette"
+        },
+        {
+          "printed": "Pipette",
+          "kind": "pipette"
+        },
+        {
+          "printed": "White porcelain tile",
+          "kind": "white_tile"
+        }
+      ],
+      "facts": [
+        {
+          "text": "The end point is the first permanent pale pink.",
+          "source": 0,
+          "at": {
+            "inputs": {}
+          },
+          "observation": "labs.observation.permanent_pink",
+          "colours": [
+            "pale_pink",
+            "pink"
+          ],
+          "match": {
+            "all": [
+              "permanganate|kmno4",
+              "titration|burette"
+            ],
+            "not": "iodide|thiosulfate"
+          }
+        }
+      ]
+    },
+    {
+      "experimentNumber": 20,
+      "title": "Experiment 20: Determination of the concentration of KMnO₄ solution using standard acidified K₂C₂O₄ solution",
+      "printedTitle": "Determination of the concentration of KMnO4 solution using",
+      "sources": [
+        {
+          "title": "National Bureau of Standards: permanganate and oxalate titration (1935)",
+          "url": "https://nvlpubs.nist.gov/nistpubs/jres/15/jresv15n5p493_A1b.pdf"
+        },
+        {
+          "title": "University of Sydney: redox titration pre-laboratory notes",
+          "url": "https://scilearn.sydney.edu.au/fychemistry/prelab/e14.pdf"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Titration flasks",
+          "kind": "conical_flask"
+        },
+        {
+          "printed": "Volumetric flask (100 cm³)",
+          "kind": "volumetric_flask"
+        },
+        {
+          "printed": "Burette",
+          "kind": "burette"
+        },
+        {
+          "printed": "Pipette",
+          "kind": "pipette"
+        },
+        {
+          "printed": "White porcelain tile",
+          "kind": "white_tile"
+        },
+        {
+          "printed": "Watch glass",
+          "kind": "watch_glass"
+        }
+      ],
+      "facts": [
+        {
+          "text": "The warm oxalate solution is titrated to a faint pink that lasts about 30 s.",
+          "source": 0,
+          "at": {
+            "inputs": {}
+          },
+          "observation": "labs.observation.permanent_pink"
+        }
+      ]
+    },
+    {
+      "experimentNumber": 21,
+      "title": "Experiment 21: Complexes of copper(II), nickel(II) and cobalt(II)",
+      "printedTitle": "Observing the colours of Cu(II), Ni(II) and Co(II) salts with",
+      "sources": [
+        {
+          "title": "RSC Education: transition elements and complex compounds",
+          "url": "https://edu.rsc.org/experiments/transition-elements-and-complex-compounds/518.article"
+        },
+        {
+          "title": "Chemguide: ligand exchange reactions",
+          "url": "https://www.chemguide.co.uk/inorganic/complexions/ligandexch.html"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Test tubes",
+          "kind": "test_tube"
+        },
+        {
+          "printed": "Glass rods",
+          "kind": "glass_rod"
+        }
+      ],
+      "facts": [
+        {
+          "text": "Copper(II) turns yellow to yellow-green with concentrated hydrochloric acid.",
+          "source": 1,
+          "at": {
+            "sampleId": "copper",
+            "testId": "chloride"
+          },
+          "colours": [
+            "yellow",
+            "green",
+            "pale_green"
+          ],
+          "match": {
+            "all": [
+              "copper|cu(ii)|cu2+|cuso4",
+              "conc hcl|concentrated hcl|conc. hcl|concentrated hydrochloric|conc hydrochloric"
+            ]
+          },
+          "difference": "The handbook table says yellow; Chemguide describes a yellow-green mixture of both complexes. The handbook colour is shown."
+        },
+        {
+          "text": "Copper(II) turns deep blue with excess ammonia.",
+          "source": 1,
+          "at": {
+            "sampleId": "copper",
+            "testId": "excess_ammonia"
+          },
+          "colours": [
+            "deep_blue"
+          ],
+          "visuals": [
+            "none"
+          ],
+          "match": {
+            "all": [
+              "copper|cu(ii)|cu2+|cuso4",
+              "excess ammonia|excess aqueous ammonia|excess nh3|excess nh4oh|concentrated ammonia|conc. ammonia|conc ammonia"
+            ]
+          }
+        },
+        {
+          "text": "Copper(II) first gives a pale blue precipitate with a little ammonia.",
+          "source": 1,
+          "at": {
+            "sampleId": "copper",
+            "testId": "limited_ammonia"
+          },
+          "solids": [
+            "pale_blue",
+            "blue"
+          ],
+          "visuals": [
+            "precipitate"
+          ],
+          "match": {
+            "all": [
+              "copper|cu(ii)|cu2+|cuso4",
+              "limited aqueous ammonia|limited ammonia|few drops of ammonia|little ammonia"
+            ]
+          }
+        },
+        {
+          "text": "Cobalt(II) turns from pink to blue with concentrated hydrochloric acid.",
+          "source": 1,
+          "at": {
+            "sampleId": "cobalt",
+            "testId": "chloride"
+          },
+          "colours": [
+            "blue",
+            "deep_blue"
+          ],
+          "match": {
+            "all": [
+              "cobalt|co(ii)|co2+|cocl2",
+              "conc hcl|concentrated hcl|conc. hcl|concentrated hydrochloric|conc hydrochloric"
+            ]
+          }
+        },
+        {
+          "text": "Cobalt(II) with excess ammonia becomes brown as air oxidises it.",
+          "source": 1,
+          "at": {
+            "sampleId": "cobalt",
+            "testId": "excess_ammonia"
+          },
+          "colours": [
+            "brown",
+            "pale_brown",
+            "dark_brown"
+          ],
+          "match": {
+            "all": [
+              "cobalt|co(ii)|co2+|cocl2",
+              "excess ammonia|excess aqueous ammonia|excess nh3|excess nh4oh|concentrated ammonia|conc. ammonia|conc ammonia"
+            ]
+          }
+        },
+        {
+          "text": "Nickel(II) turns blue with excess ammonia.",
+          "source": 0,
+          "at": {
+            "sampleId": "nickel",
+            "testId": "excess_ammonia"
+          },
+          "colours": [
+            "blue",
+            "pale_blue",
+            "deep_blue",
+            "purple"
+          ],
+          "match": {
+            "all": [
+              "nickel|ni(ii)|ni2+",
+              "excess ammonia|excess aqueous ammonia|excess nh3|excess nh4oh|concentrated ammonia|conc. ammonia|conc ammonia"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "experimentNumber": 22,
+      "title": "Experiment 22: Oxidation states of manganese",
+      "printedTitle": "Experimental observations of different oxidation states",
+      "sources": [
+        {
+          "title": "Flinn Scientific: oxidation states of manganese",
+          "url": "https://www.flinnsci.com/api/library/Download/1ed6cb7ead5f4bb385faa7c147a3fe8a"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Test tubes",
+          "kind": "test_tube"
+        },
+        {
+          "printed": "Glass rods",
+          "kind": "glass_rod"
+        }
+      ],
+      "facts": [
+        {
+          "text": "Manganese(VII) is purple.",
+          "source": 0,
+          "at": {
+            "sampleId": "permanganate",
+            "testId": "vii"
+          },
+          "colours": [
+            "purple"
+          ]
+        },
+        {
+          "text": "Manganese(VI) is green.",
+          "source": 0,
+          "at": {
+            "sampleId": "permanganate",
+            "testId": "vi"
+          },
+          "colours": [
+            "green"
+          ],
+          "match": {
+            "all": [
+              "permanganate|kmno4",
+              "conc naoh|concentrated naoh|conc. naoh"
+            ]
+          }
+        },
+        {
+          "text": "Manganese(IV) oxide is a brown solid.",
+          "source": 0,
+          "at": {
+            "sampleId": "permanganate",
+            "testId": "iv"
+          },
+          "solids": [
+            "brown",
+            "dark_brown",
+            "black"
+          ],
+          "visuals": [
+            "precipitate"
+          ]
+        },
+        {
+          "text": "Manganese(II) is almost colourless.",
+          "source": 0,
+          "at": {
+            "sampleId": "permanganate",
+            "testId": "ii"
+          },
+          "colours": [
+            "pale_pink",
+            "clear"
+          ]
+        }
+      ]
+    },
+    {
+      "experimentNumber": 23,
+      "title": "Experiment 23: Identification of selected metal ions",
+      "printedTitle": "Tests to identify Ni",
+      "sources": [
+        {
+          "title": "RSC Education: identifying ions",
+          "url": "https://edu.rsc.org/practical/identifying-ions-practical-videos-14-16-students/4011491.article"
+        },
+        {
+          "title": "Chemguide: ligand exchange reactions",
+          "url": "https://www.chemguide.co.uk/inorganic/complexions/ligandexch.html"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Test tubes",
+          "kind": "test_tube"
+        },
+        {
+          "printed": "Glass rods",
+          "kind": "glass_rod"
+        },
+        {
+          "printed": "Bunsen burner",
+          "kind": "burner"
+        }
+      ],
+      "facts": [
+        {
+          "text": "Copper(II) gives a blue precipitate with sodium hydroxide.",
+          "source": 0,
+          "at": {
+            "sampleId": "copper",
+            "testId": "hydroxide"
+          },
+          "solids": [
+            "blue",
+            "pale_blue"
+          ],
+          "visuals": [
+            "precipitate"
+          ],
+          "match": {
+            "all": [
+              "copper|cu(ii)|cu2+|cuso4",
+              "naoh|sodium hydroxide"
+            ],
+            "not": "glucose|aldehyde|fehling|benedict|tartrate|ammonia"
+          }
+        },
+        {
+          "text": "Iron(II) gives a green precipitate with sodium hydroxide.",
+          "source": 0,
+          "at": {
+            "sampleId": "iron_ii",
+            "testId": "hydroxide"
+          },
+          "solids": [
+            "green",
+            "pale_green"
+          ],
+          "visuals": [
+            "precipitate"
+          ],
+          "match": {
+            "all": [
+              "iron(ii)|fe(ii)|fe2+|ferrous|feso4",
+              "naoh|sodium hydroxide"
+            ]
+          }
+        },
+        {
+          "text": "Iron(III) gives a brown precipitate with sodium hydroxide.",
+          "source": 0,
+          "at": {
+            "sampleId": "iron_iii",
+            "testId": "hydroxide"
+          },
+          "solids": [
+            "brown",
+            "dark_brown",
+            "orange",
+            "red"
+          ],
+          "visuals": [
+            "precipitate"
+          ],
+          "match": {
+            "all": [
+              "iron(iii)|fe(iii)|fe3+|ferric|fecl3",
+              "naoh|sodium hydroxide"
+            ],
+            "not": "thiocyanate|scn"
+          }
+        },
+        {
+          "text": "Chromium(III) hydroxide dissolves in excess sodium hydroxide to a green solution.",
+          "source": 1,
+          "at": {
+            "sampleId": "chromium",
+            "testId": "excess_hydroxide"
+          },
+          "colours": [
+            "green"
+          ],
+          "visuals": [
+            "none"
+          ],
+          "match": {
+            "all": [
+              "chromium|cr(iii)|cr3+",
+              "excess naoh|excess sodium hydroxide"
+            ]
+          }
+        },
+        {
+          "text": "Nickel(II) gives a green precipitate with sodium hydroxide.",
+          "source": 1,
+          "at": {
+            "sampleId": "nickel",
+            "testId": "hydroxide"
+          },
+          "solids": [
+            "green",
+            "pale_green"
+          ],
+          "visuals": [
+            "precipitate"
+          ],
+          "match": {
+            "all": [
+              "nickel|ni(ii)|ni2+",
+              "naoh|sodium hydroxide"
+            ],
+            "not": "dimethylglyoxime|dmg"
+          }
+        }
+      ]
+    },
+    {
+      "experimentNumber": 24,
+      "title": "Experiment 24: Reactions of ethene and ethyne",
+      "printedTitle": "Observation of reactions and properties of Alkene and Alkyne.",
+      "sources": [
+        {
+          "title": "RSC Education: dehydration of ethanol to form ethene",
+          "url": "https://edu.rsc.org/experiments/dehydration-of-ethanol-to-form-ethene/1718.article"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Boiling tube",
+          "kind": "boiling_tube"
+        },
+        {
+          "printed": "Water bath",
+          "kind": "water_bath"
+        },
+        {
+          "printed": "Delivery tube",
+          "kind": "delivery_tube"
+        },
+        {
+          "printed": "Bunsen burner",
+          "kind": "burner"
+        },
+        {
+          "printed": "Cotton wool",
+          "notShown": "Holds the ethanol inside the boiling tube; too small to draw."
+        }
+      ],
+      "facts": [
+        {
+          "text": "Ethene takes away the colour of bromine water.",
+          "source": 0,
+          "at": {
+            "sampleId": "ethene",
+            "testId": "bromine"
+          },
+          "colours": [
+            "clear"
+          ],
+          "visuals": [
+            "none"
+          ],
+          "match": {
+            "all": [
+              "ethene|ethylene|alkene",
+              "bromine water|bromine"
+            ]
+          }
+        },
+        {
+          "text": "Ethene takes away the colour of acidified permanganate.",
+          "source": 0,
+          "at": {
+            "sampleId": "ethene",
+            "testId": "acid_permanganate"
+          },
+          "colours": [
+            "clear"
+          ],
+          "match": {
+            "all": [
+              "ethene|ethylene|alkene",
+              "acidified potassium permanganate|acidified permanganate|acidified kmno4"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "experimentNumber": 25,
+      "title": "Experiment 25: Properties of alcohols",
+      "printedTitle": "Examination of the properties of alcohols.",
+      "sources": [
+        {
+          "title": "RSC Education: a microscale oxidation of alcohols",
+          "url": "https://edu.rsc.org/experiments/a-microscale-oxidation-of-alcohols/553.article"
+        },
+        {
+          "title": "RSC Education: the properties of alcohols",
+          "url": "https://edu.rsc.org/experiments/the-properties-of-alcohols/463.article"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Litmus paper",
+          "kind": "test_strip"
+        },
+        {
+          "printed": "Water bath",
+          "kind": "water_bath"
+        },
+        {
+          "printed": "Bunsen burner",
+          "kind": "burner"
+        }
+      ],
+      "facts": [
+        {
+          "text": "A primary alcohol turns acidified dichromate from orange to green.",
+          "source": 0,
+          "at": {
+            "sampleId": "ethanol",
+            "testId": "dichromate"
+          },
+          "colours": [
+            "green",
+            "blue_green"
+          ],
+          "match": {
+            "all": [
+              "ethanol|methanol|primary alcohol",
+              "dichromate|k2cr2o7"
+            ]
+          }
+        },
+        {
+          "text": "A secondary alcohol turns acidified dichromate from orange to green.",
+          "source": 0,
+          "at": {
+            "sampleId": "isopropanol",
+            "testId": "dichromate"
+          },
+          "colours": [
+            "green",
+            "blue_green"
+          ],
+          "match": {
+            "all": [
+              "propan-2-ol|isopropanol|isopropyl alcohol|secondary alcohol",
+              "dichromate|k2cr2o7"
+            ]
+          }
+        },
+        {
+          "text": "Alcohol solutions are neutral to litmus.",
+          "source": 1,
+          "at": {
+            "sampleId": "ethanol",
+            "testId": "litmus"
+          },
+          "visuals": [
+            "none"
+          ]
+        }
+      ]
+    },
+    {
+      "experimentNumber": 26,
+      "title": "Experiment 26: Properties of phenol",
+      "printedTitle": "Examination of the properties of phenol.",
+      "sources": [
+        {
+          "title": "RSC Education: the chemical properties of phenol",
+          "url": "https://edu.rsc.org/experiments/the-chemical-properties-of-phenol/547.article"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Litmus paper",
+          "kind": "test_strip"
+        },
+        {
+          "printed": "Water bath",
+          "kind": "water_bath"
+        },
+        {
+          "printed": "Bunsen burner",
+          "kind": "burner"
+        }
+      ],
+      "facts": [
+        {
+          "text": "Phenol gives a white precipitate with bromine water.",
+          "source": 0,
+          "at": {
+            "sampleId": "phenol",
+            "testId": "bromine"
+          },
+          "solids": [
+            "white",
+            "pale_yellow"
+          ],
+          "visuals": [
+            "precipitate"
+          ],
+          "match": {
+            "all": [
+              "phenol",
+              "bromine water|bromine"
+            ]
+          }
+        },
+        {
+          "text": "Phenol gives a violet colour with iron(III) chloride.",
+          "source": 0,
+          "at": {
+            "sampleId": "phenol",
+            "testId": "ferric"
+          },
+          "colours": [
+            "purple"
+          ],
+          "match": {
+            "all": [
+              "phenol",
+              "ferric chloride|iron(iii) chloride|fecl3"
+            ]
+          }
+        },
+        {
+          "text": "Phenol does not fizz with sodium carbonate.",
+          "source": 0,
+          "at": {
+            "sampleId": "phenol",
+            "testId": "carbonate"
+          },
+          "visuals": [
+            "none"
+          ],
+          "match": {
+            "all": [
+              "phenol",
+              "carbonate"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "experimentNumber": 27,
+      "title": "Experiment 27: Aldehyde and ketone tests",
+      "printedTitle": "Tests for aldehydes and ketones.",
+      "sources": [
+        {
+          "title": "RSC Education: Brady's test for aldehydes and ketones",
+          "url": "https://edu.rsc.org/resources/bradys-test-for-aldehydes-and-ketones/549.article"
+        },
+        {
+          "title": "RSC Education: tests for aldehydes and ketones",
+          "url": "https://edu.rsc.org/download?ac=524301"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Litmus paper",
+          "kind": "test_strip"
+        },
+        {
+          "printed": "Water bath",
+          "kind": "water_bath"
+        },
+        {
+          "printed": "Bunsen burner",
+          "kind": "burner"
+        },
+        {
+          "printed": "Test tubes",
+          "kind": "test_tube"
+        }
+      ],
+      "facts": [
+        {
+          "text": "Aldehydes give a yellow-orange precipitate with Brady's reagent.",
+          "source": 0,
+          "at": {
+            "sampleId": "ethanal",
+            "testId": "dnph"
+          },
+          "solids": [
+            "orange",
+            "yellow",
+            "pale_orange",
+            "pale_yellow"
+          ],
+          "visuals": [
+            "precipitate"
+          ],
+          "match": {
+            "all": [
+              "ethanal|acetaldehyde|methanal|benzaldehyde|aldehyde",
+              "2,4-dnp|2,4-dnph|brady|brady's|dinitrophenylhydrazine"
+            ]
+          }
+        },
+        {
+          "text": "Ketones give a yellow-orange precipitate with Brady's reagent.",
+          "source": 0,
+          "at": {
+            "sampleId": "propanone",
+            "testId": "dnph"
+          },
+          "solids": [
+            "orange",
+            "yellow",
+            "pale_orange",
+            "pale_yellow"
+          ],
+          "visuals": [
+            "precipitate"
+          ],
+          "match": {
+            "all": [
+              "propanone|acetone|acetophenone|ketone",
+              "2,4-dnp|2,4-dnph|brady|brady's|dinitrophenylhydrazine"
+            ]
+          }
+        },
+        {
+          "text": "Aldehydes give a silver mirror with Tollens' reagent.",
+          "source": 1,
+          "at": {
+            "sampleId": "ethanal",
+            "testId": "tollens"
+          },
+          "visuals": [
+            "silver_mirror"
+          ],
+          "match": {
+            "all": [
+              "ethanal|acetaldehyde|methanal|benzaldehyde|aldehyde",
+              "tollens|tollen's|ammoniacal silver nitrate|ammonical silver nitrate"
+            ],
+            "not": "ketone"
+          }
+        },
+        {
+          "text": "Ketones give no silver mirror.",
+          "source": 1,
+          "at": {
+            "sampleId": "propanone",
+            "testId": "tollens"
+          },
+          "visuals": [
+            "none"
+          ],
+          "match": {
+            "all": [
+              "propanone|acetone|acetophenone|ketone",
+              "tollens|tollen's|ammoniacal silver nitrate|ammonical silver nitrate"
+            ],
+            "not": "aldehyde"
+          }
+        }
+      ]
+    },
+    {
+      "experimentNumber": 28,
+      "title": "Experiment 28: Properties of carboxylic acids",
+      "printedTitle": "Examination of the properties of carboxylic acids.",
+      "sources": [
+        {
+          "title": "RSC Education: tests for carboxylic acids",
+          "url": "https://edu.rsc.org/download?ac=524302"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Conical flask",
+          "kind": "conical_flask"
+        },
+        {
+          "printed": "Test tubes",
+          "kind": "test_tube"
+        },
+        {
+          "printed": "Boiling tubes",
+          "kind": "boiling_tube"
+        },
+        {
+          "printed": "Beaker",
+          "kind": "beaker"
+        }
+      ],
+      "facts": [
+        {
+          "text": "Ethanoic acid fizzes with sodium carbonate.",
+          "source": 0,
+          "at": {
+            "sampleId": "ethanoic",
+            "testId": "carbonate"
+          },
+          "visuals": [
+            "bubbles"
+          ],
+          "match": {
+            "all": [
+              "ethanoic acid|acetic acid|carboxylic acid|methanoic acid|benzoic acid",
+              "carbonate|bicarbonate"
+            ]
+          }
+        },
+        {
+          "text": "Methanoic acid gives a silver mirror with Tollens' reagent.",
+          "source": 0,
+          "at": {
+            "sampleId": "methanoic",
+            "testId": "tollens"
+          },
+          "visuals": [
+            "silver_mirror"
+          ],
+          "match": {
+            "all": [
+              "methanoic|formic",
+              "tollens|tollen's|ammoniacal silver nitrate|ammonical silver nitrate"
+            ]
+          }
+        },
+        {
+          "text": "Ethanoic acid gives no silver mirror.",
+          "source": 0,
+          "at": {
+            "sampleId": "ethanoic",
+            "testId": "tollens"
+          },
+          "visuals": [
+            "none"
+          ],
+          "match": {
+            "all": [
+              "ethanoic acid|acetic acid",
+              "tollens|tollen's|ammoniacal silver nitrate|ammonical silver nitrate"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "experimentNumber": 29,
+      "title": "Experiment 29: Aniline and azo-dye formation",
+      "printedTitle": "Tests for aniline.",
+      "sources": [
+        {
+          "title": "RSC Education: the microscale synthesis of azo dyes",
+          "url": "https://edu.rsc.org/resources/the-microscale-synthesis-of-azo-dyes/559.article"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Test tubes",
+          "kind": "test_tube"
+        },
+        {
+          "printed": "Ice bath",
+          "kind": "ice_bath"
+        }
+      ],
+      "facts": [
+        {
+          "text": "The cold diazonium solution and alkaline naphthalen-2-ol give an orange-red dye.",
+          "source": 0,
+          "at": {
+            "sampleId": "aniline",
+            "testId": "coupling"
+          },
+          "solids": [
+            "orange",
+            "red"
+          ],
+          "visuals": [
+            "precipitate"
+          ],
+          "match": {
+            "all": [
+              "aniline",
+              "naphthol|napthol|naphthalen-2-ol"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "experimentNumber": 30,
+      "title": "Experiment 30: Acid concentration and magnesium reaction rate",
+      "printedTitle": "Experimental determination of the effect of acid concentration on",
+      "sources": [
+        {
+          "title": "RSC Education: rates of reaction",
+          "url": "https://edu.rsc.org/practical/rates-of-reaction-practical-videos-14-16-students/4011986.article"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Boiling tube",
+          "kind": "gas_collector"
+        },
+        {
+          "printed": "Rubber stoppers",
+          "kind": "stopper"
+        },
+        {
+          "printed": "Glass tubes",
+          "notShown": "Part of the stopper and tube drawing."
+        },
+        {
+          "printed": "Stop watch",
+          "kind": "stopwatch"
+        },
+        {
+          "printed": "Beakers",
+          "kind": "beaker"
+        }
+      ],
+      "facts": [
+        {
+          "text": "The more dilute the acid, the longer a fixed volume of hydrogen takes.",
+          "source": 0,
+          "at": {
+            "testId": "fixed_volume"
+          },
+          "trend": "slower_when_dilute"
+        }
+      ]
+    },
+    {
+      "experimentNumber": 31,
+      "title": "Experiment 31: Effect of concentration on the rate of Na₂S₂O₃ with HNO₃",
+      "printedTitle": "Experimental determination of the effect of concentration on the",
+      "sources": [
+        {
+          "title": "RSC Education: the effect of concentration on reaction rate",
+          "url": "https://edu.rsc.org/experiments/the-effect-of-concentration-on-reaction-rate/743.article"
+        },
+        {
+          "title": "RSC Education: the effect of temperature on reaction rate",
+          "url": "https://edu.rsc.org/experiments/the-effect-of-temperature-on-reaction-rate/448.article"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Beakers",
+          "kind": "beaker"
+        },
+        {
+          "printed": "White paper with a black cross",
+          "kind": "marked_paper"
+        },
+        {
+          "printed": "Stop-watch",
+          "kind": "stopwatch"
+        }
+      ],
+      "facts": [
+        {
+          "text": "The more dilute the thiosulfate, the longer the cross stays visible.",
+          "source": 0,
+          "at": {
+            "testId": "vary_thiosulfate"
+          },
+          "trend": "slower_when_dilute"
+        },
+        {
+          "text": "Sulfur makes the mixture cloudy.",
+          "source": 0,
+          "at": {
+            "sampleId": "mixture",
+            "testId": "vary_thiosulfate",
+            "stepId": "acid"
+          },
+          "visuals": [
+            "cloudy"
+          ]
+        }
+      ]
+    },
+    {
+      "experimentNumber": 32,
+      "title": "Experiment 32: Order of reaction with respect to Fe³⁺ for Fe³⁺ with I⁻",
+      "printedTitle": "Experimental determination of the order of reaction with respect",
+      "sources": [
+        {
+          "title": "University of Arkansas Little Rock (LibreTexts): differential rate law",
+          "url": "https://chem.libretexts.org/Courses/University_of_Arkansas_Little_Rock/000%3AChem_1403L_General_Chemistry_Lab/05%3A_Kinetics/4.2%3A_Differential_Rate_Law_Lab"
+        },
+        {
+          "title": "J. Chem. Soc., Dalton Trans. 1972: oxidation of iodide by iron(III)",
+          "url": "https://pubs.rsc.org/en/Content/ArticleLanding/1972/DT/DT9720002229"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Beakers",
+          "kind": "beaker"
+        },
+        {
+          "printed": "Measuring cylinders",
+          "kind": "measuring_cylinder"
+        },
+        {
+          "printed": "Stop-watch",
+          "kind": "stopwatch"
+        }
+      ],
+      "facts": [
+        {
+          "text": "The mixture suddenly turns deep blue when the thiosulfate is used up.",
+          "source": 0,
+          "at": {
+            "sampleId": "mixture",
+            "testId": "vary_iron",
+            "stepId": "time"
+          },
+          "colours": [
+            "deep_blue",
+            "black",
+            "blue"
+          ]
+        },
+        {
+          "text": "The rate is first order in iron(III).",
+          "source": 1,
+          "at": {
+            "testId": "vary_iron"
+          },
+          "trend": "order",
+          "order": 1
+        },
+        {
+          "text": "The rate is second order in iodide.",
+          "source": 1,
+          "at": {
+            "testId": "vary_iodide"
+          },
+          "trend": "order",
+          "order": 2
+        }
+      ]
+    },
+    {
+      "experimentNumber": 33,
+      "title": "Experiment 33: Dynamic equilibrium using the Fe³⁺ and SCN⁻ system",
+      "printedTitle": "Experimental study of the characteristics of a dynamic",
+      "sources": [
+        {
+          "title": "Harvard Natural Sciences Lecture Demonstrations: iron(III) thiocyanate equilibrium",
+          "url": "https://sciencedemonstrations.fas.harvard.edu/presentations/equilibrium-iron-iii-thiocyanate"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Test tubes",
+          "kind": "test_tube"
+        }
+      ],
+      "facts": [
+        {
+          "text": "More iron(III) makes the red deeper.",
+          "source": 0,
+          "at": {
+            "sampleId": "equilibrium",
+            "testId": "iron"
+          },
+          "colours": [
+            "blood_red",
+            "red"
+          ]
+        },
+        {
+          "text": "More thiocyanate makes the red deeper.",
+          "source": 0,
+          "at": {
+            "sampleId": "equilibrium",
+            "testId": "thiocyanate"
+          },
+          "colours": [
+            "blood_red",
+            "red"
+          ]
+        },
+        {
+          "text": "Hydroxide removes iron(III) and the red fades.",
+          "source": 0,
+          "at": {
+            "sampleId": "equilibrium",
+            "testId": "hydroxide"
+          },
+          "colours": [
+            "pale_yellow",
+            "yellow",
+            "pale_orange",
+            "clear"
+          ]
+        }
+      ]
+    },
+    {
+      "experimentNumber": 34,
+      "title": "Experiment 34: Effect of temperature on the NO₂(g) and N₂O₄(g) system",
+      "printedTitle": "Experimental study of the effect of temperature on the system of",
+      "sources": [
+        {
+          "title": "RSC Education: explore the nitrogen oxides' unexpected equilibrium",
+          "url": "https://edu.rsc.org/exhibition-chemistry/explore-the-nitrogen-oxides-unexpected-equilibrium/4022444.article"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Test tubes",
+          "kind": "test_tube"
+        },
+        {
+          "printed": "Rubber corks",
+          "kind": "stopper"
+        },
+        {
+          "printed": "Delivery tube with a cork",
+          "kind": "delivery_tube"
+        },
+        {
+          "printed": "Beakers",
+          "kind": "beaker"
+        },
+        {
+          "printed": "Ice",
+          "kind": "ice_bath"
+        },
+        {
+          "printed": "Hot water",
+          "kind": "water_bath"
+        }
+      ],
+      "facts": [
+        {
+          "text": "Cooling makes the brown gas paler.",
+          "source": 0,
+          "at": {
+            "sampleId": "gas",
+            "testId": "cold"
+          },
+          "solids": [
+            "pale_brown",
+            "pale_orange",
+            "pale_yellow"
+          ],
+          "visuals": [
+            "coloured_gas"
+          ],
+          "match": {
+            "all": [
+              "no2|nitrogen dioxide|n2o4",
+              "ice|cold"
+            ]
+          }
+        },
+        {
+          "text": "Warming makes the brown gas darker.",
+          "source": 0,
+          "at": {
+            "sampleId": "gas",
+            "testId": "warm"
+          },
+          "solids": [
+            "dark_brown",
+            "brown"
+          ],
+          "visuals": [
+            "coloured_gas"
+          ],
+          "match": {
+            "all": [
+              "no2|nitrogen dioxide|n2o4",
+              "hot|warm"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "experimentNumber": 35,
+      "title": "Experiment 35: Acidic, basic or neutral nature of aqueous salt solutions",
+      "printedTitle": "Experimental determination of the acidic/basic/neutral nature of",
+      "sources": [
+        {
+          "title": "Flinn Scientific: hydrolysis of salts",
+          "url": "https://www.flinnsci.com/globalassets/flinn-scientific/images-for-landing-pages/nsta/2025/handouts/hydrolysis_salts.pdf"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Test tubes",
+          "kind": "test_tube"
+        },
+        {
+          "printed": "Measuring cylinder (10 cm³)",
+          "kind": "measuring_cylinder"
+        },
+        {
+          "printed": "Balance",
+          "kind": "balance"
+        },
+        {
+          "printed": "White paper",
+          "kind": "white_tile"
+        },
+        {
+          "printed": "Universal indicator or pH papers",
+          "kind": "colour_chart"
+        }
+      ],
+      "facts": [
+        {
+          "text": "Aluminium chloride solution is acidic: red.",
+          "source": 0,
+          "at": {
+            "sampleId": "aluminium_chloride",
+            "testId": "indicator"
+          },
+          "colours": [
+            "red",
+            "orange"
+          ],
+          "match": {
+            "all": [
+              "alcl3|aluminium chloride",
+              "universal indicator|ph paper|ph papers"
+            ]
+          }
+        },
+        {
+          "text": "Ammonium chloride solution is weakly acidic: orange to yellow.",
+          "source": 0,
+          "at": {
+            "sampleId": "ammonium_chloride",
+            "testId": "indicator"
+          },
+          "colours": [
+            "orange",
+            "yellow",
+            "pale_orange"
+          ],
+          "match": {
+            "all": [
+              "nh4cl|ammonium chloride",
+              "universal indicator|ph paper|ph papers"
+            ]
+          }
+        },
+        {
+          "text": "Sodium chloride solution is neutral: green.",
+          "source": 0,
+          "at": {
+            "sampleId": "sodium_chloride",
+            "testId": "indicator"
+          },
+          "colours": [
+            "green",
+            "pale_green"
+          ],
+          "match": {
+            "all": [
+              "nacl|sodium chloride",
+              "universal indicator|ph paper|ph papers"
+            ]
+          }
+        },
+        {
+          "text": "Sodium acetate solution is basic: blue.",
+          "source": 0,
+          "at": {
+            "sampleId": "sodium_acetate",
+            "testId": "indicator"
+          },
+          "colours": [
+            "blue",
+            "blue_green",
+            "green",
+            "deep_blue"
+          ],
+          "match": {
+            "all": [
+              "ch3coona|sodium acetate|sodium ethanoate",
+              "universal indicator|ph paper|ph papers"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "experimentNumber": 36,
+      "title": "Experiment 36: Titration between Na₂CO₃ and HCl with phenolphthalein and methyl orange",
+      "printedTitle": "Titration between Na₂CO₃ and HCl using phenolphthalein and",
+      "sources": [
+        {
+          "title": "Sciencing: titration of sodium carbonate with hydrochloric acid",
+          "url": "https://sciencing.com/titration-sodium-carbonate-hydrochloric-acid-6511063.html"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "250 cm³ volumetric flask",
+          "kind": "volumetric_flask"
+        },
+        {
+          "printed": "Pipette",
+          "kind": "pipette"
+        },
+        {
+          "printed": "Burette",
+          "kind": "burette"
+        }
+      ],
+      "facts": [
+        {
+          "text": "Phenolphthalein goes from pink to colourless at the first end point.",
+          "source": 0,
+          "at": {
+            "sampleId": "carbonate",
+            "testId": "double_indicator",
+            "stepId": "first_end"
+          },
+          "colours": [
+            "clear"
+          ]
+        },
+        {
+          "text": "Methyl orange turns from yellow-orange to red at the second end point.",
+          "source": 0,
+          "at": {
+            "sampleId": "carbonate",
+            "testId": "double_indicator",
+            "stepId": "second_end"
+          },
+          "colours": [
+            "red",
+            "orange",
+            "pink"
+          ]
+        }
+      ]
+    },
+    {
+      "experimentNumber": 37,
+      "title": "Experiment 37: Solubility product of Ca(OH)₂",
+      "printedTitle": "Experimental determination of the solubility product of Ca(OH)2Aims:",
+      "sources": [
+        {
+          "title": "University of Rhode Island: solubility product of calcium hydroxide",
+          "url": "https://www.chm.uri.edu/mmcgregor/chm114/chm114exp9.pdf"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "250 cm³ titration flask",
+          "kind": "conical_flask"
+        },
+        {
+          "printed": "Pipet",
+          "kind": "pipette"
+        },
+        {
+          "printed": "Burette",
+          "kind": "burette"
+        },
+        {
+          "printed": "Beakers",
+          "kind": "beaker"
+        },
+        {
+          "printed": "Measuring cylinders",
+          "kind": "measuring_cylinder"
+        },
+        {
+          "printed": "Thermometer",
+          "kind": "thermometer"
+        }
+      ],
+      "facts": [
+        {
+          "text": "The titration of hydroxide with acid ends when phenolphthalein loses its pink colour.",
+          "source": 0,
+          "at": {
+            "sampleId": "water_25",
+            "testId": "titrate"
+          },
+          "colours": [
+            "clear"
+          ],
+          "visuals": [
+            "none"
+          ],
+          "match": {
+            "all": [
+              "ca(oh)2|calcium hydroxide",
+              "titrate|titration"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "experimentNumber": 38,
+      "title": "Experiment 38: Distribution coefficient of ethanoic acid between water and butanol",
+      "printedTitle": "Experimental determination of the distribution coefficient of",
+      "sources": [
+        {
+          "title": "RSC Education: partition of ethanoic acid between two solvents",
+          "url": "https://edu.rsc.org/download?ac=12844"
+        },
+        {
+          "title": "IIT Kanpur Virtual Labs: partition coefficient",
+          "url": "https://bc1-iitk.vlabs.ac.in/exp/partition-coefficient/theory.html"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Pipette (10/25 cm³)",
+          "kind": "pipette"
+        },
+        {
+          "printed": "Burette",
+          "kind": "burette"
+        },
+        {
+          "printed": "Separating funnels",
+          "kind": "separating_funnel"
+        },
+        {
+          "printed": "Reagent bottles (250 cm³)",
+          "kind": "reagent_bottle"
+        },
+        {
+          "printed": "Titration flasks (250 ml)",
+          "kind": "conical_flask"
+        },
+        {
+          "printed": "Beakers",
+          "kind": "beaker"
+        },
+        {
+          "printed": "Measuring cylinder (10/25 ml)",
+          "kind": "measuring_cylinder"
+        }
+      ],
+      "facts": [
+        {
+          "text": "Each layer is titrated with sodium hydroxide to a pale pink with phenolphthalein.",
+          "source": 0,
+          "at": {
+            "sampleId": "mixture_1",
+            "testId": "partition"
+          },
+          "colours": [
+            "pale_pink",
+            "pink"
+          ]
+        }
+      ]
+    },
+    {
+      "experimentNumber": 39,
+      "title": "Experiment 39: Relative positions of common metals in the electrochemical series",
+      "printedTitle": "Experimental determination of the relative positions of commonly",
+      "sources": [
+        {
+          "title": "RSC Education: displacement reactions between metals and their salts",
+          "url": "https://edu.rsc.org/resources/displacement-reactions-between-metals-and-their-salts/720.article"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "24 test tubes",
+          "kind": "test_tube"
+        }
+      ],
+      "facts": [
+        {
+          "text": "Magnesium displaces copper: a brown coating forms.",
+          "source": 0,
+          "at": {
+            "sampleId": "magnesium",
+            "testId": "copper_ii"
+          },
+          "solids": [
+            "brown",
+            "dark_brown",
+            "red",
+            "pale_brown"
+          ],
+          "visuals": [
+            "metal_coating"
+          ],
+          "match": {
+            "all": [
+              "magnesium|mg",
+              "copper sulfate|copper sulphate|cuso4|copper(ii) sulfate"
+            ]
+          }
+        },
+        {
+          "text": "Iron displaces copper: a brown coating forms.",
+          "source": 0,
+          "at": {
+            "sampleId": "iron",
+            "testId": "copper_ii"
+          },
+          "solids": [
+            "brown",
+            "dark_brown",
+            "red",
+            "pale_brown"
+          ],
+          "visuals": [
+            "metal_coating"
+          ],
+          "match": {
+            "all": [
+              "iron|fe|nail",
+              "copper sulfate|copper sulphate|cuso4|copper(ii) sulfate"
+            ],
+            "not": "fe2+|fe3+|feso4|fecl3|iron(ii)|iron(iii)"
+          }
+        },
+        {
+          "text": "Copper does not displace magnesium.",
+          "source": 0,
+          "at": {
+            "sampleId": "copper",
+            "testId": "magnesium_ii"
+          },
+          "visuals": [
+            "none"
+          ],
+          "match": {
+            "all": [
+              "copper (cu)|copper metal|copper strip|copper wire",
+              "mgso4|magnesium sulfate|magnesium sulphate"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "experimentNumber": 40,
+      "title": "Experiment 40: Preparation of the standard Ag(s), AgCl(s) | Cl⁻(aq) electrode",
+      "printedTitle": "Preparation of standard Ag(s), AgCl(s)| Cl",
+      "sources": [
+        {
+          "title": "Tel Aviv University: the silver/silver chloride reference electrode",
+          "url": "https://www.tau.ac.il/~advanal/ReferenceElectrode.htm"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Variable DC potential supplier",
+          "kind": "power_supply"
+        },
+        {
+          "printed": "Silver wire and graphite electrode",
+          "kind": "electrode"
+        },
+        {
+          "printed": "Soldering iron, pen casing, tape, silicone sealer",
+          "notShown": "Used to build the holder; the bench starts with it built."
+        },
+        {
+          "printed": "Circuit wire",
+          "notShown": "Drawn between the terminals."
+        }
+      ],
+      "facts": [
+        {
+          "text": "Electrolysis in chloride solution coats the silver wire with a dark silver chloride layer.",
+          "source": 0,
+          "at": {
+            "sampleId": "silver",
+            "testId": "prepare_electrode"
+          },
+          "solids": [
+            "brown",
+            "dark_brown",
+            "black",
+            "grey",
+            "purple"
+          ],
+          "visuals": [
+            "metal_coating"
+          ],
+          "difference": "The handbook calls the coating brown; the Tel Aviv page describes a black deposit. The handbook colour is shown."
+        }
+      ]
+    },
+    {
+      "experimentNumber": 41,
+      "title": "Experiment 41: Preparation of a soap sample in the laboratory",
+      "printedTitle": "Preparation of soap sample in the laboratory",
+      "sources": [
+        {
+          "title": "RSC Education: cleaning chemistry, soaps and detergents",
+          "url": "https://edu.rsc.org/resources/cleaning-chemistry-soaps-and-detergents/4012590.article"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Bunsen burner",
+          "kind": "burner"
+        },
+        {
+          "printed": "Buchner funnel",
+          "kind": "filter_flask"
+        },
+        {
+          "printed": "Beakers",
+          "kind": "beaker"
+        },
+        {
+          "printed": "Magnetic stirrer",
+          "kind": "hot_plate"
+        }
+      ],
+      "facts": [
+        {
+          "text": "Salt solution makes the white soap separate.",
+          "source": 0,
+          "at": {
+            "sampleId": "coconut_oil",
+            "testId": "saponify"
+          },
+          "solids": [
+            "white",
+            "pale_yellow"
+          ],
+          "visuals": [
+            "precipitate"
+          ],
+          "match": {
+            "all": [
+              "coconut oil|castor oil",
+              "soap|saponification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "experimentNumber": 42,
+      "title": "Experiment 42: Extraction of essential oils by steam distillation",
+      "printedTitle": "Extraction of essential oils by steam distillation",
+      "sources": [
+        {
+          "title": "Utah Tech University: isolation of cinnamaldehyde, sample report",
+          "url": "https://cactus.utahtech.edu/smblack/chemlabs/sample_lab_report_cinnamaldehyde.pdf"
+        },
+        {
+          "title": "Flinn Scientific: steam distillation of cinnamon",
+          "url": "https://www.flinnsci.com/api/library/Download/ba6ab218508047ea843bb0d9e580be16"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Bunsen burner",
+          "kind": "burner"
+        },
+        {
+          "printed": "Mortar and pestle",
+          "kind": "mortar"
+        },
+        {
+          "printed": "Round bottom flask",
+          "kind": "round_flask"
+        },
+        {
+          "printed": "Beakers",
+          "kind": "beaker"
+        },
+        {
+          "printed": "Distillation apparatus with a thermometer",
+          "kind": "thermometer"
+        },
+        {
+          "printed": "Condenser",
+          "kind": "condenser"
+        },
+        {
+          "printed": "Separating funnel",
+          "kind": "separating_funnel"
+        },
+        {
+          "printed": "Heating mantle",
+          "kind": "hot_plate"
+        },
+        {
+          "printed": "Steam bath",
+          "notShown": "The flask is heated directly, which the handbook also allows."
+        },
+        {
+          "printed": "Glass rod",
+          "kind": "glass_rod"
+        },
+        {
+          "printed": "Measuring cylinder",
+          "kind": "measuring_cylinder"
+        },
+        {
+          "printed": "Erlenmeyer flask",
+          "kind": "conical_flask"
+        }
+      ],
+      "facts": [
+        {
+          "text": "A milky distillate carries the cinnamon oil over with the steam.",
+          "source": 0,
+          "at": {
+            "sampleId": "cinnamon",
+            "testId": "distil"
+          },
+          "says": "cloudy|milky"
+        }
+      ]
+    },
+    {
+      "experimentNumber": 43,
+      "title": "Experiment 43: Preparation of biodiesel",
+      "printedTitle": "Preparation of biodiesel.",
+      "sources": [
+        {
+          "title": "RSC Education: making biodiesel",
+          "url": "https://edu.rsc.org/download?ac=15593"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Erlenmeyer flask (250 cm³)",
+          "kind": "conical_flask"
+        },
+        {
+          "printed": "Beaker (250 cm³)",
+          "kind": "beaker"
+        },
+        {
+          "printed": "Separatory funnel (250 cm³)",
+          "kind": "separating_funnel"
+        }
+      ],
+      "facts": [
+        {
+          "text": "Two layers form: biodiesel on top of glycerol.",
+          "source": 0,
+          "at": {
+            "sampleId": "oil",
+            "testId": "transesterify"
+          },
+          "visuals": [
+            "two_layers"
+          ],
+          "match": {
+            "all": [
+              "vegetable oil|cooking oil|biodiesel",
+              "methanol|methoxide|biodiesel|transesterification"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "experimentNumber": 44,
+      "title": "Experiment 44: Percentage of acetic acid in vinegar",
+      "printedTitle": "Determination of the percentage of aacetic acid in Vineger.",
+      "sources": [
+        {
+          "title": "RSC Education: microscale titration",
+          "url": "https://edu.rsc.org/experiments/microscale-titration-11-16-years/4020614.article"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Burette",
+          "kind": "burette"
+        },
+        {
+          "printed": "Titration flasks",
+          "kind": "conical_flask"
+        },
+        {
+          "printed": "Pipet",
+          "kind": "pipette"
+        },
+        {
+          "printed": "Small funnel",
+          "kind": "funnel"
+        },
+        {
+          "printed": "Beakers",
+          "kind": "beaker"
+        }
+      ],
+      "facts": [
+        {
+          "text": "Phenolphthalein turns permanently pale pink at the end point.",
+          "source": 0,
+          "at": {
+            "sampleId": "vinegar",
+            "testId": "titrate"
+          },
+          "colours": [
+            "pale_pink",
+            "pink"
+          ],
+          "match": {
+            "all": [
+              "vinegar|acetic acid|ethanoic acid",
+              "titrate|titration"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "experimentNumber": 45,
+      "title": "Experiment 45: Dissolved oxygen in water by the Winkler method",
+      "printedTitle": "Determination of dissolved oxygen level in water by Winkler",
+      "sources": [
+        {
+          "title": "Wikipedia: Winkler test for dissolved oxygen",
+          "url": "https://en.wikipedia.org/wiki/Winkler_method"
+        },
+        {
+          "title": "SERC Carleton: dissolved oxygen by titration",
+          "url": "https://serc.carleton.edu/microbelife/research_methods/environ_sampling/oxygen.html"
+        }
+      ],
+      "equipment": [
+        {
+          "printed": "Dark colour stoppered bottles",
+          "kind": "stoppered_bottle"
+        },
+        {
+          "printed": "Calibrated pipettes",
+          "kind": "pipette"
+        },
+        {
+          "printed": "Titration flasks",
+          "kind": "conical_flask"
+        },
+        {
+          "printed": "Beakers",
+          "kind": "beaker"
+        }
+      ],
+      "facts": [
+        {
+          "text": "A brown precipitate fixes the oxygen.",
+          "source": 0,
+          "at": {
+            "sampleId": "tap_water",
+            "testId": "winkler",
+            "stepId": "fix"
+          },
+          "solids": [
+            "brown",
+            "dark_brown",
+            "orange",
+            "pale_brown"
+          ],
+          "visuals": [
+            "precipitate"
+          ]
+        },
+        {
+          "text": "The blue starch colour disappears at the end point.",
+          "source": 1,
+          "at": {
+            "sampleId": "tap_water",
+            "testId": "winkler"
+          },
+          "colours": [
+            "clear"
+          ],
+          "match": {
+            "all": [
+              "winkler|dissolved oxygen",
+              "thiosulfate|thiosulphate|winkler"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

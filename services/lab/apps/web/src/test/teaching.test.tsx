@@ -1,109 +1,82 @@
-import { preparePractical, reflectAndReport, stageButton } from './practical-journey-helpers';
+import { finishTrial, openTab, startPractical, tx } from './practical-helpers';
 import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { I18nextProvider } from 'react-i18next';
 import type { TeachingDefinition, TeachingRecord } from '@vlab/contracts';
 import { teachingPractice } from '../engine/localAdapter';
-import { resources, createI18n } from '../i18n';
+import { createI18n } from '../i18n';
 import { makeStore, renderApp } from './helpers';
 import { StoreProvider } from '../store/StoreProvider';
 import { SimulationAuthor } from '../admin/SimulationAuthor';
 import type { AdminClient } from '../admin/adminClient';
 
 afterEach(cleanup);
-const en = resources.en.translation;
-const tx = (key: string) => en[key]!;
-const runStep = async (
-  user: ReturnType<typeof userEvent.setup>,
-  d: TeachingDefinition,
-  index: number,
-) => {
-  const step = d.tests[0]!.steps[index]!;
-  const tool = d.apparatus.find((a) => a.id === step.apparatusId)!;
-  const n = d.apparatus.indexOf(tool) + 1;
-  await user.click(screen.getByRole('button', { name: `${n}. ${tool.label.en}` }));
-  await user.click(screen.getByRole('button', { name: tx('teaching.perform_step') }));
-};
 
 describe('teaching workspaces', () => {
-  it.each(teachingPractice.bundled)(
-    '$id opens its own bilingual guide and apparatus controls',
-    async (d) => {
-      const store = makeStore();
-      const original = store.getState().engine;
-      store.getState().openTeaching(d);
-      const { user } = renderApp(store);
-      await screen.findByRole('heading', { level: 1, name: d.title.en });
-      expect(screen.getByText(d.limitations.en)).toBeVisible();
-      await preparePractical(user);
-      expect(screen.getByRole('img', { name: tx('teaching.scene2d') })).toBeVisible();
-      expect(store.getState().teaching.runs[`${d.id}@${d.revision}`]!.safety).toBe(true);
-      act(() => store.getState().setLocale('si'));
-      expect(screen.getByRole('heading', { level: 1, name: d.title.si })).toBeVisible();
-      expect(store.getState().engine).toBe(original);
-      expect(store.getState().teaching.runs[`${d.id}@${d.revision}`]!.sequence).toBe(1);
-    },
-  );
-  it('requires correct apparatus and cold-bath readings, then records exact notes', async () => {
+  it.each(teachingPractice.bundled)('$id can be completed on the guided bench', async (d) => {
+    const store = makeStore();
+    const original = store.getState().engine;
+    store.getState().openTeaching(d);
+    const { user } = renderApp(store);
+    await screen.findByRole('heading', { level: 1, name: d.title.en });
+    await startPractical(user);
+    await finishTrial(user);
+    const run = store.getState().teaching.runs[`${d.id}@${d.revision}`]!;
+    expect(run.trials).toHaveLength(1);
+    act(() => store.getState().setLocale('si'));
+    expect(screen.getByRole('heading', { level: 1, name: d.title.si })).toBeVisible();
+    expect(store.getState().engine).toBe(original);
+  });
+
+  it('refuses a bath that is too warm, then records exact notes in the report', async () => {
     const d = teachingPractice.bundled.find((d) => d.experimentNumber === 29)!;
     const store = makeStore();
     store.getState().openTeaching(d);
     const { user } = renderApp(store);
-    await screen.findByRole('heading', { level: 1, name: d.title.en });
-    await preparePractical(user);
-    await user.click(screen.getByRole('button', { name: /^Set up / }));
-    let temperature = screen.getByRole('spinbutton');
-    await user.type(temperature, '12');
-    await user.click(screen.getByRole('button', { name: tx('ui.practice.save_settings') }));
-    await runStep(user, d, 0);
+    await startPractical(user);
+    while (!screen.queryByRole('spinbutton'))
+      await user.click(screen.getByRole('button', { name: tx('practical.do_step') }));
+    const key = `${d.id}@${d.revision}`;
+    const before = store.getState().teaching.runs[key]!.step;
+    const bath = screen.getByRole('spinbutton');
+    await user.clear(bath);
+    await user.type(bath, '12');
+    await user.click(screen.getByRole('button', { name: tx('practical.do_step') }));
     expect(screen.getByRole('alert')).toHaveTextContent(tx('teaching.error.temperature'));
-    await user.click(screen.getByRole('button', { name: /^Set up / }));
-    temperature = screen.getByRole('spinbutton');
-    await user.clear(temperature);
-    await user.type(temperature, '2');
-    await user.click(screen.getByRole('button', { name: tx('ui.practice.save_settings') }));
-    for (let i = 0; i < d.tests[0]!.steps.length; i++) await runStep(user, d, i);
-    await user.click(screen.getByRole('button', { name: tx('labs.record') }));
-    await user.click(stageButton('notebook'));
-    await user.type(screen.getByLabelText(tx('labs.notes')), 'Exact text. සිංහල');
-    await user.click(stageButton('workbench'));
-    await user.click(screen.getByRole('button', { name: tx('labs.finish') }));
-    await reflectAndReport(user);
+    expect(store.getState().teaching.runs[key]!.step).toBe(before);
+    await finishTrial(user);
+    await user.type(
+      (await openTab(user, 'notes')).getByLabelText(tx('labs.notes')),
+      'Exact text. සිංහල',
+    );
+    await openTab(user, 'steps');
+    await user.click(screen.getByRole('button', { name: tx('practical.finish') }));
     expect(screen.getByText(d.outcomes[0]!.observation.en)).toBeVisible();
     expect(screen.getByText('Exact text. සිංහල')).toBeVisible();
   });
-  it('starts all kinetics fields blank and calculates only from entered times', async () => {
+
+  it('starts kinetics times blank and calculates only from the recorded times', async () => {
     const d = teachingPractice.bundled.find((d) => d.experimentNumber === 30)!;
     const store = makeStore();
     store.getState().openTeaching(d);
     const { user } = renderApp(store);
-    await screen.findByRole('heading', { level: 1, name: d.title.en });
-    await preparePractical(user);
-    await runStep(user, d, 0);
-    await runStep(user, d, 1);
-    await runStep(user, d, 2);
-    expect(screen.getByRole('alert')).toHaveTextContent(tx('teaching.error.measurements'));
-    await user.click(screen.getByRole('button', { name: /^Set up / }));
-    let inputs = screen.getAllByRole('spinbutton');
+    await startPractical(user);
+    while (!screen.queryAllByRole('spinbutton').length)
+      await user.click(screen.getByRole('button', { name: tx('practical.do_step') }));
+    const inputs = screen.getAllByRole('spinbutton');
     expect(inputs).toHaveLength(5);
     for (const input of inputs) expect(input).toHaveValue(null);
+    expect(screen.getByRole('button', { name: tx('practical.do_step') })).toBeDisabled();
     for (const [i, c] of d.concentrationsMolDm3.entries())
       await user.type(inputs[i]!, String(100 / c));
-    await user.click(screen.getByRole('button', { name: tx('ui.practice.save_settings') }));
-    await runStep(user, d, 2);
-    await runStep(user, d, 3);
+    await user.tab();
+    while (!screen.queryByRole('heading', { name: tx('practical.trial_done') }))
+      await user.click(screen.getByRole('button', { name: tx('practical.do_step') }));
     expect(screen.getByRole('table')).toBeVisible();
-    expect(screen.getByText(/Estimated concentration order: 1.0000/)).toBeVisible();
-    await user.click(screen.getByRole('button', { name: /^Set up / }));
-    inputs = screen.getAllByRole('spinbutton');
-    await user.clear(inputs[0]!);
-    await user.type(inputs[0]!, '200');
-    await user.click(screen.getByRole('button', { name: tx('ui.practice.save_settings') }));
-    await user.click(screen.getByRole('button', { name: tx('labs.record') }));
-    const saved = store.getState().teaching.runs[`${d.id}@${d.revision}`]!.trials[0]!;
-    expect(saved.measurements['1']).toBe(200);
-    expect(screen.queryByRole('button', { name: /^Set up / })).toBeNull();
+    expect(screen.getByText(/Estimated concentration order/).parentElement).toHaveTextContent(
+      /1(\.0+)?\b/,
+    );
   });
 });
 

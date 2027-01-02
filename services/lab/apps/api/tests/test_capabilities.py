@@ -21,12 +21,11 @@ from tests.conftest import FakeClock, create_request, make_settings
 CONTENT = REPO_ROOT / "content"
 
 
-def test_the_published_registry_gives_exp4_every_mode_and_bounded_models_guided_only() -> None:
+def test_the_published_registry_gives_every_handbook_practical_every_mode() -> None:
     modes = load_modes(CONTENT)
 
-    assert modes[4] == ("automatic", "guided", "manual")
-    assert all(modes[n] == ("guided",) for n in [*range(1, 4), *range(5, 31)])
-    assert 36 not in modes  # reserved for the next milestone; nothing is offered
+    assert sorted(modes) == list(range(1, 46))
+    assert all(offered == ("automatic", "guided", "manual") for offered in modes.values())
 
 
 def test_the_experiment_list_offers_the_registry_modes(client: TestClient) -> None:

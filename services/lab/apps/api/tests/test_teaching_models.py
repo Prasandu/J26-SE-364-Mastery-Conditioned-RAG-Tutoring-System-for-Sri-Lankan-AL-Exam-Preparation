@@ -15,15 +15,19 @@ from app.settings import REPO_ROOT, Settings
 from .test_admin_access import admin_settings
 from .test_admin_api import BASE, LOCAL
 
-DEFINITIONS: list[dict[str, Any]] = json.loads(
-    (REPO_ROOT / "content/experiments/teaching/handbook21-30.v1.json").read_text(encoding="utf-8")
-)
+DEFINITIONS: list[dict[str, Any]] = [
+    definition
+    for name in ("handbook21-30.v1.json", "handbook31-45.v1.json")
+    for definition in json.loads(
+        (REPO_ROOT / "content/experiments/teaching" / name).read_text(encoding="utf-8")
+    )
+]
 ROOT = "/admin/dev/simulation-models"
 
 
 def package() -> dict[str, Any]:
     d = copy.deepcopy(DEFINITIONS[0])
-    d.update(id="local-complex-comparison", experimentNumber=31)
+    d.update(id="local-complex-comparison", experimentNumber=46)
     return d
 
 
@@ -99,7 +103,7 @@ def test_optimistic_versions_and_identity_are_enforced(local: TestClient) -> Non
         == 422
     )
     assert local.post(ROOT, json={"expectedVersion": None, "definition": d}).status_code == 409
-    d["experimentNumber"] = 32
+    d["experimentNumber"] = 47
     assert (
         local.put(f"{ROOT}/{r['id']}", json={"expectedVersion": 1, "definition": d}).status_code
         == 422

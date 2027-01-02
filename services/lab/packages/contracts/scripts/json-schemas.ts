@@ -55,6 +55,12 @@ import {
   SessionInitSchema,
   SimulationStateSchema,
   SourceRegistrySchema,
+  KnowledgeDocumentRequestSchema,
+  PracticalAddRequestSchema,
+  PracticalDocumentSchema,
+  PracticalPreviewSchema,
+  PracticalReadRequestSchema,
+  PublishedPracticalsSchema,
 } from '../src';
 
 /** JSON Schemas consumed by the API (Pydantic contract tests) and any non-TS client. */
@@ -64,6 +70,12 @@ export const SCHEMAS = {
   'api-teaching-save.v1.json': TeachingSaveSchema,
   'api-teaching-activate.v1.json': TeachingActivateSchema,
   'api-teaching-deactivate.v1.json': TeachingDeactivateSchema,
+  'api-practical-document.v1.json': PracticalDocumentSchema,
+  'api-practical-preview.v1.json': PracticalPreviewSchema,
+  'api-practical-read-request.v1.json': PracticalReadRequestSchema,
+  'api-practical-add-request.v1.json': PracticalAddRequestSchema,
+  'api-knowledge-document-request.v1.json': KnowledgeDocumentRequestSchema,
+  'api-published-practicals.v1.json': PublishedPracticalsSchema,
   'experiment-definition.v1.json': ExperimentDefinitionSchema,
   'assessment-definition.v1.json': AssessmentDefinitionSchema,
   'source-registry.v1.json': SourceRegistrySchema,

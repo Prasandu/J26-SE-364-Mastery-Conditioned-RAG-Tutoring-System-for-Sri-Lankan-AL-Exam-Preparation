@@ -1,5 +1,6 @@
 import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { AdminClient } from '../admin/adminClient';
 import { App } from '../App';
 import type { EngineAdapter } from '../engine/adapter';
 import { createLocalEngineAdapter } from '../engine/localAdapter';
@@ -56,8 +57,11 @@ export const onTab = (store: SessionStore, tab: WorkbenchTab): SessionStore => {
   return store;
 };
 
-export const renderApp = (store: SessionStore = makeStore()) => {
+export const renderApp = (
+  store: SessionStore = makeStore(),
+  adminClient: AdminClient | null = null,
+) => {
   const user = userEvent.setup();
-  const utils = render(<App store={store} />);
+  const utils = render(<App store={store} adminClient={adminClient} />);
   return { store, user, ...utils };
 };

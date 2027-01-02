@@ -15,3 +15,4 @@ export * from './admin';
 export * from './titration';
 export * from './titrationCalculations';
 export * from './teaching';
+export * from './practicalImport';

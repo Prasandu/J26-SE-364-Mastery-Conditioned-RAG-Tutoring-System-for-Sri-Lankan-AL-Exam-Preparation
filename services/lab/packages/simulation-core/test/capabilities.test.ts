@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import raw from '../../../content/experiments/teaching/handbook21-30.v1.json';
+import handbook21to30 from '../../../content/experiments/teaching/handbook21-30.v1.json';
+import handbook31to45 from '../../../content/experiments/teaching/handbook31-45.v1.json';
 import {
   buildCapabilityRegistry,
   calculateHandbook,
@@ -29,7 +30,7 @@ import { ctx } from './helpers';
  * engines themselves and that no entry claims more than its engine does.
  */
 
-const teaching = raw.map(parseTeachingDefinition);
+const teaching = [...handbook21to30, ...handbook31to45].map(parseTeachingDefinition);
 const registry = buildCapabilityRegistry({
   full: [{ definition: ctx.definition, assessment: ctx.assessment }],
   teaching,
@@ -37,9 +38,9 @@ const registry = buildCapabilityRegistry({
 const entry = (n: number) => capabilityFor(registry, n)!;
 
 describe('practical capability registry', () => {
-  it('has exactly one entry for each practical with a simulation: 1-30', () => {
+  it('has exactly one entry for each practical with a simulation: 1-45', () => {
     expect(registry.map((c) => c.experimentNumber)).toEqual(
-      Array.from({ length: 30 }, (_, i) => i + 1),
+      Array.from({ length: 45 }, (_, i) => i + 1),
     );
     expect(new Set(registry.map((c) => c.registryVersion))).toEqual(
       new Set([CAPABILITY_REGISTRY_VERSION]),
@@ -73,16 +74,15 @@ describe('practical capability registry', () => {
     expect(exp4.handbookPages).toEqual(expect.arrayContaining([9, 16, 29, 30]));
   });
 
-  it('offers bounded handbook models in guided practice only, and says what they leave out', () => {
+  it('offers bounded handbook models in every mode, and says what they leave out', () => {
     for (const n of [1, 2, 3, ...Array.from({ length: 16 }, (_, i) => i + 5)]) {
       const c = entry(n);
       expect(c.engine).toBe('bounded_model');
-      expect(c.modes).toEqual(['guided']);
+      expect(c.modes).toEqual(['automatic', 'guided', 'manual']);
       expect(c.guidanceLevels).toEqual([]);
       expect(c.unsupported).toEqual(
         expect.arrayContaining([
-          'automatic_mode',
-          'manual_mode',
+          'guidance_levels',
           'competency_estimate',
           'server_session',
           'predicted_measurements',
@@ -148,18 +148,21 @@ describe('practical capability registry', () => {
     expect(entry(1).safety).not.toContain('engine.refuses_dangerous_combinations');
   });
 
-  it('describes teaching templates 21-30 from their definitions', () => {
+  it('describes teaching templates 21-45 from their definitions', () => {
     for (const d of teaching) {
       const c = entry(d.experimentNumber);
       expect(c.engine).toBe('teaching_template');
       expect(c.engineVersion).toBe(`${d.id}@r${d.revision}`);
-      expect(c.modes).toEqual(['guided']);
+      expect(c.modes).toEqual(['automatic', 'guided', 'manual']);
       expect(c.apparatus).toEqual(d.apparatus.map((a) => a.id));
       expect(c.observations).toHaveLength(d.outcomes.length);
       expect(c.limitation).toEqual({ text: d.limitations });
-      expect(c.calculations).toEqual(
-        d.template === 'fixed_volume_kinetics' ? ['kinetics.rate_from_time'] : [],
-      );
+      expect(c.calculations).toEqual([
+        ...(d.template === 'fixed_volume_kinetics' ? ['kinetics.rate_from_time'] : []),
+        ...(d.results ?? []).map((r) => r.id),
+      ]);
+      const simulated = Boolean(d.readings?.length) || d.tests.some((x) => x.simulatedTimesS);
+      expect(c.unsupported.includes('predicted_measurements')).toBe(!simulated);
     }
   });
 
@@ -177,9 +180,8 @@ describe('practical capability registry', () => {
     const bounded = capabilityForHandbookModel(handbookModels.get(1)!);
     const overclaim: PracticalCapability = {
       ...bounded,
-      unsupported: bounded.unsupported.filter(
-        (u) => u !== 'manual_mode' && u !== 'competency_estimate',
-      ),
+      modes: ['guided'],
+      unsupported: bounded.unsupported.filter((u) => u !== 'competency_estimate'),
       assessment: { ...bounded.assessment, competencyEstimate: true },
     };
     expect(capabilityIssues(overclaim)).toEqual(

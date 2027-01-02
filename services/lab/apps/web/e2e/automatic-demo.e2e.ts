@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { en, shot, openSection } from './helpers';
+import { en, shot, openSection, openDetailedMode } from './helpers';
 
 /**
  * Automatic mode, which had no end-to-end coverage. Every step is the engine's own
@@ -19,7 +19,7 @@ test('automatic demonstration runs from the initial state to completion', async 
   await page.setViewportSize({ width: 1440, height: 900 });
 
   await page.goto('/');
-  await page.getByRole('button', { name: en('ui.nav.manual_lab') }).click();
+  await openDetailedMode(page);
   await page.locator('#mode-automatic').check();
 
   // Watching is not acting: the safety acknowledgement is not demanded before Start.

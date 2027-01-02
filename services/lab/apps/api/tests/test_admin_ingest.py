@@ -219,3 +219,36 @@ def test_subscript_digits_are_rejoined_not_dropped(tmp_path: Path) -> None:
     [candidate] = extract_practicals(run(pdf_bytes(tmp_path, pages)).pages)
     assert "Volumetric flask (250 cm³)" in candidate.fields["apparatus"]
     assert "Na₂CO₃(s)" in candidate.fields["chemicals"]
+
+
+def test_titles_that_wrap_over_lines_are_read_in_full(tmp_path: Path) -> None:
+    pages = [
+        ["Experiment 3: Identification of ions with acid and", "ammonia solution", "Aims:",
+         "1. To identify the ions", "End of page."],
+        ["Experiment 4: Oxygen level in water by Winkler", "method", "Aim:", "To find the level",
+         "End of page."],
+        ["Experiment 5: Reactions of salts with", "NaOH and NH3Aims:", "1. To see the colours",
+         "End of page."],
+        ["Experiment 6: Without sections", "This line is ordinary text.", "End of page."],
+    ]  # fmt: skip
+    found = extract_practicals(run(pdf_bytes(tmp_path, pages)).pages)
+    assert [c.title for c in found] == [
+        "Identification of ions with acid and ammonia solution",
+        "Oxygen level in water by Winkler method",
+        "Reactions of salts with NaOH and NH3",
+        "Without sections",
+    ]
+    assert found[2].fields["aims"][0].startswith("To see the colours")
+
+
+def test_a_page_without_the_running_unit_header_has_an_unknown_unit(tmp_path: Path) -> None:
+    pages = [
+        ["Unit 05 - Energetics", "Experiment 1: First", "Aims:", "1. To start", "More text."],
+        ["Unit 05 - Energetics", "Procedure:", "1. Mix the solutions.", "More text."],
+        ["Experiment 2: Second", "Aims:", "1. To continue", "More text."],
+        ["Unit 11 Chemical kinetics", "Experiment 3: Third", "Aims:", "1. To end", "More text."],
+    ]
+    found = extract_practicals(run(pdf_bytes(tmp_path, pages)).pages)
+    assert [c.syllabus_unit for c in found] == [
+        "Unit 05 – Energetics", None, "Unit 11 – Chemical kinetics"
+    ]  # fmt: skip

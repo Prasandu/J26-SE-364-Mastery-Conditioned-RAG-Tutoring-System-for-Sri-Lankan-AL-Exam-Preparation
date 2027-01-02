@@ -101,30 +101,29 @@ describe('practical library', () => {
     const store = makeStore();
     store.getState().navigate('library');
     const { user } = renderApp(store);
-    expect(await screen.findByText(tx('ui.card.runnable'))).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Open practical 4' })).toBeInTheDocument();
     const search = screen.getByLabelText(tx('ui.library.search_label'));
     await user.type(search, 'titration of oxalic acid');
     expect(screen.getByText(tx('ui.library.no_match_title'))).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: tx('ui.card.start') })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Open practical 4' })).toBeNull();
     await user.click(screen.getByRole('button', { name: tx('ui.library.clear_filters') }));
     expect(search).toHaveValue('');
     await user.type(search, '4');
-    expect(screen.getByRole('button', { name: tx('ui.card.start') })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Open practical 4' })).toBeInTheDocument();
     const unit = screen.getByLabelText(tx('ui.library.unit_filter'));
     expect(within(unit).getByRole('option', { name: tx('exp04.unit.title') })).toBeInTheDocument();
     await user.selectOptions(unit, '3');
-    expect(screen.getByRole('button', { name: tx('ui.card.start') })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Open practical 4' })).toBeInTheDocument();
   });
 
-  it('cards show unit, modes and languages with the draft Sinhala marker, and no duration', async () => {
+  it('cards show unit and modes, and no duration', async () => {
     const store = makeStore();
     store.getState().navigate('library');
     renderApp(store);
     const card = await screen.findByRole('article', { name: tx('exp04.title') });
     expect(within(card).getByText(tx('exp04.unit.title'))).toBeInTheDocument();
     for (const m of ['automatic', 'guided', 'manual'])
-      expect(within(card).getByText(tx(`ui.mode.${m}.title`))).toBeInTheDocument();
-    expect(within(card).getByText(new RegExp(tx('ui.card.draft')))).toBeInTheDocument();
+      expect(within(card).getByText(tx(`practical.mode.${m}`))).toBeInTheDocument();
     expect(card.textContent).not.toMatch(/minute|duration/i);
   });
 
@@ -149,7 +148,7 @@ describe('practical library', () => {
     fail = false;
     await user.click(screen.getByRole('button', { name: tx('ui.connection.retry') }));
     release();
-    expect(await screen.findByRole('button', { name: tx('ui.card.start') })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Open practical 4' })).toBeInTheDocument();
   });
 
   it('shows an empty state when nothing is published', async () => {

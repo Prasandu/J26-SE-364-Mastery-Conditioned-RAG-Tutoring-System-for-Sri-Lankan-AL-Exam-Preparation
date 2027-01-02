@@ -74,6 +74,19 @@ class Settings(BaseSettings):
     #: Optional AI help for extraction. Local only by design: disabled (default) | ollama (needs
     #: LAB_OLLAMA_MODEL) | fake (tests). External providers are deliberately not an option.
     admin_extraction_assist: Literal["disabled", "ollama", "fake"] = "disabled"
+    #: AI services that read practicals from an uploaded PDF, tried in this order. The text of the
+    #: chosen practical is sent to them. Empty: read without AI, and ask about what is unclear.
+    practical_readers: list[Literal["gemini", "groq"]] = []
+    practical_reader_timeout_seconds: float = Field(default=75.0, gt=0, le=180)
+    #: Server-side only; never logged, returned or sent to the client.
+    gemini_api_key: SecretStr | None = Field(
+        default=None, validation_alias=AliasChoices("GEMINI_API_KEY", "LAB_GEMINI_API_KEY")
+    )
+    gemini_model: str | None = Field(
+        default=None,
+        pattern=r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,63}$",
+        validation_alias=AliasChoices("LAB_GEMINI_MODEL", "GEMINI_MODEL"),
+    )
     #: Knowledge-base store shared by the assistant and the admin knowledge feed:
     #: memory (private files under knowledge_data_dir / admin_data_dir) | postgres (pgvector).
     knowledge_repository: Literal["memory", "postgres"] = "memory"
@@ -188,6 +201,18 @@ class Settings(BaseSettings):
                 )
         if self.admin_extraction_assist == "fake" and self.environment != "test":
             raise ConfigurationError("The fake extraction assistant is only allowed in tests")
+        if "gemini" in self.practical_readers and not (
+            self.gemini_model and _secret(self.gemini_api_key)
+        ):
+            raise ConfigurationError(
+                "GEMINI_API_KEY and GEMINI_MODEL are required for LAB_PRACTICAL_READERS=gemini"
+            )
+        if "groq" in self.practical_readers and not (
+            self.groq_model and _secret(self.groq_api_key)
+        ):
+            raise ConfigurationError(
+                "GROQ_API_KEY and LAB_GROQ_MODEL are required for LAB_PRACTICAL_READERS=groq"
+            )
         needs_db = []
         if self.admin_repository == "postgres":
             needs_db.append("LAB_ADMIN_REPOSITORY")

@@ -1,4 +1,4 @@
-import { preparePractical, reflectAndReport, stageButton } from './practical-journey-helpers';
+import { finishTrial, openTab, startPractical, tx } from './practical-helpers';
 import { act, cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { calculateHandbook, handbookModels, initialHandbookRun } from '@vlab/simulation-core';
@@ -37,48 +37,32 @@ describe('handbook model integration', () => {
   });
 
   it.each([...handbookModels.keys()])(
-    'opens practical %i without replacing Experiment 4 engine state',
+    'completes practical %i on the guided bench without touching the Experiment 4 engine',
     async (number) => {
       const store = makeStore();
       const legacy = store.getState().engine;
       store.getState().openHandbookLab(number);
       const { user } = renderApp(store);
-      await screen.findByRole('heading', { name: en['ui.journey.overview']! });
-      await preparePractical(user);
-      await screen.findByRole('img');
-      expect(
-        screen.getByRole('button', {
-          name: new RegExp(
-            en[`labs.action.${handbookModels.get(number)!.steps[0]}`]!.replace(
-              /[.*+?^${}()|[\]\\]/g,
-              '\\$&',
-            ),
-          ),
-        }),
-      ).toBeEnabled();
+      await startPractical(user);
+      await finishTrial(user);
+      const run = store.getState().handbookLab.runs[number]!;
+      expect(run.trials).toHaveLength(1);
+      expect(run.step).toBe(handbookModels.get(number)!.steps.length);
       expect(store.getState().engine).toBe(legacy);
-      expect(store.getState().view).toBe('handbook_lab');
     },
   );
 
-  it('runs synthetic calorimetry, records labelled readings, and preserves exact notes on revisit', async () => {
+  it('labels synthetic calorimetry, keeps exact notes and prints them in the report', async () => {
     const store = makeStore();
     store.getState().openHandbookLab(7);
     const { user } = renderApp(store);
-    await screen.findByRole('heading', { name: en['ui.journey.overview']! });
-    await preparePractical(user);
-    await screen.findByRole('img');
-    expect(screen.getByText(en['labs.synthetic_notice']!)).toBeVisible();
-    expect(screen.queryByLabelText(/Maximum mixture temperature/)).toBeNull();
-    for (const id of handbookModels.get(7)!.steps)
-      await user.click(screen.getByRole('button', { name: new RegExp(en[`labs.action.${id}`]!) }));
-    await user.click(screen.getByRole('button', { name: en['labs.record']! }));
-    await user.click(stageButton('notebook'));
-    await user.type(screen.getByLabelText(en['labs.notes']!), 'My exact text. සිංහල');
-    await user.click(stageButton('workbench'));
-    await user.click(screen.getByRole('button', { name: en['labs.finish']! }));
-    await reflectAndReport(user);
-    expect(screen.getByText(en['labs.choice.practice_dataset']!)).toBeVisible();
+    await startPractical(user);
+    expect((await openTab(user, 'guide')).getByText(en['labs.synthetic_notice']!)).toBeVisible();
+    await finishTrial(user);
+    const notes = await openTab(user, 'notes');
+    await user.type(notes.getByLabelText(en['labs.notes']!), 'My exact text. සිංහල');
+    await openTab(user, 'results');
+    await user.click(screen.getByRole('button', { name: tx('practical.finish') }));
     expect(screen.getByText('My exact text. සිංහල')).toBeVisible();
     act(() => {
       store.getState().navigate('library');

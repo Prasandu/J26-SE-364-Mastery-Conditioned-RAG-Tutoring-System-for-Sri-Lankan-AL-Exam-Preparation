@@ -4,7 +4,9 @@ export * from './fingerprint';
 export * from './context';
 export * from './registry';
 export * from './handbookLab';
+export * from './solutionPractice';
 export * from './teaching';
+export * from './reactions';
 export * from './capabilities';
 export {
   achievedConcentration,

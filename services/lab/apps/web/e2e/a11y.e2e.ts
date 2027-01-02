@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { en, startExperiment } from './helpers';
+import { en, startExperiment, openDetailed } from './helpers';
 
 /**
  * Accessibility checks the project has actually been bitten by, written without pulling in an
@@ -75,7 +75,7 @@ test('student pages: every control is named and names are unambiguous', async ({
   await audit(page, 'dashboard');
   await page.getByRole('button', { name: en('ui.nav.library') }).click();
   await audit(page, 'library');
-  await page.getByRole('button', { name: en('ui.card.start') }).click();
+  await openDetailed(page);
   await audit(page, 'overview');
   await page.getByRole('button', { name: en('ui.nav.to_prelab') }).click();
   await audit(page, 'pre-lab');

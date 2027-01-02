@@ -84,7 +84,6 @@ const BOUNDED_GAPS: readonly UnsupportedFeature[] = [
   'competency_estimate',
   'written_answer_checking',
   'server_session',
-  'predicted_measurements',
 ];
 
 /** Experiment 4 and any later practical built on a registered ExperimentDefinition handler. */
@@ -185,7 +184,7 @@ export function capabilityForHandbookModel(model: HandbookModel): PracticalCapab
     experimentNumber: model.number,
     engine: 'bounded_model',
     engineVersion: `handbook-model-${model.number}@${model.version}`,
-    modes: ['guided'],
+    modes: ALL_MODES,
     guidanceLevels: [],
     objectives: entry ? [entry.aimKey] : [],
     apparatus: [],
@@ -206,7 +205,12 @@ export function capabilityForHandbookModel(model: HandbookModel): PracticalCapab
       preLabQuestions: questions?.preLab.length ?? 0,
       postLabQuestions: questions?.postLab.length ?? 0,
     },
-    unsupported: [...modeGaps(['guided'], []), ...BOUNDED_GAPS, 'itemised_apparatus'],
+    unsupported: [
+      ...modeGaps(ALL_MODES, []),
+      ...BOUNDED_GAPS,
+      'predicted_measurements',
+      'itemised_apparatus',
+    ],
     limitation: { key: model.scopeKey },
     handbookPages: sorted(model.handbookPages),
     results: 'deterministic_engine',
@@ -215,12 +219,16 @@ export function capabilityForHandbookModel(model: HandbookModel): PracticalCapab
 
 export function capabilityForTeaching(definition: TeachingDefinition): PracticalCapability {
   const prefix = definition.id;
+  const readings = definition.readings ?? [];
+  /** The definition carries labelled simulated instrument values. */
+  const simulated = readings.length > 0 || definition.tests.some((t) => t.simulatedTimesS);
+  const kinetics = definition.template === 'fixed_volume_kinetics';
   return {
     registryVersion: CAPABILITY_REGISTRY_VERSION,
     experimentNumber: definition.experimentNumber,
     engine: 'teaching_template',
     engineVersion: `${definition.id}@r${definition.revision}`,
-    modes: ['guided'],
+    modes: ALL_MODES,
     guidanceLevels: [],
     objectives: definition.aims.map((_, index) => `${prefix}.aim.${index}`),
     apparatus: definition.apparatus.map((a) => a.id),
@@ -231,13 +239,15 @@ export function capabilityForTeaching(definition: TeachingDefinition): Practical
       ...definition.tests.flatMap((test) => test.steps.map((step) => step.id)),
       'record',
     ]),
-    inputs:
-      definition.template === 'fixed_volume_kinetics'
-        ? definition.concentrationsMolDm3.map((c) => `time_at_${c}_mol_dm3`)
-        : [],
+    inputs: [
+      ...(kinetics ? definition.concentrationsMolDm3.map((c) => `time_at_${c}_mol_dm3`) : []),
+      ...readings.map((r) => r.id),
+    ],
     safety: definition.safety.map((_, index) => `${prefix}.safety.${index}`),
-    calculations:
-      definition.template === 'fixed_volume_kinetics' ? ['kinetics.rate_from_time'] : [],
+    calculations: [
+      ...(kinetics ? ['kinetics.rate_from_time'] : []),
+      ...(definition.results ?? []).map((r) => r.id),
+    ],
     observations: definition.outcomes.map((o) => `${o.sampleId}+${o.testId}`),
     assessment: {
       competencyEstimate: false,
@@ -246,7 +256,11 @@ export function capabilityForTeaching(definition: TeachingDefinition): Practical
       preLabQuestions: definition.preLab.length,
       postLabQuestions: definition.postLab.length,
     },
-    unsupported: [...modeGaps(['guided'], []), ...BOUNDED_GAPS],
+    unsupported: [
+      ...modeGaps(ALL_MODES, []),
+      ...BOUNDED_GAPS,
+      ...(simulated ? [] : (['predicted_measurements'] as const)),
+    ],
     limitation: { text: definition.limitations },
     handbookPages: sorted(
       unique(

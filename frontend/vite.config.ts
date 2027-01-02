@@ -1,4 +1,5 @@
 /// <reference types="vitest/config" />
+import { Agent } from "node:http";
 import { fileURLToPath } from "node:url";
 
 import tailwindcss from "@tailwindcss/vite";
@@ -10,6 +11,13 @@ import { defineConfig } from "vite";
 // it: the lab then opens on this address as well. Start the lab with that base path:
 //   pnpm dev:web --base /lab-app/
 const LAB_DEV_SERVER = process.env.LAB_DEV_SERVER ?? "http://localhost:5174";
+// One lab page asks for hundreds of files at once. A new connection for each made Node give
+// up on some of them (250 ms limit per address), which left the lab blank: reuse a few.
+const labConnections = new Agent({
+  keepAlive: true,
+  maxSockets: 24,
+  autoSelectFamilyAttemptTimeout: 5000,
+});
 
 // The integrated web app for all four components (J26-SE-364).
 export default defineConfig({
@@ -26,7 +34,7 @@ export default defineConfig({
   server: {
     port: 5180,
     strictPort: true,
-    proxy: { "/lab-app": { target: LAB_DEV_SERVER, ws: true } },
+    proxy: { "/lab-app": { target: LAB_DEV_SERVER, ws: true, agent: labConnections } },
     // shared/contracts/topics.json lives outside this folder.
     fs: { allow: [".."] },
   },

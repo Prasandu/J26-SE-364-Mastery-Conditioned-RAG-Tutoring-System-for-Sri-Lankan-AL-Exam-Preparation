@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { en, openSection } from './helpers';
+import { en, openSection, openDetailedMode } from './helpers';
 
 /**
  * The practical report has to survive being printed or saved as a PDF — it is the artefact a
@@ -15,7 +15,7 @@ import { en, openSection } from './helpers';
 /** Drives automatic mode to a real submitted report — the fastest route to printable evidence. */
 const runToReport = async (page: Page) => {
   await page.goto('/');
-  await page.getByRole('button', { name: en('ui.nav.manual_lab') }).click();
+  await openDetailedMode(page);
   await page.locator('#mode-automatic').check();
   await page.getByRole('button', { name: en('ui.mode.start') }).click();
   await openSection(page, 'ui.side.protocol');

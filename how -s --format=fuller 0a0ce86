@@ -1,0 +1,22 @@
+d6748fe Secret scan: same result on CRLF checkouts, no self-matching fixtures; Phase 7 plan
+ac7da55 Platform journey across all four services; secret scan and dependency audit gates (Phases 5-6)
+cf58090 Lab: practical capability registry derived from each engine (LAB-011)
+17b0c30 Tutor: verified whiteboard on /tutor/ask with equation, table and text blocks (TUT-014 Mode A/C)
+7ce8fbf Lab web: sign in with the platform's Supabase and restore sessions (LAB-018)
+e3a551f Docs: next steps after S17-S21 (CI green on fe37314)
+fe37314 Lab: durable PostgreSQL sessions (SEC-004 / LAB-018 server side)
+58e3f4f Live Supabase verification: read-only verifier and go-live runbook
+8053022 C4 quotas and ownership, per-component service keys, C2->C3 sync worker
+7578873 Legacy AI marks: no AI-only decision is an official mark, at any confidence
+3881e1a Docs: operator approvals done and what still needs people or access
+9f7c30d Class rosters: teachers review only students in their classes
+6220d52 Legacy AI marks: send low-confidence AI decisions back to teachers
+cbc25da CI: let the support job resolve requests from PyPI
+d78b302 CI: one workflow for all four components (QA-004)
+87bb549 Frontend: one app for assessment, planner, tutor and the lab link
+eb41b0d Tutor/support: authenticated routes, verified teaching actions
+80d4f33 Planner: finalized-mark consumer, coverage planning, production guards
+5ae20e3 Assessment: owner checks, no generative marks, finalized-mark feed
+0aabd52 Lab API: verify Supabase sign-in tokens (LAB-018 backend)
+0a0ce86 Integrate the four components: shared contracts, DB smoke test, engineering records
+d9d40c9 Fix gitignore accidentally excluding all tests/ dirs, commit test suite

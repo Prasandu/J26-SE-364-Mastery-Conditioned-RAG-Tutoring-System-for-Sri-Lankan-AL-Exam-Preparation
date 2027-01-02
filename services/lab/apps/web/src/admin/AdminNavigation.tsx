@@ -7,6 +7,7 @@ const NAV: { group: string; items: { id: AdminSection; icon: IconName }[] }[] = 
   {
     group: 'admin.group.content',
     items: [
+      { id: 'add', icon: 'clipboard' },
       { id: 'overview', icon: 'layers' },
       { id: 'library', icon: 'book' },
       { id: 'simulations', icon: 'flask' },

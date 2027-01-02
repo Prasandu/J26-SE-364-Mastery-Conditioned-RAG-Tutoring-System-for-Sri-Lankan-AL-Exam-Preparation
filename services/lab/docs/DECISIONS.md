@@ -457,3 +457,90 @@ placement. See `docs/STATUS.md` "V2-F" for what changed and the tests run.
   presentation only, exactly like the V2-B/V2-C/V2-F work it builds on.
 - See `docs/STATUS.md` "V2-G" for the full file list, the width bug found and fixed during visual
   review, and the tests run.
+
+## D36 — One shared bench for every practical, and practicals from a PDF (2027-01-02)
+
+- **Shared bench.** Practicals 1–3, 5–45 and every added practical use one screen
+  (`apps/web/src/practical/`). The practical's deterministic engine decides what is accepted; the
+  bench only draws the accepted steps, in 2D and 3D from the same scene. Experiment 4 keeps its
+  full simulation. The three modes are shown as Watch, Guided and On my own.
+- **Watch uses a throwaway run**, so a demonstration never counts as the student's work.
+- **Saved practice** lives in the browser tab's session storage, tied to the signed-in student. It
+  is restored after a refresh and cleared when the tab closes or another student signs in.
+- **PDF reading: AI proposes, the PDF decides.** Gemini or Groq may propose steps, but the server
+  keeps one only when its quoted sentence is on the page and every number in it is on that page. An
+  observation that is not printed needs the same answer from both services and is marked as such to
+  the student. Anything else becomes a question for the person adding the practical. AI never
+  changes the simulation state, scores or outcomes.
+- **No separate review queue** for these practicals, at the user's request: the preview is the
+  check, and adding is a deliberate click. The older draft/review flow still exists.
+- **Unknown stays unknown.** When unit names are printed on every page, a page without one gives an
+  unknown unit (asked), not the previous page's unit.
+- **Privacy and cost.** With `LAB_PRACTICAL_READERS` set, the text of the chosen practical's pages
+  is sent to the named services and uses their quota. Default is `[]` (nothing is sent).
+- **Knowledge from a PDF** is embedded locally, checked against itself and then made active. Earlier
+  versions stay available for undo.
+- **Storage:** private files under `LAB_ADMIN_DATA_DIR`. `GET /practicals` is public and read-only
+  and returns finished practicals only, without document text or who added them.
+- **Limit:** adding needs the local development admin. It is not available in a deployed build.
+
+## D37 — Every practical is validated against an instrument register and named sources (2027-01-02)
+
+- **Cause.** A PDF import of Experiment 1 was drawn as a bottle of green liquid: the AI had to
+  choose from a list with no cathode ray tube or switch, and nothing compared its choice with the
+  instrument's own name.
+- **One register** (`content/library/instruments.v1.json`) says what each of the 62 instruments is
+  called, whether it holds liquid and which actions it can do. The contract, the web bench and the
+  API all read it. A definition whose instrument cannot do its step (`instrument_action`), or whose
+  result nothing on the bench can show (`visual_instrument`), is refused.
+- **One reference** (`content/validation/practical-checks.v1.json`) lists, for each of the 45
+  practicals, the equipment printed in the handbook (or why an item is not shown) and facts from
+  named web pages. `practical-checks.test.ts` compares both with what the lab actually shows.
+- **Imports** run the same rules (`apps/api/app/admin/practical_checks.py`): instrument names,
+  actions, equipment list, words against picture, then the reference. One clear answer is corrected
+  and reported; anything else is a question with its reason. Nothing is added while a question is
+  open, and plans saved before these checks must be previewed again.
+- **AI review.** A service that did not write the plan looks for mistakes. It can only raise
+  questions. An unprinted observation is settled by a matching reference or by two services that
+  agree, and students are told which.
+- **The handbook stays the source of truth.** The web pages are secondary: a difference is written
+  down in `SOURCE_MAP.md`, not silently changed.
+
+## D38 — Open bench: results worked out from what is in the vessel (2027-01-02)
+
+- **Cause.** Each practical stored one result per test, so changing an amount, a concentration or
+  the order changed nothing.
+- **One reaction engine** (`packages/simulation-core/src/reactions/`), pure and deterministic. It
+  keeps the amounts in the vessel and solves acid–base balance, complex formation, precipitation,
+  redox to the limiting reactant, gas escape and heat. No AI takes part.
+- **Checked against the practicals.** Tests require the stored handbook outcomes of the covered
+  practicals to come out of the calculation, and every equation to balance.
+- **Two ways in.** "Explore freely" in each practical that mixes chemicals
+  (`content/library/open-bench.v1.json`) and the **Open laboratory** from the library. The guided
+  steps, results and report of a practical are unchanged. Exploring is never marked.
+- **Says what it does not know.** Combinations that are not modelled are named on the screen. Heat
+  is given only when every enthalpy of formation is listed in the source.
+- **Saved as actions, not results.** Work is replayed through the engine when reopened.
+- **Unsafe mixtures** (sodium, potassium or calcium with acid) are refused with the reason.
+- **Graphics.** Still procedural, no model files. High detail bends light through liquids; a slow
+  device drops to basic detail by itself, and 2D shows the same state.
+
+## D39 — Practical 4 joins the shared bench; one arrangement rule for instruments (2027-01-02)
+
+- **Cause.** Practical 4 was built first, on its own engine, with five pages, a ten-stage protocol and
+  a seven-part notebook. The other 44 use one start screen, one bench and one report.
+- **One flow for all 45.** Practical 4 now opens in the same screens: eleven steps, one action each.
+  Its results still come from the full Experiment 4 engine, replayed from the student's choices
+  (`packages/simulation-core/src/solutionPractice.ts`); nothing is stored as a fixed answer.
+- **Choices, not blocks.** Mass, flask, rinsing, water, eye level, mixing and label are chosen by the
+  student and start empty. A wrong choice is carried out, and the result says what to do better and
+  why. Guided mode has a closed "Need help?"; On my own has none.
+- **The detailed version stays** one link away on the start screen, because marks, notebook and
+  evidence reports depend on it. The header entry "Start a practical" was removed.
+- **Arranging instruments.** The apparatus is in the middle, hand tools are in one stand beside it,
+  and everything else stands on the side with more room in order of use. When the bench is full, what
+  is needed last waits on a board at the back. Every instrument has its name below it, in 2D and 3D. A
+  clamp is drawn holding its tube.
+- **Basis.** Published work on PhET (implicit scaffolding: few controls, visible results, free
+  mistakes) and reviews of Labster and ChemCollective. No study comparing these layouts directly was
+  found, so student use is the real test.

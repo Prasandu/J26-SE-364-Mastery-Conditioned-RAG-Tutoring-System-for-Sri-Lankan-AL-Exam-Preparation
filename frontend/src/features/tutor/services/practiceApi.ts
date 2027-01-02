@@ -1,58 +1,43 @@
-import { authFetch } from "./apiClient";
-import type { HintResponse } from "../types/question";
-import type { CheckFlaggedAnswerResponse, Explanation, FlaggedQuestion } from "../types/practice";
+import type {
+  CheckResponse,
+  ExplainResponse,
+  ImportResult,
+  PapersState,
+  ReviewHint,
+  WrongAnswer,
+} from "../types/practice";
+import { postJson, requestJson } from "./apiClient";
 
-import { API_BASE_URL } from "./config";
+export const MAX_NEW_ANSWER_LENGTH = 3000; // the same limit as services/tutor
 
-export async function getReviewQueue(studentId: string): Promise<FlaggedQuestion[]> {
-  const res = await authFetch(`${API_BASE_URL}/api/v1/students/${studentId}/practice/review-queue`);
-  if (!res.ok) throw new Error(`Request failed: ${res.status}`);
-  return res.json();
+const PRACTICE = "/api/v1/practice";
+
+/** Brings the wrong answers of the student's marked papers into the tutor. */
+export function importWrongAnswers(): Promise<ImportResult> {
+  return requestJson(`${PRACTICE}/import`, { method: "POST" });
 }
 
-export async function explainFlaggedQuestion(flaggedQuestionId: number): Promise<Explanation> {
-  const res = await authFetch(
-    `${API_BASE_URL}/api/v1/practice/flagged-questions/${flaggedQuestionId}/explain`,
-    { method: "POST" },
-  );
-  if (!res.ok) throw new Error(`Request failed: ${res.status}`);
-  return res.json();
+/** Only then may a page with no wrong answers say that there are none. */
+export function allPapersRead(papers: PapersState): papers is ImportResult {
+  return typeof papers !== "string" && papers.not_read === 0;
 }
 
-export async function checkFlaggedAnswer(
-  flaggedQuestionId: number,
-  submittedAnswer: string,
-): Promise<CheckFlaggedAnswerResponse> {
-  const res = await authFetch(
-    `${API_BASE_URL}/api/v1/practice/flagged-questions/${flaggedQuestionId}/check`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ submitted_answer: submittedAnswer }),
-    },
-  );
-  if (!res.ok) throw new Error(`Request failed: ${res.status}`);
-  return res.json();
+export function getWrongAnswers(): Promise<WrongAnswer[]> {
+  return requestJson(`${PRACTICE}/wrong-answers`);
 }
 
-export async function requestFlaggedHint(
-  flaggedQuestionId: number,
-  attempts: number,
-  hintsUsed: number,
-  requestedFullSolution: boolean,
-): Promise<HintResponse> {
-  const res = await authFetch(
-    `${API_BASE_URL}/api/v1/practice/flagged-questions/${flaggedQuestionId}/hint`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        attempts,
-        hints_used: hintsUsed,
-        requested_full_solution: requestedFullSolution,
-      }),
-    },
+export function checkNewAnswer(id: number, answer: string): Promise<CheckResponse> {
+  return requestJson(
+    `${PRACTICE}/flagged-questions/${id}/check`,
+    postJson({ submitted_answer: answer }),
   );
-  if (!res.ok) throw new Error(`Request failed: ${res.status}`);
-  return res.json();
+}
+
+export function getHint(id: number): Promise<ReviewHint> {
+  return requestJson(`${PRACTICE}/flagged-questions/${id}/hint`, { method: "POST" });
+}
+
+/** The full solution. The server solves it once and saves it. */
+export function explainQuestion(id: number): Promise<ExplainResponse> {
+  return requestJson(`${PRACTICE}/flagged-questions/${id}/explain`, { method: "POST" });
 }

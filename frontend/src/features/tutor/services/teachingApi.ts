@@ -1,21 +1,22 @@
-import type { SolutionConcentrationInput, ValidatedTeaching } from "../types/teaching";
-import { authFetch } from "./apiClient";
-import { API_BASE_URL } from "./config";
+import type { Solution } from "../types/solution";
+import type { Language } from "../types/tutor";
+import { postJson, requestJson } from "./apiClient";
 
-/** TUT-014 Mode B: a deterministic, server-verified worked example (no AI call). */
-export async function getSolutionConcentrationExample(
-  input: SolutionConcentrationInput,
-): Promise<ValidatedTeaching> {
-  const res = await authFetch(
-    `${API_BASE_URL}/api/v1/teaching/worked-examples/solution-concentration`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(input),
-    },
-  );
-  if (!res.ok) {
-    throw new Error(`Request failed: ${res.status}`);
-  }
-  return res.json();
+// The server refuses a longer question (MAX_PROBLEM_LENGTH in app/api/teaching.py).
+export const MAX_QUESTION_LENGTH = 2000;
+
+/** Any Chemistry question, solved in small steps the server has checked. */
+export function solveQuestion(question: string, language: Language): Promise<Solution> {
+  return requestJson("/api/v1/teaching/solve", postJson({ question, language }));
+}
+
+/** The question in a photo as text. Empty when the photo shows no question. */
+export async function readQuestionPhoto(photo: File): Promise<string> {
+  const form = new FormData();
+  form.append("photo", photo);
+  const read = await requestJson<{ text: string }>("/api/v1/teaching/read-photo", {
+    method: "POST",
+    body: form,
+  });
+  return read.text;
 }

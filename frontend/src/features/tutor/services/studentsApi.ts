@@ -1,5 +1,4 @@
-import { authFetch } from "./apiClient";
-import type { Consultation } from "../types/consultation";
+import { authFetch, requestJson } from "./apiClient";
 import type { Dashboard, InterventionHistoryItem } from "../types/dashboard";
 import type { Intervention } from "../types/intervention";
 import type { WivaranaReport } from "../types/report";
@@ -18,12 +17,6 @@ export async function getDashboard(studentId: string): Promise<Dashboard> {
   return res.json();
 }
 
-export async function getConsultation(studentId: string): Promise<Consultation> {
-  const res = await authFetch(`${API_BASE_URL}/api/v1/students/${studentId}/consultation`);
-  if (!res.ok) throw new Error(`Request failed: ${res.status}`);
-  return res.json();
-}
-
 export async function getInterventionHistory(
   studentId: string,
 ): Promise<InterventionHistoryItem[]> {
@@ -32,8 +25,6 @@ export async function getInterventionHistory(
   return res.json();
 }
 
-export async function getWivaranaReport(studentId: string): Promise<WivaranaReport> {
-  const res = await authFetch(`${API_BASE_URL}/api/v1/students/${studentId}/wivarana-report`);
-  if (!res.ok) throw new Error(`Request failed: ${res.status}`);
-  return res.json();
+export function getWivaranaReport(studentId: string): Promise<WivaranaReport> {
+  return requestJson(`/api/v1/students/${studentId}/wivarana-report`);
 }

@@ -70,6 +70,23 @@ class Settings(BaseSettings):
     # English STT stays on Groq Whisper.
     gemini_api_key: str = ""
 
+    # The Groq model that reads a question from a photo (app/services/tutoring/question_photo.py).
+    photo_model: str = "qwen/qwen3.8-27b"
+
+    # Tesseract's language folder, for OCR of scanned book pages (scripts/ingest_documents.py --ocr).
+    tessdata_prefix: str = ""
+
+    # Mastery-conditioned retrieval (app/services/rag/mastery_retrieval.py): add recap passages
+    # for prerequisites the student is weak in. False gives the plain baseline, for comparisons.
+    mastery_retrieval: bool = True
+
+    # Look for a misconception behind a wrong answer, and show it to the student. Off: on the
+    # 2024 paper the finder was right 7 times in 17 (knowledge/evaluations).
+    misconceptions_for_students: bool = False
+
+    # Where the assessment service (component 2) is. The student's wrong answers are read from it.
+    assessment_service_url: str = "http://127.0.0.1:8001"
+
     # POST /tutor/ask-raw is an UNGROUNDED model call kept only to compare against
     # the grounded /tutor/ask during development. Off unless explicitly enabled,
     # and never allowed in production (checked below, so the service refuses to start).

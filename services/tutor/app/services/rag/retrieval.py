@@ -1,6 +1,7 @@
+from collections.abc import Collection
 from dataclasses import dataclass
 
-from sqlalchemy import func, select
+from sqlalchemy import ColumnElement, func, select
 from sqlalchemy.orm import Session
 
 from app.models import KnowledgeChunk, KnowledgeDocument
@@ -24,13 +25,23 @@ class RetrievedChunk:
     similarity: float
 
 
-def _vector_candidates(db: Session, query_embedding: list[float], pool_size: int) -> list[tuple]:
+def _chunk_filters(units: Collection[str] | None) -> list[ColumnElement[bool]]:
+    """Chunks with no unit are a book's cover, contents and preface pages: never an answer."""
+    filters = [KnowledgeChunk.unit.is_not(None)]
+    if units is not None:
+        filters.append(KnowledgeChunk.unit.in_(list(units)))
+    return filters
+
+
+def _vector_candidates(
+    db: Session, query_embedding: list[float], pool_size: int, units: Collection[str] | None = None
+) -> list[tuple]:
     """Dense retrieval leg: cosine similarity over embeddings."""
     distance = KnowledgeChunk.embedding.cosine_distance(query_embedding)
     stmt = (
         select(KnowledgeChunk, KnowledgeDocument.title, distance.label("distance"))
         .join(KnowledgeDocument, KnowledgeChunk.document_id == KnowledgeDocument.id)
-        .where(KnowledgeChunk.embedding.is_not(None))
+        .where(KnowledgeChunk.embedding.is_not(None), *_chunk_filters(units))
         .order_by(distance)
         .limit(pool_size)
     )
@@ -38,7 +49,11 @@ def _vector_candidates(db: Session, query_embedding: list[float], pool_size: int
 
 
 def _lexical_candidates(
-    db: Session, query: str, query_embedding: list[float], pool_size: int
+    db: Session,
+    query: str,
+    query_embedding: list[float],
+    pool_size: int,
+    units: Collection[str] | None = None,
 ) -> list[tuple]:
     """Sparse retrieval leg: Postgres full-text search over knowledge_chunks.content_tsv.
 
@@ -55,25 +70,29 @@ def _lexical_candidates(
     stmt = (
         select(KnowledgeChunk, KnowledgeDocument.title, rank.label("rank"), distance.label("distance"))
         .join(KnowledgeDocument, KnowledgeChunk.document_id == KnowledgeDocument.id)
-        .where(KnowledgeChunk.content_tsv.op("@@")(tsquery))
+        .where(KnowledgeChunk.content_tsv.op("@@")(tsquery), *_chunk_filters(units))
         .order_by(rank.desc())
         .limit(pool_size)
     )
     return db.execute(stmt).all()
 
 
-def search_chunks(db: Session, query: str, top_k: int = 5) -> list[RetrievedChunk]:
+def search_chunks(
+    db: Session, query: str, top_k: int = 5, *, units: Collection[str] | None = None
+) -> list[RetrievedChunk]:
     """Hybrid retrieval: fuse dense (vector) and sparse (full-text) search via RRF.
 
     Pure vector search under-retrieves when a query's wording diverges from the
     source text's exact terminology (e.g. "mole and Avogadro constant" scoring
     below unrelated chunks). Running a parallel keyword search and fusing ranks
     recovers these without needing a reranker model or a different embedder.
+
+    units limits the search to those units (used for prerequisite recaps).
     """
     query_embedding = embed_texts([query])[0]
 
-    vector_rows = _vector_candidates(db, query_embedding, _CANDIDATE_POOL)
-    lexical_rows = _lexical_candidates(db, query, query_embedding, _CANDIDATE_POOL)
+    vector_rows = _vector_candidates(db, query_embedding, _CANDIDATE_POOL, units)
+    lexical_rows = _lexical_candidates(db, query, query_embedding, _CANDIDATE_POOL, units)
 
     # Reciprocal rank fusion: each chunk's score is the sum of 1/(k + rank) across
     # whichever leg(s) it appeared in. Chunks found by both legs rank highest.

@@ -1,148 +1,109 @@
 import { useEffect, useRef, useState } from "react";
+
+import { listen } from "../services/microphone";
 import { transcribeAudio } from "../services/voiceApi";
 import type { Language } from "../types/tutor";
-import { useAudioRecorder } from "./useAudioRecorder";
+import { useSpeechSynthesis } from "./useSpeechSynthesis";
 
-export type VoicePhase = "idle" | "listening" | "thinking" | "speaking" | "paused";
+export type VoicePhase = "listening" | "thinking" | "speaking" | "paused";
 
-interface UseVoiceConversationOptions {
+// A cough or a closing door is not a question, so it listens once more.
+const LISTENING_TRIES = 2;
+
+// Sinhala strings are a draft translation until reviewed by an A/L Chemistry teacher.
+const NOTES = {
+  en: {
+    noSpeech: "I did not hear you. Press Resume and speak a little louder.",
+    unclear: "I could not make out the words. Press Resume and say it again.",
+    noAnswer: "There is no answer to read. See the message in the chat, then press Resume.",
+    noVoice: "This answer could not be read aloud. Read it in the chat, then press Resume.",
+  },
+  si: {
+    noSpeech: "ඔබේ හඬ ඇසුණේ නැත. Resume ඔබා තව ටිකක් හයියෙන් කතා කරන්න.",
+    unclear: "වචන පැහැදිලි නැත. Resume ඔබා නැවත කියන්න.",
+    noAnswer: "කියවීමට පිළිතුරක් නැත. Chat එකේ ඇති පණිවිඩය බලා Resume ඔබන්න.",
+    noVoice: "මෙම පිළිතුර හඬින් කියවිය නොහැකි විය. Chat එකෙන් එය කියවා Resume ඔබන්න.",
+  },
+} as const;
+
+interface VoiceConversationOptions {
   language: Language;
-  sendQuestion: (question: string) => Promise<string | null>;
-  speak: (text: string, language: Language) => void;
-  stopSpeaking: () => void;
-  isSpeaking: boolean;
+  /** Puts a question in the chat. Gives back the answer, or null when there is none. */
+  ask: (question: string) => Promise<string | null>;
 }
 
-export function useVoiceConversation({
-  language,
-  sendQuestion,
-  speak,
-  stopSpeaking,
-  isSpeaking,
-}: UseVoiceConversationOptions) {
-  const [active, setActive] = useState(false);
-  const [phase, setPhase] = useState<VoicePhase>("idle");
-  const [error, setError] = useState<string | null>(null);
-  const recorder = useAudioRecorder();
-
-  // Set by pause() while a turn is already in flight (thinking/speaking) so
-  // the in-progress step can finish — e.g. still speak an answer that's
-  // already been asked for — without looping back into listening
-  // afterward. Reset whenever a fresh turn actually starts listening.
-  const pauseRequestedRef = useRef(false);
-
-  // Keep the latest language/sendQuestion/active in refs so the recorder's
-  // auto-stop callback (set up once per listening turn) always sees current
-  // values without having to re-arm on every prop change.
-  const latest = useRef({ language, sendQuestion, active });
-  latest.current = { language, sendQuestion, active };
-
-  function startListening() {
-    pauseRequestedRef.current = false;
-    setPhase("listening");
-    recorder.start(handleAutoStopBlob);
-  }
-
-  async function handleAutoStopBlob(blob: Blob) {
-    if (!latest.current.active) return;
-    setPhase("thinking");
-
-    let transcript = "";
-    try {
-      transcript = await transcribeAudio(blob, latest.current.language);
-    } catch {
-      setError("Could not transcribe audio. Listening again...");
-    }
-
-    if (!latest.current.active) return;
-
-    if (!transcript.trim()) {
-      // Likely background noise, not real speech — just listen again,
-      // unless the student paused while this was in flight.
-      if (pauseRequestedRef.current) {
-        setPhase("paused");
-        return;
-      }
-      startListening();
-      return;
-    }
-
-    const answer = await latest.current.sendQuestion(transcript);
-    if (!latest.current.active) return;
-
-    if (answer === null) {
-      setError("Something went wrong getting an answer. Listening again...");
-      if (pauseRequestedRef.current) {
-        setPhase("paused");
-        return;
-      }
-      startListening();
-      return;
-    }
-
-    setError(null);
-    setPhase("speaking");
-    speak(answer, latest.current.language);
-  }
-
-  // When speech finishes (isSpeaking flips true -> false) and we're still in
-  // an active, unpaused conversation, loop back to listening for the next turn.
-  const wasSpeakingRef = useRef(false);
+/**
+ * Talking with the tutor: listen, answer aloud, listen again. It starts by itself and goes
+ * on until the student pauses it or the component is taken off the page. Any problem pauses
+ * it with a note, so it never goes on recording or calling the AI on its own.
+ */
+export function useVoiceConversation({ language, ask }: VoiceConversationOptions) {
+  const [phase, setPhase] = useState<VoicePhase>("listening");
+  const [note, setNote] = useState("");
+  const { speak, stop: stopSpeaking, mouthOpenness } = useSpeechSynthesis();
+  const conversation = useRef(new AbortController());
+  // The conversation outlives many renders, so it reads the newest of these each time.
+  const latest = useRef({ language, ask, speak });
   useEffect(() => {
-    if (
-      wasSpeakingRef.current &&
-      !isSpeaking &&
-      active &&
-      phase === "speaking" &&
-      !pauseRequestedRef.current
-    ) {
-      startListening();
-    }
-    wasSpeakingRef.current = isSpeaking;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isSpeaking, active, phase]);
+    latest.current = { language, ask, speak };
+  });
 
-  function start() {
-    setError(null);
-    setActive(true);
-    startListening();
-  }
-
-  function stop() {
-    setActive(false);
-    setPhase("idle");
-    recorder.stop();
+  function end() {
+    conversation.current.abort();
     stopSpeaking();
   }
 
-  // Pause the current turn without ending the conversation — the main fix
-  // for "I said the wrong thing": while listening, this discards whatever
-  // has been recorded so far instead of letting it finish, transcribe and
-  // get sent. While the assistant is speaking, it stops playback (barge-in)
-  // instead of waiting for it to finish. Either way, the conversation does
-  // NOT automatically start listening again — the student calls resume()
-  // when ready, same as a deliberate "I need a second" button.
-  function pause() {
-    if (!active || phase === "paused") return;
-    pauseRequestedRef.current = true;
+  function pause(why = "") {
+    end();
+    setPhase("paused");
+    setNote(why);
+  }
 
-    if (phase === "listening") {
-      recorder.stop(); // finalizes the recording but its result is never used/sent
-      setPhase("paused");
-    } else if (phase === "speaking") {
-      stopSpeaking();
-      setPhase("paused");
+  async function hearQuestion(signal: AbortSignal): Promise<string> {
+    for (let tries = 0; tries < LISTENING_TRIES; tries += 1) {
+      setPhase("listening");
+      const clip = await listen(signal);
+      if (signal.aborted) return "";
+      if (!clip) throw new Error(NOTES[latest.current.language].noSpeech);
+      setPhase("thinking");
+      const question = await transcribeAudio(clip, latest.current.language);
+      if (question || signal.aborted) return question;
     }
-    // If phase === "thinking", a request is already in flight — let it
-    // resolve; handleAutoStopBlob checks pauseRequestedRef and stops at
-    // "paused" afterward instead of looping back into listening.
+    throw new Error(NOTES[latest.current.language].unclear);
   }
 
-  function resume() {
-    if (!active || phase !== "paused") return;
-    setError(null);
-    startListening();
+  /** One question and its answer. Fails, in words for the student, when it cannot go on. */
+  async function takeTurn(signal: AbortSignal) {
+    const question = await hearQuestion(signal);
+    if (signal.aborted) return;
+    const answer = await latest.current.ask(question);
+    if (signal.aborted) return;
+    const notes = NOTES[latest.current.language];
+    if (answer === null) throw new Error(notes.noAnswer);
+    setPhase("speaking");
+    if (!(await latest.current.speak(answer, latest.current.language))) {
+      throw new Error(notes.noVoice);
+    }
   }
 
-  return { active, phase, error, start, stop, pause, resume };
+  async function resume() {
+    conversation.current.abort();
+    conversation.current = new AbortController();
+    const { signal } = conversation.current;
+    setNote("");
+    try {
+      while (!signal.aborted) await takeTurn(signal);
+    } catch (problem) {
+      if (!signal.aborted) pause(problem instanceof Error ? problem.message : String(problem));
+    }
+  }
+
+  useEffect(() => {
+    void resume();
+    return end;
+    // Once, when the voice chat opens. Everything that changes is read from `latest`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return { phase, note, mouthOpenness, pause: () => pause(), resume: () => void resume() };
 }

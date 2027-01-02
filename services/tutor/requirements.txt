@@ -19,4 +19,5 @@ slowapi==0.1.10
 scipy==1.14.1  # WAV encoding for Sinhala TTS output (transformers/torch already pulled in by sentence-transformers)
 pyjwt==2.15.1
 cryptography==50.0.2  # RS256/ES256 JWT signature verification (Supabase Auth tokens)
-google-genai==2.32.0  # Gemini — Sinhala speech-to-text only, see app/services/speech/transcription.py
+google-genai==2.32.0  # Gemini — Sinhala speech-to-text, and the backup photo reader
+pillow==13.0.0  # question photos (already installed: sentence-transformers needs it too)

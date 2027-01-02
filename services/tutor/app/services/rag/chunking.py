@@ -14,6 +14,7 @@ class Chunk:
     page_number: int
     content: str
     has_warning: bool
+    ocr: bool = False
 
 
 def chunk_pages(pages: list[ExtractedPage]) -> list[Chunk]:
@@ -42,6 +43,7 @@ def chunk_pages(pages: list[ExtractedPage]) -> list[Chunk]:
                     page_number=page.page_number,
                     content=content,
                     has_warning=bool(page.warnings),
+                    ocr=page.ocr,
                 )
             )
             if end == len(words):

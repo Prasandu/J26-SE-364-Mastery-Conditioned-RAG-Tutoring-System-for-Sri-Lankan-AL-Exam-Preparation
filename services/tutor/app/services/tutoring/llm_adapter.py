@@ -3,6 +3,15 @@ from abc import ABC, abstractmethod
 from app.config import settings
 
 
+class EmptyReplyError(RuntimeError):
+    """The model replied with nothing, usually because it used all of max_tokens to reason."""
+
+
+def failure_kind(exc: Exception) -> str:
+    """What kind of error it was, for the log. Its message could contain the API key."""
+    return f"{type(exc).__name__}, {getattr(exc, 'status_code', 'no status')}"
+
+
 class LLMProvider(ABC):
     """Common interface so the LLM backend can be swapped without touching callers."""
 
@@ -14,14 +23,15 @@ class LLMProvider(ABC):
 class GroqProvider(LLMProvider):
     MODEL = "openai/gpt-oss-120b"
 
-    def __init__(self, api_key: str):
+    def __init__(self, api_key: str, model: str = MODEL):
         from groq import Groq
 
         self._client = Groq(api_key=api_key)
+        self._model = model
 
     def generate_response(self, system_prompt: str, user_message: str, max_tokens: int = 1500) -> str:
         completion = self._client.chat.completions.create(
-            model=self.MODEL,
+            model=self._model,
             messages=[
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_message},
@@ -40,7 +50,11 @@ class GroqProvider(LLMProvider):
             # top of giving a shorter thing to listen to.
             max_tokens=max_tokens,
         )
-        return completion.choices[0].message.content
+        content = completion.choices[0].message.content
+        if not (content or "").strip():
+            # Every caller already handles a failed call; an empty text would reach the student.
+            raise EmptyReplyError("the model's reply was empty")
+        return content
 
 
 def get_llm_provider() -> LLMProvider:

@@ -1,96 +1,101 @@
-import { Button } from "@/components/Button";
+import { ErrorBox } from "@/components/ErrorBox";
+import LoadingState from "@/components/LoadingState";
 import { PageTitle } from "@/components/PageTitle";
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 
-import { Whiteboard } from "../components/whiteboard/Whiteboard";
-import { getSolutionConcentrationExample } from "../services/teachingApi";
-import type { ValidatedTeaching } from "../types/teaching";
+import { LanguageSwitch } from "../components/LanguageSwitch";
+import { QuestionBox } from "../components/solution/QuestionBox";
+import { SolutionView } from "../components/solution/SolutionView";
+import { MAX_QUESTION_LENGTH, solveQuestion } from "../services/teachingApi";
+import type { Solution } from "../types/solution";
+import type { Language } from "../types/tutor";
 
-/** TUT-014 Mode B: concentration of a solution, worked and checked step by step. */
+/** A question that was sent, with what came back. It keeps its own language. */
+interface Asked {
+  question: string;
+  language: Language;
+  solution: Solution;
+}
+
+/** Worked steps: any Chemistry question, solved one small step at a time. */
 export function WorkedExamplePage() {
-  const [solute, setSolute] = useState("Na2CO3");
-  const [mass, setMass] = useState("26.5");
-  const [molarMass, setMolarMass] = useState("106");
-  const [volume, setVolume] = useState("250");
-  const [result, setResult] = useState<ValidatedTeaching | null>(null);
+  // Opened from the chat: the question arrives typed in, and the student presses Solve.
+  const [params] = useSearchParams();
+  const [question, setQuestion] = useState(
+    () => params.get("ask")?.slice(0, MAX_QUESTION_LENGTH) ?? "",
+  );
+  const [language, setLanguage] = useState<Language>("en");
+  const [solving, setSolving] = useState(false);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [asked, setAsked] = useState<Asked | null>(null);
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  /** Words from the microphone or a photo. Once a question is solved, they start the next one. */
+  function addText(text: string) {
+    const solved = asked?.solution.status === "solved" && asked.question === question.trim();
+    const kept = solved ? "" : question.trim();
+    setQuestion(`${kept}\n${text}`.trim().slice(0, MAX_QUESTION_LENGTH));
+  }
+
+  async function solve() {
+    const sent = question.trim();
     setError("");
-    setResult(null);
-    setLoading(true);
+    setAsked(null);
+    setSolving(true);
     try {
-      setResult(
-        await getSolutionConcentrationExample({
-          solute,
-          mass_g: Number(mass),
-          molar_mass_g_per_mol: Number(molarMass),
-          volume_cm3: Number(volume),
-        }),
-      );
-    } catch {
-      setError("Could not work this out. Check the values and try again.");
+      setAsked({ question: sent, language, solution: await solveQuestion(sent, language) });
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause));
     } finally {
-      setLoading(false);
+      setSolving(false);
     }
   }
 
-  const field =
-    "mt-1 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 shadow-inner shadow-slate-900/5 transition focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-400/15";
+  const started = solving || error !== "" || asked !== null;
   return (
     <div className="space-y-5">
-      <PageTitle eyebrow="AI tutor" title="Worked example: concentration of a solution">
+      <PageTitle
+        actions={<LanguageSwitch language={language} onChange={setLanguage} />}
+        eyebrow="AI tutor"
+        title="Worked steps"
+      >
         <p>
-          Enter your own values. Every step is calculated and checked by the server, not written by
-          an AI.
+          Ask any Chemistry question. You see how to solve it one step at a time, with the reason
+          for each step.
         </p>
       </PageTitle>
 
-      <div className="mx-auto max-w-3xl space-y-4 rounded-3xl border border-white/80 bg-white/80 p-6 shadow-glass backdrop-blur-xl sm:p-8">
-        <form className="grid gap-3 sm:grid-cols-2" onSubmit={submit}>
-          <label className="text-sm">
-            Solute formula
-            <input className={field} onChange={(e) => setSolute(e.target.value)} value={solute} />
-          </label>
-          <label className="text-sm">
-            Mass (g)
-            <input
-              className={field}
-              inputMode="decimal"
-              onChange={(e) => setMass(e.target.value)}
-              value={mass}
+      <div
+        className={
+          started ? "space-y-5 lg:grid lg:grid-cols-[2fr_3fr] lg:gap-5" : "mx-auto max-w-3xl"
+        }
+      >
+        <div>
+          {/* The question stays in view beside a long solution. */}
+          <div className="lg:sticky lg:top-24">
+            <QuestionBox
+              language={language}
+              onAdd={addText}
+              onChange={setQuestion}
+              onSolve={solve}
+              question={question}
+              solving={solving}
             />
-          </label>
-          <label className="text-sm">
-            Molar mass (g mol⁻¹)
-            <input
-              className={field}
-              inputMode="decimal"
-              onChange={(e) => setMolarMass(e.target.value)}
-              value={molarMass}
+          </div>
+        </div>
+        <div className="min-w-0 space-y-5 empty:hidden">
+          {solving ? (
+            <LoadingState label="Working through your question. This can take a minute..." />
+          ) : null}
+          {error ? <ErrorBox message={error} /> : null}
+          {asked ? (
+            <SolutionView
+              language={asked.language}
+              question={asked.question}
+              solution={asked.solution}
             />
-          </label>
-          <label className="text-sm">
-            Volume of solution (cm³)
-            <input
-              className={field}
-              inputMode="decimal"
-              onChange={(e) => setVolume(e.target.value)}
-              value={volume}
-            />
-          </label>
-          <Button className="sm:col-span-2" disabled={loading} type="submit">
-            {loading ? "Working it out..." : "Show worked steps"}
-          </Button>
-        </form>
-        {error ? (
-          <p className="text-sm text-rose-700" role="alert">
-            {error}
-          </p>
-        ) : null}
-        {result ? <Whiteboard result={result} /> : null}
+          ) : null}
+        </div>
       </div>
     </div>
   );

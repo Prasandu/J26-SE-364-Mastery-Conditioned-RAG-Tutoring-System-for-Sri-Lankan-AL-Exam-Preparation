@@ -30,14 +30,11 @@ def test_dashboard_aggregates_independent_and_assisted_correctly():
         "/api/v1/questions/CHEM-U3-Q001/check",
         json={"student_id": student_id, "submitted_answer": "0.5", "hints_used": 0},
     )
-    # assisted success (used 2 hints first)
-    client.post(
-        "/api/v1/questions/CHEM-U3-Q001/hint",
-        json={"student_id": student_id, "attempts": 0, "hints_used": 0},
-    )
+    # assisted success (one hint on the same question first)
+    client.post("/api/v1/questions/CHEM-U3-Q002/hint", json={"student_id": student_id})
     client.post(
         "/api/v1/questions/CHEM-U3-Q002/check",
-        json={"student_id": student_id, "submitted_answer": "58.5", "hints_used": 2},
+        json={"student_id": student_id, "submitted_answer": "58.5"},
     )
 
     response = client.get(f"/api/v1/students/{student_id}/dashboard")

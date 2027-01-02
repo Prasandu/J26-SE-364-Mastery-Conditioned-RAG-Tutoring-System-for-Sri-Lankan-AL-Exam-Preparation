@@ -18,7 +18,7 @@ def test_correct_answer_with_no_hints_is_independent():
     student_id = _unique_student_id("independent")
     response = client.post(
         "/api/v1/questions/CHEM-U3-Q001/check",
-        json={"student_id": student_id, "submitted_answer": "0.5", "hints_used": 0},
+        json={"student_id": student_id, "submitted_answer": "0.5"},
     )
     assert response.status_code == 200
     data = response.json()
@@ -28,9 +28,10 @@ def test_correct_answer_with_no_hints_is_independent():
 
 def test_correct_answer_with_hints_is_assisted_not_independent():
     student_id = _unique_student_id("assisted")
+    client.post("/api/v1/questions/CHEM-U3-Q001/hint", json={"student_id": student_id})
     response = client.post(
         "/api/v1/questions/CHEM-U3-Q001/check",
-        json={"student_id": student_id, "submitted_answer": "0.5", "hints_used": 3},
+        json={"student_id": student_id, "submitted_answer": "0.5"},
     )
     assert response.status_code == 200
     data = response.json()
@@ -56,12 +57,13 @@ def test_student_progress_tracks_independent_and_assisted_separately():
     # one independent success
     client.post(
         "/api/v1/questions/CHEM-U3-Q001/check",
-        json={"student_id": student_id, "submitted_answer": "0.5", "hints_used": 0},
+        json={"student_id": student_id, "submitted_answer": "0.5"},
     )
     # one assisted success (different question, after a hint)
+    client.post("/api/v1/questions/CHEM-U3-Q002/hint", json={"student_id": student_id})
     client.post(
         "/api/v1/questions/CHEM-U3-Q002/check",
-        json={"student_id": student_id, "submitted_answer": "58.5", "hints_used": 2},
+        json={"student_id": student_id, "submitted_answer": "58.5"},
     )
 
     progress = client.get(f"/api/v1/students/{student_id}/progress").json()

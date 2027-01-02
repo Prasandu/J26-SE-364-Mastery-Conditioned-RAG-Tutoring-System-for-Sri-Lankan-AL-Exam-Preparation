@@ -1,7 +1,11 @@
+import logging
 from functools import lru_cache
 from typing import BinaryIO
 
 from app.config import settings
+from app.services.tutoring.llm_adapter import failure_kind
+
+logger = logging.getLogger(__name__)
 
 # Groq's hosted Whisper models. "turbo" is distilled for speed, at some
 # accuracy cost that's most noticeable on lower-resource languages — English
@@ -99,8 +103,9 @@ def transcribe_audio(audio: str | BinaryIO, language_hint: str | None = None) ->
         audio_bytes = audio.read()
 
     if language == "si" and settings.gemini_api_key:
-        text = _transcribe_sinhala_with_gemini(audio_bytes)
-    else:
-        text = _transcribe_with_groq(audio_bytes, language)
-
-    return text.strip()
+        try:
+            return _transcribe_sinhala_with_gemini(audio_bytes).strip()
+        except Exception as exc:
+            # Often its small free daily quota. Whisper is weaker in Sinhala, but still works.
+            logger.warning("Gemini could not transcribe Sinhala: %s", failure_kind(exc))
+    return _transcribe_with_groq(audio_bytes, language).strip()

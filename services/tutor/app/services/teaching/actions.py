@@ -7,9 +7,10 @@ A teaching response (from the RAG generator or a deterministic worked example) i
 - visual actions come from a finite vocabulary; anything else is dropped - never
   executed - and every action must point at an existing verified step;
 - every calculation step is recomputed here by a small arithmetic evaluator (numbers,
-  + - * / **, parentheses and earlier steps' variables - no names, calls or attributes,
-  no eval), and the displayed number must be the correct rounding of the recomputed
-  value; units are checked whenever the formula is built from earlier quantities;
+  + - * / **, parentheses, earlier steps' variables and the functions log10, ln, exp and
+  sqrt - no other names, calls or attributes, no eval), and the displayed number must be
+  the correct rounding of the recomputed value; units are checked whenever the formula
+  is built from earlier quantities;
 - citations must be sources that retrieval actually returned;
 - no text may carry a URL, markup or script.
 
@@ -34,7 +35,9 @@ from app.services.teaching.chemistry import FormulaError, check_balanced
 MAX_STEPS = 20
 MAX_ACTIONS = 40
 MAX_FORMULA_CHARS = 120
-MAX_EXPONENT = 10
+MAX_EXPONENT = 30  # enough for 10 ** -13.7, the H+ of a strong alkali
+# The functions a formula may call, each with one number. "log" is base 10, as in A/L Chemistry.
+FUNCTIONS = {"log": math.log10, "log10": math.log10, "ln": math.log, "exp": math.exp, "sqrt": math.sqrt}
 UNSAFE_TEXT = re.compile(r"(https?://|www\.|javascript:|data:|<\s*/?\s*[a-z!])", re.IGNORECASE)
 IDENTIFIER = re.compile(r"^[A-Za-z][A-Za-z0-9_]{0,15}$")
 RESULT = re.compile(r"^\s*([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)\s*(.*?)\s*$")
@@ -291,7 +294,7 @@ def _check_steps(steps: list[VerifiedStep]) -> list[StepCheck]:
         shown, unit_text = _parse_result(step.result, step.id)
         tree = _parse_expression(expression, step.id)
         computed = _evaluate(tree, values, step.id)
-        if not _matches_display(shown, computed):
+        if not matches_display(shown, computed):
             raise TeachingRejected(f"step {step.id}: shows {shown} but the formula gives {computed:.6g}")
         result_unit = parse_unit(unit_text, step.id)
         unit_checked = False
@@ -332,13 +335,33 @@ def _parse_result(result: str, step_id: str) -> tuple[Decimal, str]:
         raise TeachingRejected(f"step {step_id}: result is not a number") from exc
 
 
+def evaluate(expression: str, values: dict[str, float], step_id: str = "?") -> float:
+    """What an arithmetic expression comes to. Raises TeachingRejected for anything else."""
+    if len(expression) > MAX_FORMULA_CHARS:
+        raise TeachingRejected(f"step {step_id}: the sum is too long")
+    value = _evaluate(_parse_expression(expression, step_id), values, step_id)
+    if not math.isfinite(value):  # a constant such as 1e999
+        raise TeachingRejected(f"step {step_id}: result is not a finite number")
+    return value
+
+
+def _is_known_function(node: ast.AST) -> bool:
+    return (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id in FUNCTIONS
+        and len(node.args) == 1
+        and not node.keywords
+    )
+
+
 def _parse_expression(expression: str, step_id: str) -> ast.AST:
     try:
         tree = ast.parse(expression, mode="eval")
     except SyntaxError as exc:
         raise TeachingRejected(f"step {step_id}: formula is not arithmetic") from exc
     for node in ast.walk(tree):
-        if not isinstance(
+        if not _is_known_function(node) and not isinstance(
             node,
             (ast.Expression, ast.BinOp, ast.UnaryOp, ast.Constant, ast.Name, ast.Load)
             + (ast.Add, ast.Sub, ast.Mult, ast.Div, ast.Pow, ast.USub, ast.UAdd),
@@ -366,9 +389,7 @@ def _evaluate(node: ast.AST, values: dict[str, float], step_id: str) -> float:
     if isinstance(node, ast.BinOp):
         left, right = _evaluate(node.left, values, step_id), _evaluate(node.right, values, step_id)
         if isinstance(node.op, ast.Pow):
-            if abs(right) > MAX_EXPONENT:
-                raise TeachingRejected(f"step {step_id}: exponent too large")
-            result = left**right
+            result = _power(left, right, step_id)
         elif isinstance(node.op, ast.Div):
             if right == 0:
                 raise TeachingRejected(f"step {step_id}: division by zero")
@@ -382,10 +403,28 @@ def _evaluate(node: ast.AST, values: dict[str, float], step_id: str) -> float:
         if isinstance(result, complex) or not math.isfinite(result):
             raise TeachingRejected(f"step {step_id}: result is not a finite number")
         return float(result)
+    if isinstance(node, ast.Call):
+        return _call(node.func.id, _evaluate(node.args[0], values, step_id), step_id)
     raise TeachingRejected(f"step {step_id}: unsupported expression")
 
 
-def _matches_display(shown: Decimal, computed: float) -> bool:
+def _power(base: float, exponent: float, step_id: str) -> float | complex:
+    if abs(exponent) > MAX_EXPONENT:
+        raise TeachingRejected(f"step {step_id}: exponent too large")
+    try:
+        return base**exponent
+    except ArithmeticError as exc:  # 0 ** -1, or a value too large for a float
+        raise TeachingRejected(f"step {step_id}: the power has no value") from exc
+
+
+def _call(function: str, number: float, step_id: str) -> float:
+    try:
+        return float(FUNCTIONS[function](number))
+    except (ValueError, OverflowError) as exc:  # such as the log of a negative number
+        raise TeachingRejected(f"step {step_id}: {function} has no value here") from exc
+
+
+def matches_display(shown: Decimal, computed: float) -> bool:
     """The displayed value must be the computed value rounded to the digits shown."""
     exponent = shown.as_tuple().exponent
     half_unit = Decimal(1).scaleb(exponent if isinstance(exponent, int) else 0) / 2

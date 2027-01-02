@@ -1,26 +1,19 @@
-import { authFetch } from "./apiClient";
-import { API_BASE_URL } from "./config";
+import type { Language } from "../types/tutor";
+import { postJson, request, requestJson } from "./apiClient";
 
-export async function transcribeAudio(audioBlob: Blob, language: "en" | "si"): Promise<string> {
-  const formData = new FormData();
-  formData.append("audio", audioBlob, "recording.webm");
-  formData.append("language", language);
-
-  const res = await authFetch(`${API_BASE_URL}/api/v1/voice/transcribe`, {
+/** The words in a recording. Empty when there are none. */
+export async function transcribeAudio(audio: Blob, language: Language): Promise<string> {
+  const form = new FormData();
+  form.append("audio", audio, "recording.webm");
+  form.append("language", language);
+  const { text } = await requestJson<{ text: string }>("/api/v1/voice/transcribe", {
     method: "POST",
-    body: formData,
+    body: form,
   });
-  if (!res.ok) throw new Error(`Request failed: ${res.status}`);
-  const data = await res.json();
-  return data.text;
+  return text.trim();
 }
 
+/** Sinhala speech as a sound file. Few browsers have a Sinhala voice of their own. */
 export async function synthesizeSinhalaSpeech(text: string): Promise<Blob> {
-  const res = await authFetch(`${API_BASE_URL}/api/v1/voice/synthesize`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text }),
-  });
-  if (!res.ok) throw new Error(`Request failed: ${res.status}`);
-  return res.blob();
+  return (await request("/api/v1/voice/synthesize", postJson({ text }))).blob();
 }

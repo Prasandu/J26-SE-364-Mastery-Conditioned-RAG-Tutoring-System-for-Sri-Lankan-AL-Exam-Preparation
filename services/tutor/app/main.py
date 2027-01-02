@@ -9,6 +9,7 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 from sqlalchemy import text
 
+from app.api.consultation import router as consultation_router
 from app.api.health import router as health_router
 from app.api.practice import router as practice_router
 from app.api.questions import router as questions_router
@@ -89,3 +90,4 @@ app.include_router(students_router, prefix="/api/v1")
 app.include_router(voice_router, prefix="/api/v1")
 app.include_router(practice_router, prefix="/api/v1")
 app.include_router(teaching_router, prefix="/api/v1")
+app.include_router(consultation_router, prefix="/api/v1")

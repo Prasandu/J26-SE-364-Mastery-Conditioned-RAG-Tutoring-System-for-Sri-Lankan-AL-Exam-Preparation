@@ -45,6 +45,8 @@ def _fresh_limits():
         ("Cl-", {"Cl": 1}, -1),
         ("H2O(l)", {"H": 2, "O": 1}, 0),
         ("[Cu(NH3)4]^2+", {"Cu": 1, "N": 4, "H": 12}, 2),
+        ("e^-", {}, -1),
+        ("e-", {}, -1),
     ],
 )
 def test_formulas_parse_into_element_counts_and_charge(formula, atoms, charge):
@@ -67,6 +69,7 @@ def test_a_balanced_equation_passes_and_an_unbalanced_one_names_the_difference()
 def test_ionic_equations_must_balance_charge_as_well_as_atoms():
     check_balanced([(1, "Ba^2+"), (1, "SO4^2-")], [(1, "BaSO4")])
     check_balanced([(2, "Fe^3+"), (1, "Cu")], [(2, "Fe^2+"), (1, "Cu^2+")])
+    check_balanced([(1, "Zn")], [(1, "Zn^2+"), (2, "e^-")])
 
     with pytest.raises(FormulaError, match="charge"):
         check_balanced([(1, "Fe^3+"), (1, "Cu")], [(1, "Fe^2+"), (1, "Cu^2+")])
@@ -231,8 +234,13 @@ def two_chunks(db, query, top_k=5):
     return [chunk(113), chunk(22, "G.C.E. A/L Chemistry Syllabus")]
 
 
+def board_reply(match="closest", quote="", **overrides):
+    """What the AI sends: the board, and how well the books match the question."""
+    return {"match": match, "quote": quote, **board(**overrides)}
+
+
 class BoardProvider:
-    """Answers the whiteboard prompt with `structured`, the plain prompt with prose."""
+    """Answers the whiteboard prompt with `structured`, the plain prompt with a plain answer."""
 
     def __init__(self, structured):
         self.structured = structured
@@ -244,7 +252,7 @@ class BoardProvider:
             if isinstance(self.structured, Exception):
                 raise self.structured
             return self.structured if isinstance(self.structured, str) else json.dumps(self.structured)
-        return "Plain grounded answer."
+        return "MATCH: closest\nSOURCES: 1, 2\nQUOTE: none\nANSWER:\nPlain grounded answer."
 
 
 def ask(monkeypatch, provider, **body):
@@ -260,7 +268,7 @@ def ask(monkeypatch, provider, **body):
 
 
 def test_a_verified_whiteboard_is_returned_with_only_the_passages_it_cites(monkeypatch):
-    provider = BoardProvider(board(citations=[{"source_id": "2"}]))
+    provider = BoardProvider(board_reply(citations=[{"source_id": "2"}]))
 
     data = ask(monkeypatch, provider, whiteboard=True)
 
@@ -271,13 +279,26 @@ def test_a_verified_whiteboard_is_returned_with_only_the_passages_it_cites(monke
     assert len(provider.prompts) == 1  # no second, unverified generation
 
 
+def test_a_whiteboard_answer_can_quote_the_book_too(monkeypatch):
+    sentence = "Sodium carbonate reacts with dilute acids giving carbon dioxide."
+
+    data = ask(monkeypatch, BoardProvider(board_reply("exact", sentence)), whiteboard=True)
+
+    assert data["status"] == "exact"
+    assert data["book_quote"]["text"] == sentence
+    assert data["book_quote"]["page"]["page_number"] == 113
+
+
 @pytest.mark.parametrize(
     "structured",
     [
         "Sorry, here is prose instead of JSON.",
-        board(language="si"),  # asked for English
-        board(citations=[{"source_id": "9"}]),  # only passages 1 and 2 were retrieved
-        board(blocks=[{"type": "text", "text": "<iframe src=x>"}]),
+        board(),  # does not say how well the books match
+        board_reply(language="si"),  # asked for English
+        board_reply(citations=[{"source_id": "9"}]),  # only passages 1 and 2 were retrieved
+        board_reply(citations=[]),  # may be the AI's own knowledge
+        board_reply(spoken_text=" "),
+        board_reply(blocks=[{"type": "text", "text": "<iframe src=x>"}]),
         RuntimeError("provider timed out"),
     ],
 )
@@ -293,15 +314,15 @@ def test_an_unverifiable_whiteboard_falls_back_to_the_plain_grounded_answer(monk
 
 
 def test_whiteboard_mode_is_opt_in_and_never_used_for_voice_answers(monkeypatch):
-    plain = BoardProvider(board())
+    plain = BoardProvider(board_reply())
     assert ask(monkeypatch, plain)["whiteboard"] is None
-    voice = BoardProvider(board())
+    voice = BoardProvider(board_reply())
     assert ask(monkeypatch, voice, whiteboard=True, concise=True)["whiteboard"] is None
     assert all("Return ONLY one JSON object" not in p for p in plain.prompts + voice.prompts)
 
 
 def test_planner_mastery_only_changes_the_depth_of_the_explanation(monkeypatch):
-    provider = BoardProvider(board())
+    provider = BoardProvider(board_reply())
 
     ask(monkeypatch, provider, whiteboard=True, learner_level="weak")
 
@@ -321,20 +342,14 @@ def test_an_unknown_learner_level_is_refused(monkeypatch):
     assert response.status_code == 422
 
 
-def test_no_evidence_means_no_whiteboard_and_no_generation(monkeypatch):
-    provider = BoardProvider(board())
-    monkeypatch.setattr(grounded_module, "search_chunks", lambda db, q, top_k=5: [])
-    monkeypatch.setattr(grounded_module, "get_llm_provider", lambda: provider)
-    app.dependency_overrides[tutor_module.get_db] = lambda: iter([None])
-    try:
-        data = client.post(
-            "/api/v1/tutor/ask", json={"question": "capital of France?", "whiteboard": True}
-        ).json()
-    finally:
-        app.dependency_overrides.pop(tutor_module.get_db, None)
+@pytest.mark.parametrize("match", ["not_in_books", "not_chemistry", "personal"])
+def test_a_question_the_books_do_not_answer_gets_no_whiteboard(monkeypatch, match):
+    provider = BoardProvider({"match": match})
 
-    assert data["grounded"] is False and data["whiteboard"] is None
-    assert provider.prompts == []
+    data = ask(monkeypatch, provider, whiteboard=True)
+
+    assert (data["status"], data["grounded"], data["whiteboard"]) == (match, False, None)
+    assert len(provider.prompts) == 1
 
 
 def test_the_prompt_asks_for_the_validated_shape():

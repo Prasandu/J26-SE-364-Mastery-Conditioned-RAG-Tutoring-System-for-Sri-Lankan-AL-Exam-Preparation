@@ -1,14 +1,13 @@
-export interface WeakTopic {
-  question_code: string;
-  unit: string;
-  topic_id: string;
-  reason: string;
-  prerequisite_names: string[];
-}
+import type { Language } from "./tutor";
 
-export interface Consultation {
-  has_data: boolean;
-  weak_topics: WeakTopic[];
-  revision_plan: string;
-  wellness_tips: string[];
+/** ConsultStatus in services/tutor. "help_lines" is a fixed message: the student may be in danger. */
+export type ConsultStatus = "support" | "help_lines" | "unavailable";
+
+export interface ConsultResponse {
+  status: ConsultStatus;
+  answer: string;
+  /** Of the answer. A student who writes Sinhala gets Sinhala, also on the English page. */
+  language: Language;
+  /** Answers the student can press instead of typing. */
+  short_answers: string[];
 }

@@ -4,8 +4,17 @@ from sqlalchemy.orm import Session
 from app.auth import get_current_user_id
 from app.db import get_db
 from app.rate_limit import PAID_TUTOR_LIMIT, limiter
-from app.schemas.tutor import AskRawRequest, AskRawResponse, AskRequest, AskResponse, Citation
+from app.schemas.tutor import (
+    AskRawRequest,
+    AskRawResponse,
+    AskRequest,
+    AskResponse,
+    BookQuoteOut,
+    Citation,
+    PrerequisiteRecapOut,
+)
 from app.security import require_raw_tutor_enabled
+from app.services.rag.retrieval import RetrievedChunk
 from app.services.tutoring.grounded_answer import answer_question
 from app.services.tutoring.llm_adapter import get_llm_provider
 
@@ -34,11 +43,26 @@ def ask_raw(request: Request, body: AskRawRequest) -> AskRawResponse:
     return AskRawResponse(answer=answer)
 
 
-@router.post("/tutor/ask", response_model=AskResponse, dependencies=[Depends(get_current_user_id)])
+def _citation(chunk: RetrievedChunk) -> Citation:
+    return Citation(
+        document_title=chunk.document_title,
+        unit=chunk.unit,
+        section=chunk.section,
+        page_number=chunk.page_number,
+    )
+
+
+@router.post("/tutor/ask", response_model=AskResponse)
 @limiter.limit(PAID_TUTOR_LIMIT)
-def ask(request: Request, body: AskRequest, db: Session = Depends(get_db)) -> AskResponse:
-    """Curriculum-grounded answer: retrieves relevant NIE passages, answers from
-    them only, and returns citations. Abstains if no relevant evidence is found.
+def ask(
+    request: Request,
+    body: AskRequest,
+    db: Session = Depends(get_db),
+    current_user_id: str = Depends(get_current_user_id),
+) -> AskResponse:
+    """Answer from the NIE books only, with the pages it used. `status` says how well the
+    books match: the exact answer, the closest material, or why there is no answer. Adds a
+    short recap of weak prerequisites, from the signed-in student's own practice.
     """
     result = answer_question(
         db,
@@ -47,16 +71,20 @@ def ask(request: Request, body: AskRequest, db: Session = Depends(get_db)) -> As
         concise=body.concise,
         whiteboard=body.whiteboard,
         learner_level=body.learner_level,
+        student_id=current_user_id,
+        history=body.history,
     )
-    citations = [
-        Citation(
-            document_title=c.document_title,
-            unit=c.unit,
-            section=c.section,
-            page_number=c.page_number,
-        )
-        for c in result.citations
+    quote = result.quote
+    recaps = [
+        PrerequisiteRecapOut(concept_id=r.concept_id, name=r.name, unit=r.unit, mastery=round(r.p_known, 2))
+        for r in result.recaps
     ]
     return AskResponse(
-        answer=result.answer, citations=citations, grounded=result.grounded, whiteboard=result.whiteboard
+        answer=result.answer,
+        status=result.status,
+        citations=[_citation(chunk) for chunk in result.citations],
+        grounded=result.grounded,
+        book_quote=BookQuoteOut(text=quote.text, page=_citation(quote.page)) if quote else None,
+        whiteboard=result.whiteboard,
+        prerequisite_recaps=recaps,
     )

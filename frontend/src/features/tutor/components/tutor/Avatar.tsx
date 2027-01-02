@@ -1,22 +1,32 @@
 import type { VoicePhase } from "../../hooks/useVoiceConversation";
+import type { Language } from "../../types/tutor";
 
 interface AvatarProps {
   phase: VoicePhase;
   // 0 (closed) to 1 (wide open), driven by useSpeechSynthesis — real audio
   // amplitude for Sinhala, word-boundary pulses for English. Only used
   // while phase === "speaking"; ignored otherwise.
-  mouthOpenness?: number;
+  mouthOpenness: number;
+  language: Language;
 }
 
-const PHASE_LABEL: Record<VoicePhase, string> = {
-  idle: "Ready",
-  listening: "Listening...",
-  thinking: "Thinking...",
-  speaking: "Speaking...",
-  paused: "Paused",
+// Sinhala strings are a draft translation until reviewed by an A/L Chemistry teacher.
+const PHASE_LABEL: Record<Language, Record<VoicePhase, string>> = {
+  en: {
+    listening: "Listening...",
+    thinking: "Thinking...",
+    speaking: "Speaking...",
+    paused: "Paused",
+  },
+  si: {
+    listening: "අසමින් පවතී...",
+    thinking: "සිතමින් පවතී...",
+    speaking: "කතා කරමින් පවතී...",
+    paused: "නවතා ඇත",
+  },
 };
 
-export function Avatar({ phase, mouthOpenness = 0 }: AvatarProps) {
+export function Avatar({ phase, mouthOpenness, language }: AvatarProps) {
   // Mouth height in SVG units: a thin closed line at rest, growing with
   // mouthOpenness while speaking. Clamped so it never looks flat-lipped
   // during speech even at low amplitude.
@@ -99,7 +109,7 @@ export function Avatar({ phase, mouthOpenness = 0 }: AvatarProps) {
           )}
         </svg>
       </div>
-      <span className="text-xs font-medium text-slate-500">{PHASE_LABEL[phase]}</span>
+      <span className="text-xs font-medium text-slate-500">{PHASE_LABEL[language][phase]}</span>
     </div>
   );
 }

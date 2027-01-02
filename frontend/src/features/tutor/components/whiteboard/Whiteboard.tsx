@@ -1,69 +1,32 @@
 import { Button } from "@/components/Button";
-import { Fragment, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 import type { ValidatedTeaching, VerifiedStep, WhiteboardBlock } from "../../types/teaching";
-import { formulaParts } from "./formula";
+import { ChemEquation } from "./ChemEquation";
+import { STEP_LABELS } from "./stepLabels";
 
 type Language = "en" | "si";
 
 // Sinhala strings are a draft translation until reviewed by an A/L Chemistry teacher.
 const LABELS = {
   en: {
+    ...STEP_LABELS.en,
     rejected:
       "This working could not be checked, so it is not shown. Ask your teacher, or ask the tutor for a plain explanation.",
     partial:
       "Every number below was checked. Some display details could not be checked and were left out.",
     section: "Whiteboard",
-    given: "Given",
-    steps: "Steps",
-    next: "Next step",
-    showAll: "Show all steps",
-    balanced: "Atoms and charge balance (checked)",
     aiNote: "AI-generated explanation, checked by the server. It is not a mark.",
   },
   si: {
+    ...STEP_LABELS.si,
     rejected:
       "මෙම විසඳුම පරීක්ෂා කළ නොහැකි වූ නිසා එය පෙන්වන්නේ නැත. ඔබේ ගුරුවරයාගෙන් අසන්න, නැතහොත් සරල පැහැදිලි කිරීමක් ඉල්ලන්න.",
     partial: "පහත සියලු සංඛ්‍යා පරීක්ෂා කර ඇත. පරීක්ෂා කළ නොහැකි සමහර විස්තර ඉවත් කර ඇත.",
     section: "පුවරුව",
-    given: "දී ඇති දත්ත",
-    steps: "පියවර",
-    next: "ඊළඟ පියවර",
-    showAll: "සියලු පියවර පෙන්වන්න",
-    balanced: "පරමාණු හා ආරෝපණ තුලනය පරීක්ෂා කර ඇත",
     aiNote: "AI මගින් සැකසූ, සේවාදායකය විසින් පරීක්ෂා කළ පැහැදිලි කිරීමකි. මෙය ලකුණක් නොවේ.",
   },
 } as const;
-
-function Formula({ formula }: { formula: string }) {
-  return (
-    <span className="whitespace-nowrap">
-      {formulaParts(formula).map((part, index) =>
-        part.kind === "sub" ? (
-          <sub key={index}>{part.text}</sub>
-        ) : part.kind === "sup" ? (
-          <sup key={index}>{part.text}</sup>
-        ) : (
-          <Fragment key={index}>{part.text}</Fragment>
-        ),
-      )}
-    </span>
-  );
-}
-
-function Side({ terms }: { terms: { coefficient: number; formula: string }[] }) {
-  return (
-    <>
-      {terms.map((term, index) => (
-        <Fragment key={index}>
-          {index > 0 ? " + " : ""}
-          {term.coefficient > 1 ? `${term.coefficient} ` : ""}
-          <Formula formula={term.formula} />
-        </Fragment>
-      ))}
-    </>
-  );
-}
 
 function Block({ block, labels }: { block: WhiteboardBlock; labels: (typeof LABELS)[Language] }) {
   if (block.type === "text") {
@@ -105,15 +68,7 @@ function Block({ block, labels }: { block: WhiteboardBlock; labels: (typeof LABE
     );
   }
   if (block.type === "chem_equation") {
-    return (
-      <figure className="rounded-lg bg-slate-50 p-2">
-        <p className="text-base" data-testid="chem-equation">
-          <Side terms={block.reactants} /> {block.arrow === "<=>" ? "⇌" : "→"}{" "}
-          <Side terms={block.products} />
-        </p>
-        <figcaption className="text-xs text-slate-500">{labels.balanced}</figcaption>
-      </figure>
-    );
+    return <ChemEquation caption={labels.balanced} equation={block} />;
   }
   return null; // a block type this renderer does not know is ignored, never interpreted
 }

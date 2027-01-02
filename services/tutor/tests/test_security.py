@@ -27,7 +27,10 @@ class FakeProvider:
         # The important thing is that the *structured* citations field
         # never includes this fabricated source — it only ever lists what
         # was actually retrieved.
-        return "According to Unit 9, page 500 (Advanced Quantum Chemistry), the answer is X."
+        return (
+            "MATCH: exact\nSOURCES: 1, 9\nQUOTE: Advanced Quantum Chemistry says the answer is X.\n"
+            "ANSWER:\nAccording to Unit 9, page 500 (Advanced Quantum Chemistry), the answer is X."
+        )
 
 
 def fake_search_chunks(db, query, top_k=5):
@@ -66,6 +69,8 @@ def test_citations_only_reflect_real_retrieved_chunks_not_llm_claims(monkeypatch
     for citation in data["citations"]:
         assert citation["page_number"] != 500
         assert citation["document_title"] != "Advanced Quantum Chemistry"
+    # Nor may its invented sentence be shown as the book's own words.
+    assert data["book_quote"] is None
 
 
 def test_student_dashboard_does_not_leak_other_students_data():
@@ -101,14 +106,11 @@ def test_unknown_question_code_returns_404_not_500():
     assert response.status_code == 404
 
 
-def test_empty_question_still_handled_without_crash(monkeypatch):
-    monkeypatch.setattr(grounded_module, "search_chunks", lambda db, query, top_k=5: [])
-
+def test_empty_question_is_refused_without_crash():
     app.dependency_overrides[tutor_module.get_db] = lambda: iter([None])
     try:
         response = client.post("/api/v1/tutor/ask", json={"question": ""})
     finally:
         app.dependency_overrides.clear()
 
-    assert response.status_code == 200
-    assert response.json()["grounded"] is False
+    assert response.status_code == 422

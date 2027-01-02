@@ -35,10 +35,11 @@ export function Layout() {
       >
         Skip to content
       </a>
-      <NavBar />
+      <NavBar wide={!inLab} />
       <main
         id="main"
-        className={`mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6 ${
+        // The lab keeps its own width.
+        className={`mx-auto w-full flex-1 px-4 sm:px-6 ${inLab ? "max-w-6xl" : "max-w-[100rem]"} ${
           signingIn ? "flex flex-col justify-center py-4" : "py-8 sm:py-10"
         }`}
       >
@@ -48,7 +49,7 @@ export function Layout() {
           <Outlet />
         </div>
       </main>
-      {!signingIn && <Footer />}
+      {!signingIn && <Footer wide={!inLab} />}
     </div>
   );
 }

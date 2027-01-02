@@ -11,6 +11,7 @@ from starlette.requests import Request
 PAID_TUTOR_LIMIT = "20/minute;200/day"
 PAID_VOICE_LIMIT = "10/minute;100/day"
 PAID_REPORT_LIMIT = "10/minute;50/day"
+PAID_PHOTO_LIMIT = "5/minute;30/day"
 
 
 def principal_key(request: Request) -> str:

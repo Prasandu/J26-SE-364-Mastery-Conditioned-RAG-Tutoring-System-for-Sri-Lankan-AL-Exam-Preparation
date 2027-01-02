@@ -1,4 +1,5 @@
 import io
+import logging
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Response, UploadFile
 
@@ -7,6 +8,9 @@ from app.rate_limit import PAID_VOICE_LIMIT, limiter
 from app.schemas.voice import SynthesizeRequest, TranscribeResponse
 from app.services.speech.synthesis import synthesize_sinhala_speech
 from app.services.speech.transcription import transcribe_audio
+from app.services.tutoring.llm_adapter import failure_kind
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -23,16 +27,23 @@ MAX_AUDIO_BYTES = 15 * 1024 * 1024
     "/voice/transcribe", response_model=TranscribeResponse, dependencies=[Depends(get_current_user_id)]
 )
 @limiter.limit(PAID_VOICE_LIMIT)
-async def transcribe(
+def transcribe(
     request: Request, audio: UploadFile = File(...), language: str | None = Form(None)
 ) -> TranscribeResponse:
     """Transcribe a recorded audio clip to text. No raw audio is saved to
     disk or the database — it's read into memory, transcribed, and discarded.
     """
-    audio_bytes = await audio.read()
+    audio_bytes = audio.file.read(MAX_AUDIO_BYTES + 1)
     if len(audio_bytes) > MAX_AUDIO_BYTES:
         raise HTTPException(status_code=413, detail="Audio clip too large (max 15 MB).")
-    text = transcribe_audio(io.BytesIO(audio_bytes), language_hint=language)
+    try:
+        text = transcribe_audio(io.BytesIO(audio_bytes), language_hint=language)
+    except Exception as exc:
+        logger.warning("speech could not be turned into text: %s", failure_kind(exc))
+        raise HTTPException(
+            status_code=503,
+            detail="Your voice could not be turned into text just now. Please try again, or type it.",
+        ) from exc
     return TranscribeResponse(text=text)
 
 

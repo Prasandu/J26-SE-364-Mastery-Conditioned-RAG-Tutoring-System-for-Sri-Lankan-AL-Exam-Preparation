@@ -12,8 +12,6 @@ export async function listQuestions(): Promise<QuestionSummary[]> {
 export async function requestHint(
   studentId: string,
   questionCode: string,
-  attempts: number,
-  hintsUsed: number,
   requestedFullSolution: boolean,
 ): Promise<HintResponse> {
   const res = await authFetch(`${API_BASE_URL}/api/v1/questions/${questionCode}/hint`, {
@@ -21,8 +19,6 @@ export async function requestHint(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       student_id: studentId,
-      attempts,
-      hints_used: hintsUsed,
       requested_full_solution: requestedFullSolution,
     }),
   });
@@ -34,7 +30,6 @@ export async function checkAnswer(
   studentId: string,
   questionCode: string,
   submittedAnswer: string,
-  hintsUsed: number,
   timeSeconds: number,
 ): Promise<AnswerCheckResponse> {
   const res = await authFetch(`${API_BASE_URL}/api/v1/questions/${questionCode}/check`, {
@@ -43,7 +38,6 @@ export async function checkAnswer(
     body: JSON.stringify({
       student_id: studentId,
       submitted_answer: submittedAnswer,
-      hints_used: hintsUsed,
       time_seconds: timeSeconds,
     }),
   });

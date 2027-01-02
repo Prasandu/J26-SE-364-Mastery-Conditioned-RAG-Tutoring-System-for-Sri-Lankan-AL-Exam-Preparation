@@ -20,6 +20,7 @@ ELEMENTS = frozenset(
 # A charge is "+"/"-" or, for more than one, caret notation: "Na+", "SO4^2-", "Fe^3+".
 CHARGE = re.compile(r"(?:\^(\d*))?([+-])$")
 STATE = re.compile(r"\((s|l|g|aq)\)$")
+ELECTRON = re.compile(r"^e\^?-$")
 TOKEN = re.compile(r"([A-Z][a-z]?)|(\d+)|([()\[\]])|([·.*])")
 MAX_FORMULA = 40
 
@@ -29,11 +30,14 @@ class FormulaError(ValueError):
 
 
 def parse_formula(formula: str) -> tuple[Counter, int]:
-    """'Ca(OH)2' -> ({Ca:1, O:2, H:2}, 0); 'SO4^2-' -> ({S:1, O:4}, -2); 'CuSO4·5H2O' too."""
+    """'Ca(OH)2' -> ({Ca:1, O:2, H:2}, 0); 'SO4^2-' -> ({S:1, O:4}, -2); 'CuSO4·5H2O' too.
+    An electron, 'e^-', has no atoms and a charge of -1."""
     text = formula.strip().replace(" ", "")
     if not text or len(text) > MAX_FORMULA:
         raise FormulaError(f"formula {formula!r} is empty or too long")
     text = STATE.sub("", text)
+    if ELECTRON.match(text):
+        return Counter(), -1
     charge = 0
     if match := CHARGE.search(text):
         if text.endswith(("+", "-")):

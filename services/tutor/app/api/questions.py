@@ -1,15 +1,18 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.auth import get_current_user_id, require_self
+from app.config import settings
 from app.db import get_db
 from app.models.verified_question import VerifiedQuestion
+from app.rate_limit import PAID_TUTOR_LIMIT, limiter
 from app.schemas.questions import (
     AnswerCheckRequest,
     AnswerCheckResponse,
     HintRequest,
     HintResponse,
+    MisconceptionOut,
     QuestionSummary,
 )
 from app.services.adaptive_hints.hint_engine import (
@@ -17,7 +20,9 @@ from app.services.adaptive_hints.hint_engine import (
     choose_hint_level,
     get_hint_content,
 )
+from app.services.adaptive_hints.practice_counts import verified_question_counts
 from app.services.mastery.evidence import record_attempt, record_hint_event
+from app.services.practice.misconceptions import WrongAnswer, diagnose, latest_misconception
 
 router = APIRouter()
 
@@ -67,26 +72,54 @@ def request_hint(
 ) -> HintResponse:
     require_self(request.student_id, current_user_id)
     q = _get_question_or_404(db, question_code)
-    level = choose_hint_level(request.attempts, request.hints_used, request.requested_full_solution)
+    counts = verified_question_counts(db, request.student_id, question_code)
+    level = choose_hint_level(counts.attempts, counts.hints_used, request.requested_full_solution)
     record_hint_event(db, request.student_id, question_code, level)
-    return HintResponse(level=level, level_name=HINT_LEVEL_NAMES[level], content=get_hint_content(q, level))
+    focus = None
+    if settings.misconceptions_for_students:
+        focus = latest_misconception(db, request.student_id, question_code=question_code)
+    return HintResponse(
+        level=level,
+        level_name=HINT_LEVEL_NAMES[level],
+        content=get_hint_content(q, level),
+        misconception=MisconceptionOut.of(focus),
+    )
 
 
 @router.post("/questions/{question_code}/check", response_model=AnswerCheckResponse)
+@limiter.limit(PAID_TUTOR_LIMIT)
 def check_answer(
+    request: Request,
     question_code: str,
-    request: AnswerCheckRequest,
+    body: AnswerCheckRequest,
     db: Session = Depends(get_db),
     current_user_id: str = Depends(get_current_user_id),
 ) -> AnswerCheckResponse:
-    require_self(request.student_id, current_user_id)
+    """Check an answer. A wrong one also goes to the misconception finder when it is turned on
+    (one AI call).
+    """
+    require_self(body.student_id, current_user_id)
     q = _get_question_or_404(db, question_code)
+    counts = verified_question_counts(db, body.student_id, question_code)
     attempt = record_attempt(
         db,
-        request.student_id,
+        body.student_id,
         q,
-        request.submitted_answer,
-        request.hints_used,
-        request.time_seconds,
+        body.submitted_answer,
+        counts.hints_used,
+        body.time_seconds,
     )
-    return AnswerCheckResponse(correct=attempt.correct, independent_success=attempt.independent_success)
+    misconception = None
+    if not attempt.correct and settings.misconceptions_for_students:
+        correct_answer = f"{q.verified_answer} {q.answer_unit or ''}".strip()
+        misconception = diagnose(
+            db,
+            body.student_id,
+            WrongAnswer(q.question_text, correct_answer, body.submitted_answer, q.topic_id, q.unit),
+            question_code=q.question_code,
+        )
+    return AnswerCheckResponse(
+        correct=attempt.correct,
+        independent_success=attempt.independent_success,
+        misconception=MisconceptionOut.of(misconception),
+    )

@@ -8,7 +8,8 @@ import { BackendStatus } from "./BackendStatus";
 import { Logo } from "./Logo";
 import { DesktopNav, MobileNav } from "./NavLinks";
 
-export function NavBar() {
+/** `wide` is the width of the pages under it; the lab keeps the narrower one. */
+export function NavBar({ wide = true }: { wide?: boolean }) {
   const [open, setOpen] = useState(false);
   const { user } = useAuth();
   const entries = navEntries(user);
@@ -16,7 +17,7 @@ export function NavBar() {
   return (
     <div className="sticky top-0 z-30 px-3 pt-3 sm:px-6 sm:pt-4">
       <header
-        className={`mx-auto max-w-7xl border border-slate-200/80 bg-white/90 px-3 py-1.5 shadow-md shadow-brand-900/5 backdrop-blur-xl sm:px-4 sm:py-2 ${
+        className={`mx-auto ${wide ? "max-w-[97rem]" : "max-w-7xl"} border border-slate-200/80 bg-white/90 px-3 py-1.5 shadow-md shadow-brand-900/5 backdrop-blur-xl sm:px-4 sm:py-2 ${
           open ? "rounded-3xl md:rounded-full" : "rounded-full"
         }`}
       >

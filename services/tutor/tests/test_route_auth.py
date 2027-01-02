@@ -46,7 +46,9 @@ def providers(monkeypatch):
 
     def answer_question(db, question, language, concise=False, **_options):
         calls.append("answer_question")
-        return SimpleNamespace(answer="a", citations=[], grounded=True, whiteboard=None)
+        return SimpleNamespace(
+            answer="a", status="closest", citations=[], grounded=True, quote=None, whiteboard=None, recaps=[]
+        )
 
     class Provider:
         def generate_response(self, system_prompt, user_message):

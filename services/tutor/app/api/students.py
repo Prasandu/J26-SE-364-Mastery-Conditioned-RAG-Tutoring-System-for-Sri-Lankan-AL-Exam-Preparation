@@ -5,12 +5,7 @@ from app.auth import get_current_user_id, require_self
 from app.db import get_db
 from app.rate_limit import PAID_REPORT_LIMIT, limiter
 from app.schemas.consultation import ConsultationResponse, WeakTopicResponse
-from app.schemas.practice import FlaggedQuestionResponse
-from app.schemas.reports import (
-    CorrectedAnswerResponse,
-    QuestionEvidenceResponse,
-    WivaranaReportResponse,
-)
+from app.schemas.reports import WivaranaReportResponse
 from app.schemas.students import (
     DashboardResponse,
     InterventionHistoryItem,
@@ -24,8 +19,7 @@ from app.services.learning_state.intervention_history import (
 )
 from app.services.learning_state.intervention_rules import get_interventions
 from app.services.mastery.evidence import get_student_dashboard, get_student_progress
-from app.services.practice.flagged_questions import list_review_queue
-from app.services.reports.wivarana_report import generate_wivarana_report
+from app.services.reports.wivarana_report import build_wivarana_report
 
 router = APIRouter()
 
@@ -98,31 +92,6 @@ def student_dashboard(
     )
 
 
-@router.get("/students/{student_id}/practice/review-queue", response_model=list[FlaggedQuestionResponse])
-def student_review_queue(
-    student_id: str, db: Session = Depends(get_db), current_user_id: str = Depends(get_current_user_id)
-) -> list[FlaggedQuestionResponse]:
-    require_self(student_id, current_user_id)
-    flagged = list_review_queue(db, student_id)
-    return [
-        FlaggedQuestionResponse(
-            id=f.id,
-            student_id=f.student_id,
-            source=f.source,
-            question_text=f.question_text,
-            topic=f.topic,
-            sub_topic=f.sub_topic,
-            unit=f.unit,
-            concept_id=f.concept_id,
-            submitted_answer=f.submitted_answer,
-            correct_answer=f.correct_answer,
-            status=f.status,
-            created_at=f.created_at,
-        )
-        for f in flagged
-    ]
-
-
 @router.get("/students/{student_id}/consultation", response_model=ConsultationResponse)
 @limiter.limit(PAID_REPORT_LIMIT)
 def student_consultation(
@@ -151,41 +120,9 @@ def student_consultation(
 
 
 @router.get("/students/{student_id}/wivarana-report", response_model=WivaranaReportResponse)
-@limiter.limit(PAID_REPORT_LIMIT)
 def student_wivarana_report(
-    request: Request,
-    student_id: str,
-    db: Session = Depends(get_db),
-    current_user_id: str = Depends(get_current_user_id),
+    student_id: str, db: Session = Depends(get_db), current_user_id: str = Depends(get_current_user_id)
 ) -> WivaranaReportResponse:
+    """Every wrong answer with the right one and how to get it. No AI call."""
     require_self(student_id, current_user_id)
-    report = generate_wivarana_report(db, student_id)
-    return WivaranaReportResponse(
-        student_id=report.student_id,
-        generated_at=report.generated_at,
-        total_attempts=report.total_attempts,
-        total_correct=report.total_correct,
-        independent_rate=report.independent_rate,
-        question_evidence=[
-            QuestionEvidenceResponse(
-                question_code=e.question_code,
-                unit=e.unit,
-                status=e.status,
-                explanation=e.explanation,
-            )
-            for e in report.question_evidence
-        ],
-        corrected_answers=[
-            CorrectedAnswerResponse(
-                question_code=c.question_code,
-                question_text=c.question_text,
-                wrong_answers=c.wrong_answers,
-                theory_explanation=c.theory_explanation,
-                worked_solution=c.worked_solution,
-                final_answer=c.final_answer,
-            )
-            for c in report.corrected_answers
-        ],
-        intervention_summary=report.intervention_summary,
-        narrative=report.narrative,
-    )
+    return build_wivarana_report(db, student_id)

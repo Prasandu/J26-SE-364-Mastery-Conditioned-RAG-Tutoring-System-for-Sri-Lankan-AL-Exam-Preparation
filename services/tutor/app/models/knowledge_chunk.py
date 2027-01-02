@@ -19,6 +19,8 @@ class KnowledgeChunk(Base):
     section: Mapped[str | None] = mapped_column(String(255), nullable=True)
     page_number: Mapped[int | None] = mapped_column(Integer, nullable=True)
     language: Mapped[str] = mapped_column(String(5), default="en")
+    # "text" from the PDF's text layer, "ocr" from a scanned image (formulas may be wrong).
+    extraction: Mapped[str] = mapped_column(String(10), default="text", server_default="text")
     content: Mapped[str] = mapped_column(Text)
     embedding: Mapped[list[float] | None] = mapped_column(Vector(EMBEDDING_DIM), nullable=True)
     # DB-generated (see migration b7c3f1a9d2e4) — never set from Python, used for hybrid retrieval.

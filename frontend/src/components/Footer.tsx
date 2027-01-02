@@ -2,10 +2,13 @@ import { Link } from "react-router-dom";
 
 import { Logo } from "./Logo";
 
-export function Footer() {
+/** `wide` is the width of the pages above it; the lab keeps the narrower one. */
+export function Footer({ wide = true }: { wide?: boolean }) {
   return (
     <footer className="mt-20 px-4 pb-6 sm:px-6">
-      <div className="mx-auto max-w-6xl rounded-[2rem] border border-white/80 bg-white/75 px-6 py-10 shadow-glass backdrop-blur-xl sm:px-10">
+      <div
+        className={`mx-auto ${wide ? "max-w-[97rem]" : "max-w-6xl"} rounded-[2rem] border border-white/80 bg-white/75 px-6 py-10 shadow-glass backdrop-blur-xl sm:px-10`}
+      >
         <div className="grid gap-8 text-sm sm:grid-cols-3">
           <div>
             <p className="flex items-center gap-2 font-semibold text-slate-900">

@@ -14,17 +14,20 @@ export type VisualAction =
   | { type: "plotPoints"; points: [number, number][]; x_label: string; y_label: string }
   | { type: "pause"; seconds: number };
 
+/** An equation the server has balanced. */
+export interface ChemEquationBlock {
+  type: "chem_equation";
+  reactants: { coefficient: number; formula: string }[];
+  products: { coefficient: number; formula: string }[];
+  arrow: "->" | "<=>";
+}
+
 // Schema 1.1 blocks. The server checked them (balanced equations, table shape, no markup);
 // the renderer still treats every string as plain text.
 export type WhiteboardBlock =
   | { type: "text"; text: string }
   | { type: "table"; caption: string; headers: string[]; rows: string[][] }
-  | {
-      type: "chem_equation";
-      reactants: { coefficient: number; formula: string }[];
-      products: { coefficient: number; formula: string }[];
-      arrow: "->" | "<=>";
-    };
+  | ChemEquationBlock;
 
 export interface TeachingResponse {
   schema_version?: "1.0" | "1.1";
@@ -44,11 +47,4 @@ export interface ValidatedTeaching {
   response: TeachingResponse | null;
   checks: { step_id: string; computed: number | null; unit_checked: boolean }[];
   problems: string[];
-}
-
-export interface SolutionConcentrationInput {
-  solute: string;
-  mass_g: number;
-  molar_mass_g_per_mol: number;
-  volume_cm3: number;
 }

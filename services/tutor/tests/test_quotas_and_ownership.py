@@ -52,8 +52,13 @@ def test_verifying_a_token_records_the_user_for_rate_limiting(monkeypatch):
         "app.api.voice.transcribe",
         "app.api.voice.synthesize",
         "app.api.practice.explain",
+        "app.api.practice.hint",
+        "app.api.practice.check",
+        "app.api.questions.check_answer",
         "app.api.students.student_consultation",
-        "app.api.students.student_wivarana_report",
+        "app.api.teaching.solve",
+        "app.api.consultation.consultation_chat",
+        "app.api.teaching.read_photo",
     ],
 )
 def test_every_paid_provider_route_has_a_daily_cap(route):
@@ -61,6 +66,14 @@ def test_every_paid_provider_route_has_a_daily_cap(route):
 
     assert any("minute" in text for text in limits), limits
     assert any("day" in text for text in limits), limits
+
+
+@pytest.mark.parametrize(
+    ("method", "path"), [("POST", "/api/v1/practice/import"), ("GET", "/api/v1/practice/wrong-answers")]
+)
+def test_the_review_routes_need_a_sign_in(method: str, path: str):
+    app.dependency_overrides.pop(get_current_user_id, None)
+    assert client.request(method, path).status_code == 401
 
 
 def test_another_students_flagged_question_is_not_found_rather_than_forbidden(monkeypatch):

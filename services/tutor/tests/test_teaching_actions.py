@@ -11,7 +11,12 @@ from fastapi.testclient import TestClient
 
 from app.auth import get_current_user_id
 from app.main import app
-from app.services.teaching.actions import parse_unit, validate_teaching_response
+from app.services.teaching.actions import (
+    TeachingRejected,
+    evaluate,
+    parse_unit,
+    validate_teaching_response,
+)
 from app.services.teaching.worked_examples import significant, solution_concentration
 
 client = TestClient(app)  # no `with`: the lifespan (DB + model warm-up) does not run
@@ -159,6 +164,41 @@ def test_numbers_without_derivable_units_are_checked_but_flagged():
 )
 def test_unit_notation(text, expected):
     assert dict(parse_unit(text)) == expected
+
+
+@pytest.mark.parametrize(
+    ("expression", "value"),
+    [
+        ("log10(1000)", 3),
+        ("log(0.01)", -2),  # base 10, as in A/L Chemistry
+        ("ln(exp(2))", 2),
+        ("sqrt(1.8e-5 * 0.5)", 0.003),
+        ("-log10(h)", 1),
+        ("10 ** -13.7 * 1e14", 1.995262),
+    ],
+)
+def test_a_formula_may_use_the_functions_of_al_chemistry(expression, value):
+    assert evaluate(expression, {"h": 0.1}) == pytest.approx(value)
+
+
+@pytest.mark.parametrize(
+    ("expression", "reason"),
+    [
+        ("abs(-3)", "not allowed"),
+        ("log10(10, 2)", "not allowed"),
+        ("log10(x=10)", "not allowed"),
+        ("log10", "not defined"),
+        ("log10(0)", "log10 has no value"),
+        ("sqrt(-1)", "sqrt has no value"),
+        ("exp(1000)", "exp has no value"),
+        ("0 ** -1", "the power has no value"),
+        ("(0 - 8) ** 0.5", "not a finite number"),
+        ("1 + " * 60 + "1", "too long"),
+    ],
+)
+def test_a_sum_that_cannot_be_worked_out_is_refused(expression, reason):
+    with pytest.raises(TeachingRejected, match=reason):
+        evaluate(expression, {})
 
 
 @pytest.mark.parametrize(
